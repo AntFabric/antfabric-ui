@@ -9,6 +9,7 @@ import { cn } from "../../lib/utils";
 
 export type TableAlign = "start" | "end";
 export type TableSortDirection = "asc" | "desc" | "none";
+export type TableHeadScope = "col" | "row" | "colgroup" | "rowgroup";
 
 /** What a row decided, which its cells read: a ticked row fills its cells. */
 const RowContext = createContext({ selected: false });
@@ -132,6 +133,8 @@ export interface TableHeadProps extends RootProps<View> {
   children?: ReactNode;
   /** Which side the text sits on: `end` for a column of figures. */
   align?: TableAlign;
+  /** What the header names. `col` (the default), `colgroup` and `rowgroup` draw the column header's muted caption. `row` is a row header, the label that starts a row: drawn as a body cell (its type, its ticked fill) and read by a screen reader as the row's header. A row header is never sortable: `sort` is ignored for it. */
+  scope?: TableHeadScope;
   /** Makes the header sortable and says how the column is sorted now: a button with an arrow draws. `none` is sortable but not sorted. Left out, the header is plain text. */
   sort?: TableSortDirection;
   /** Called with the next order when the sort button is pressed: the first press goes to `firstDirection`, the second reverses it, the third gives `none`. */
@@ -149,11 +152,25 @@ function next(sort: TableSortDirection, first: "asc" | "desc"): TableSortDirecti
   return sort === first ? (first === "asc" ? "desc" : "asc") : "none";
 }
 
-/** A header cell. Sortable when it is given a `sort`: its label becomes a button, as the grid's header is on the web. */
-export function TableHead({ align, sort, onSortChange, firstDirection = "asc", className, children, style, testID, ...rest }: TableHeadProps) {
+/** A header cell. Sortable when it is given a `sort`: its label becomes a button, as the grid's header is on the web. With `scope="row"` it is a row header, drawn as a body cell, never sortable. */
+export function TableHead({ align, scope = "col", sort, onSortChange, firstDirection = "asc", className, children, style, testID, ...rest }: TableHeadProps) {
+  const { selected } = useContext(RowContext);
   const [order = "none", setOrder] = useControllable(sort, onSortChange);
   const icon = order === "none" ? "chevrons-up-down" : order === "asc" ? "arrow-up" : "arrow-down";
   const end = align === "end";
+  if (scope === "row")
+    return (
+      <View
+        testID={partId(testID, "table", "head")}
+        {...slotProps("table-head")}
+        role="rowheader"
+        {...rootProps(rest)}
+        className={cn(tableSheet.cell, end && tableSheet.cellEnd, selected && tableSheet.cellOn, className)}
+        style={style}
+      >
+        {words(children, tableSheet.cellText, fontScale.content)}
+      </View>
+    );
   return (
     <View testID={partId(testID, "table", "head")} {...slotProps("table-head")} {...rootProps(rest)} className={cn(tableSheet.head, end && tableSheet.headEnd, className)} style={style}>
       {sort === undefined ? (

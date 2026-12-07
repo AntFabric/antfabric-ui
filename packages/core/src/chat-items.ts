@@ -23,7 +23,10 @@ export interface Person {
 
 /** One reaction on a message, in first-reacted order. Keyed by emoji: one entry per emoji. */
 export interface Reaction {
+  /** The glyph, or a custom emoji's `:shortcode:` (with `image`). */
   emoji: string;
+  /** A custom emoji's picture (a URL), drawn in the glyph's place; `emoji` is then its `:shortcode:`. */
+  image?: string;
   /** Server-owned. A reaction at 0 is removed, never drawn. */
   count: number;
   mine?: boolean;
@@ -46,12 +49,21 @@ export interface Attachment {
   size?: string;
   status?: "ready" | "uploading" | "paused" | "failed";
   progress?: number;
+  /** A failed upload's own reason, as the app words it: shown in place of the card's generic `error` string, and of a staged chip's "Didn't upload" (AttachmentCard `error`). */
+  error?: string;
+  /**
+   * Whether trying a failed upload again can help. Left out, it can: given a retry handler, the card offers Retry. False when it cannot (a file
+   * type the server refuses): the card offers no Retry, and the file can only be removed.
+   */
+  retryable?: boolean;
   src?: string;
   title?: string;
   domain?: string;
   description?: string;
   url?: string;
   duration?: string;
+  /** A picture of a file that is not an image (a PDF's first page, a video's poster): a ready file card draws it (AttachmentCard `thumbnail`). */
+  thumbnail?: string;
   /** An image card draws a Download button once it is ready (AttachmentCard `downloadable`); the phone opens the picture in its viewer instead. */
   downloadable?: boolean;
 }
@@ -95,20 +107,24 @@ export interface ComposerSuggestion {
   person?: Person;
   /** What replaces the trigger and the typed words when the row is picked. Left out, the trigger, the label and a space ("@Aisha Bello "). */
   insert?: string;
+  /** The heading of the run this row belongs to: consecutive rows with the same `group` share one heading, drawn before the first ("Groups", "People", an app's name). Left out on every row, the list draws as today (one heading by trigger with `suggestionHeading`). */
+  group?: string;
 }
 
 /** A file opened in FileViewer: its name, where it is, its content type and, when known, its size in bytes. */
 export interface FileViewerFile {
   /** The file name as uploaded: the viewer's title and its download name. */
   name: string;
-  /** Where the file is (http, https, blob, a relative path, or an image or PDF `data:` URL); the viewer only renders it in an img or iframe. */
+  /** Where the file is (http, https, blob, a relative path, or an image, PDF or video `data:` URL); the viewer only renders it in an img, an iframe or a video. */
   url: string;
-  /** Its content type (`image/png`, `application/pdf`), which picks the preview. */
+  /** Its content type (`image/png`, `application/pdf`, `video/mp4`), which picks the preview. */
   type: string;
   /** Its size in bytes; left out, the meta line shows the type alone. */
   size?: number;
   /** The file's family, for the detailed header's icon (`attachmentGlyph`). Left out, the family is read from `type`; unknown, the generic file icon. */
   fileType?: NonNullable<Attachment["fileType"]>;
+  /** A video's still, shown before it plays (an image URL: http, https, blob, relative or `data:image/…`). Left out, the browser draws the first frame once it has loaded it (some draw nothing until it plays). */
+  poster?: string;
 }
 
 /** One step an agent took: a tool call, a plugin action. AgentSteps and ThinkingIndicator draw it. */

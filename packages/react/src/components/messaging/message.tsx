@@ -72,7 +72,7 @@ export interface MessageProps extends Omit<ComponentProps<"div">, "children"> {
   highlighted?: boolean;
   /** Draws the hover state: wash, the gutter time on a compact row, and the actions bar. */
   hovered?: boolean;
-  /** In first-reacted order. */
+  /** In first-reacted order. A custom emoji's reaction carries its picture (`image`) and its `:shortcode:` as `emoji`. */
   reactions?: Reaction[];
   thread?: MessageThread;
   attachments?: Attachment[];
@@ -121,7 +121,7 @@ export interface MessageProps extends Omit<ComponentProps<"div">, "children"> {
   onAttachmentDownload?: (attachment: Attachment) => void;
   /** An attachment's cancel was pressed: an upload in progress, or a link's preview to remove. */
   onAttachmentCancel?: (attachment: Attachment) => void;
-  /** A failed attachment's Retry was pressed: start its upload again. */
+  /** A failed attachment's Retry was pressed: start its upload again. Left out, or for an attachment that is `retryable: false`, its card draws no Retry. */
   onAttachmentRetry?: (attachment: Attachment) => void;
   /** This message's built-in text (its accessible name, the status lines, the tombstone) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["message"]>;
@@ -306,23 +306,26 @@ export function Message({
           size={a.size}
           status={a.status}
           progress={a.progress}
+          error={a.error}
           src={a.src}
           title={a.title}
           domain={a.domain}
           description={a.description}
           url={a.url}
           duration={a.duration}
+          thumbnail={a.thumbnail}
           downloadable={a.downloadable}
           onOpen={() => on.current.onAttachmentOpen?.(a)}
           onDownload={() => on.current.onAttachmentDownload?.(a)}
           onCancel={() => on.current.onAttachmentCancel?.(a)}
-          onRetry={canRetryAttachment ? () => on.current.onAttachmentRetry?.(a) : undefined}
+          // Retry is drawn only with a handler: none for a file that cannot be retried (`retryable: false`).
+          onRetry={canRetryAttachment && a.retryable !== false ? () => on.current.onAttachmentRetry?.(a) : undefined}
         />
       )),
     [attachments, canRetryAttachment],
   );
   const reactionPills = useMemo(
-    () => reactions.map((x) => <ReactionPill key={x.emoji} emoji={x.emoji} count={x.count} mine={x.mine ?? false} reactors={x.reactors ?? ""} disabled={!sent} onMineChange={canReact ? () => react(x.emoji) : undefined} />),
+    () => reactions.map((x) => <ReactionPill key={x.emoji} emoji={x.emoji} image={x.image} count={x.count} mine={x.mine ?? false} reactors={x.reactors ?? ""} disabled={!sent} onMineChange={canReact ? () => react(x.emoji) : undefined} />),
     [reactions, sent, canReact, react],
   );
 

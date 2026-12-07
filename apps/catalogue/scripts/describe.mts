@@ -5,7 +5,8 @@
  *   pnpm describe                  every component, by category
  *   pnpm describe <id>             one component: props, parts, spec, a11y, examples, states, edge cases, matrix, source, flows, files
  *   pnpm describe tokens           the token groups with counts
- *   pnpm describe tokens <group>   one group: each path, variable, value per mode, description, reference
+ *   pnpm describe tokens <group>   one group: each path, variable, value per mode, description, reference, and a key nothing reads marked
+ *   pnpm describe tokens --deprecated   the keys nothing reads (deprecated in 2.11.0) with what to write instead, then the 1.x renames
  *   --json                         the same data as JSON, on any of the above
  *
  * It reads the sources the catalogue reads (`@antfabric/ui-docs` for components, `variantSpecs` and the token
@@ -17,6 +18,7 @@ import { relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cssVarName, isReference, tokenMeta, tokenSource, tokens, variantSpecs, type VariantSpec } from "@antfabric/ui-core";
 import { renamedTo, renames } from "../../../packages/core/src/deprecated";
+import { KEYS_DEPRECATED_IN, deprecatedKeyNote, deprecatedKeys, isDeprecatedKey } from "../../../packages/core/src/deprecated-keys";
 import { descriptions, type TokenNote } from "@antfabric/ui-core/descriptions";
 import { naming } from "@antfabric/ui-core/naming";
 import { categories, components, registry } from "@antfabric/ui-docs";
@@ -242,8 +244,11 @@ function tokenData(l: { path: string; written: Written; resolved: Written }) {
     ...(n?.mobile ? { mobile: n.mobile } : {}),
     ...(n?.web ? { web: n.web } : {}),
     ...(n?.sameInDark ? { sameInDark: true } : {}),
+    ...(isDeprecatedKey(l.path) ? { deprecated: deprecatedKeyNote(l.path) } : {}),
   };
 }
+/** A key nothing reads, as a line under its row. */
+const deprecatedLine = (note: string | undefined) => (note ? [prose(`deprecated in ${KEYS_DEPRECATED_IN}: ${note}`, "  ")] : []);
 
 /** `light/dark #fff`: contexts with one value share a segment, in the order read. */
 function segments(values: Partial<Record<string, string | number>>): string {
@@ -262,6 +267,7 @@ function tokenGroupText(group: string, rows: ReturnType<typeof tokenData>[]): st
     if (r.mobile) L.push(prose(`mobile: ${r.mobile}`, "  "));
     if (r.web) L.push(prose(`web: ${r.web}`, "  "));
     if (r.sameInDark) L.push("  same in light and dark, on purpose");
+    L.push(...deprecatedLine(r.deprecated));
   }
   return L.join("\n");
 }
@@ -332,13 +338,29 @@ if (args[0] === "tokens" && flags.has("--grammar")) {
     ].join("\n"),
   );
 } else if (args[0] === "tokens" && flags.has("--deprecated")) {
+  // The keys nothing reads (deprecated in 2.11.0, still themeable until 3.0), then the 1.x names (removed in 2.0).
+  const unread = Object.entries(deprecatedKeys).flatMap(([group, keys]) => keys.map((k) => `${group}.${k}`)).map((path) => ({ path, ...(tokenMeta(path).visibility === "internal" ? { visibility: "internal" } : {}), note: deprecatedKeyNote(path) }));
   const list = Object.entries(renames as Record<string, string>).map(([was, now]) => ({ was, now }));
-  out(list, () => [...list.map((r) => `${r.was.padEnd(Math.max(...list.map((x) => x.was.length)) + 2)}→ ${r.now}`), "", `${list.length} renamed tokens. The old names were removed in 2.0; \`npx af-tokens-codemod <dir>\` rewrites them.`].join("\n"));
+  out({ unread, renamed: list }, () =>
+    [
+      `Keys no component reads since 2.0, deprecated in ${KEYS_DEPRECATED_IN} (still written and themeable; a theme that sets one changes nothing):`,
+      "",
+      ...unread.flatMap((r) => [`${r.path}${r.visibility ? "  (internal)" : ""}`, prose(r.note, "  ")]),
+      "",
+      `${unread.length} keys. Never set one in a theme: MIGRATION-2.0.md, "Theme keys nothing reads".`,
+      "",
+      "Renamed in 1.x, removed in 2.0:",
+      "",
+      ...list.map((r) => `${r.was.padEnd(Math.max(...list.map((x) => x.was.length)) + 2)}→ ${r.now}`),
+      "",
+      `${list.length} renamed tokens. \`npx af-tokens-codemod <dir>\` rewrites them.`,
+    ].join("\n"),
+  );
 } else if (args[0] === "tokens" && flags.has("--find")) {
   const query = args.slice(1).join(" ");
   if (!query) fail('Say what to look for: pnpm describe tokens --find "chip height"');
   const found = findTokens(query);
-  out(found, () => (found.length ? found.map((r) => `${r.path}  ${r.cssVar}${r.visibility ? "  (internal)" : ""}\n  ${segments(r.values)}${r.was ? `\n  was ${r.was.join(", ")}` : ""}${r.description ? `\n${prose(r.description, "  ")}` : ""}`).join("\n\n") : `No token matches "${query}". Try pnpm describe tokens --grammar for the words names use.`));
+  out(found, () => (found.length ? found.map((r) => `${r.path}  ${r.cssVar}${r.visibility ? "  (internal)" : ""}\n  ${segments(r.values)}${r.was ? `\n  was ${r.was.join(", ")}` : ""}${r.description ? `\n${prose(r.description, "  ")}` : ""}${deprecatedLine(r.deprecated).map((x) => `\n${x}`).join("")}`).join("\n\n") : `No token matches "${query}". Try pnpm describe tokens --grammar for the words names use.`));
 } else if (args[0] === "tokens" && flags.has("--explain")) {
   const given = args[1];
   if (!given) fail("Name a token: pnpm describe tokens --explain chip.removeSize");
@@ -355,6 +377,7 @@ if (args[0] === "tokens" && flags.has("--grammar")) {
       `  ${segments(data.values)}`,
       ...(data.references ? [`  from ${segments(data.references as Record<string, string>)}`] : []),
       ...(data.description ? [prose(data.description, "  ")] : []),
+      ...deprecatedLine(data.deprecated),
     ].join("\n"),
   );
 } else if (args[0] === "tokens") {

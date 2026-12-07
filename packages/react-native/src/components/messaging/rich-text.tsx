@@ -1,6 +1,6 @@
-import { useMemo, type ReactNode } from "react";
-import { Linking, ScrollView, Text, View, type ViewStyle } from "react-native";
-import { defineVariants, parseRichText, richTextMatches, richTextPhone, type RichTextBlock, type RichTextInline } from "@antfabric/ui-core";
+import { Fragment, useMemo, useState, type ReactNode } from "react";
+import { Image, Linking, ScrollView, Text, View, type ViewStyle } from "react-native";
+import { defineVariants, parseRichText, richTextEmoji, richTextMatches, richTextPhone, richTextPlain, type RichTextBlock, type RichTextInline } from "@antfabric/ui-core";
 import { withClassNames } from "../../lib/class-names";
 import { slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
@@ -30,6 +30,12 @@ export interface RichTextProps extends RootProps {
   highlight?: string;
   /** Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none). */
   highlightCurrent?: number;
+  /**
+   * A workspace's own emoji: each name, without its colons, to its picture's URL (`{ shipit: "https://…/shipit.png" }`). A `:shipit:` in the words
+   * (never in code) is drawn as that picture, the body's size, inside the paragraph; a name the map does not hold stays words. A find does not
+   * match inside one: pass the same map to `richTextMatchCount`.
+   */
+  emoji?: Readonly<Record<string, string>>;
   /** Classes per part (`rich-text-paragraph`, `rich-text-code-block`, `rich-text-mention`, …), merged over each part's own (through Uniwind). */
   classNames?: Partial<Record<RichTextSlot, string>>;
   /** Classes over the root, merged over its own (through Uniwind). */
@@ -44,10 +50,12 @@ const BULLETS = ["•", "◦", "▪"] as const;
  * The phone's RichText: the same markdown, parsed by `parseRichText` (core), drawn as `Text` (a paragraph, its marks nested in it) and `View`s
  * (lists, quotes, code). Never markup from the input. A link opens only `http:`, `https:` and `mailto:`, in the system's browser.
  */
-export function RichText({ children, currentUserId = "", onLinkPress, onMentionPress, onChannelPress, highlight = "", highlightCurrent = -1, classNames, className, style, testID, ...rest }: RichTextProps) {
+export function RichText({ children, currentUserId = "", onLinkPress, onMentionPress, onChannelPress, highlight = "", highlightCurrent = -1, emoji, classNames, className, style, testID, ...rest }: RichTextProps) {
   const source = typeof children === "string" ? children : "";
   const blocks = useMemo(() => parseRichText(source), [source]);
   const c = withClassNames(richText(), classNames);
+  // Pictures that failed to load: their `:name:` is drawn as words instead.
+  const [broken, setBroken] = useState<ReadonlySet<string>>(() => new Set());
 
   // Every text leaf is drawn here, the one place a find's matches split the words: each match a nested Text, counted in drawing order.
   let matched = 0;
@@ -66,11 +74,35 @@ export function RichText({ children, currentUserId = "", onLinkPress, onMentionP
     });
   };
 
+  // The words of paragraphs, marks and links (never code): a custom emoji the map names is its picture, the rest goes on to `leaf`. A device
+  // reads a paragraph's words and skips a picture inside it, so a paragraph that draws one is labelled with its words (`pictures` counts them).
+  let pictures = 0;
+  const words = (text: string): ReactNode => {
+    const pieces = richTextEmoji(text, emoji);
+    if (pieces.length === 1 && !pieces[0]!.src) return leaf(text);
+    return pieces.map((p, k) => {
+      if (!p.src || broken.has(p.src)) return <Fragment key={k}>{leaf(p.text)}</Fragment>;
+      pictures++;
+      return (
+        <Image
+          key={k}
+          {...slotProps("rich-text-emoji")}
+          source={{ uri: p.src }}
+          resizeMode="contain"
+          accessibilityLabel={p.text}
+          accessibilityIgnoresInvertColors
+          onError={() => setBroken((was) => new Set(was).add(p.src!))}
+          className={c["rich-text-emoji"]}
+        />
+      );
+    });
+  };
+
   const inline = (nodes: RichTextInline[]): ReactNode[] =>
     nodes.map((n, i) => {
       switch (n.type) {
         case "text":
-          return leaf(n.text);
+          return words(n.text);
         case "break":
           return "\n";
         case "strong":
@@ -130,12 +162,22 @@ export function RichText({ children, currentUserId = "", onLinkPress, onMentionP
 
   const block = (b: RichTextBlock, i: number, quoted: boolean, depth: number): ReactNode => {
     switch (b.type) {
-      case "paragraph":
+      case "paragraph": {
+        const before = pictures;
+        const drawn = inline(b.children);
         return (
-          <Text key={i} testID={partId(testID, "rich-text", "paragraph")} {...slotProps("rich-text-paragraph")} maxFontSizeMultiplier={fontScale.content} className={quoted ? nativeClasses(c["rich-text-paragraph"], c["rich-text-quote-text"]) : c["rich-text-paragraph"]}>
-            {inline(b.children)}
+          <Text
+            key={i}
+            testID={partId(testID, "rich-text", "paragraph")}
+            {...slotProps("rich-text-paragraph")}
+            accessibilityLabel={pictures > before ? richTextPlain([b]) : undefined}
+            maxFontSizeMultiplier={fontScale.content}
+            className={quoted ? nativeClasses(c["rich-text-paragraph"], c["rich-text-quote-text"]) : c["rich-text-paragraph"]}
+          >
+            {drawn}
           </Text>
         );
+      }
       case "codeBlock":
         // It scrolls sideways rather than wrap.
         return (

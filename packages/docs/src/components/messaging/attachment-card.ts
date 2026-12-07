@@ -1,4 +1,4 @@
-import { toastProps } from "../../samples";
+import { attachmentPdfPage, attachmentVideoPoster, toastProps } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -7,14 +7,14 @@ const docs: ComponentDocs = {
   category: "messaging",
   level: "molecule",
   status: "beta",
-  description: "What a message carries besides words: a file with its type and size, an image thumbnail, a link preview, or a voice note. Uploading, paused and failed states live on the card itself, and compact is the staged chip inside the composer.",
+  description: "What a message carries besides words: a file with its type and size (or a picture of it, such as a PDF's first page or a video's poster), an image thumbnail, a link preview, or a voice note. Uploading, paused and failed states live on the card itself, and compact is the staged chip inside the composer.",
   props: {},
   kind: "pattern",
   parts: {
     root: {
       slot: "attachment-card",
       element: "div",
-      description: "The card's root: it holds one of the five cards (a file, an image, a link preview, a voice note, or the compact chip) at its own width. Composed from Button (download, cancel, retry, remove, play) and Icon; every other part is its own data-slot (attachment-card-file-card, -file-open, -badge, -file-name, -meta, -track, -fill, -image-card, -image, -scrim, -failed-overlay, -link-card, -link-open, -link-thumb, -voice-card, -wave, -bar, -chip, \u2026).",
+      description: "The card's root: it holds one of the five cards (a file, an image, a link preview, a voice note, or the compact chip) at its own width. Composed from Button (download, cancel, retry, remove, play) and Icon; every other part is its own data-slot (attachment-card-file-card, -file-open, -badge, -file-name, -meta, -track, -fill, -image-card, -image, -scrim, -failed-overlay, -thumbnail, -thumbnail-badge, -thumbnail-caption, -poster-scrim, -poster-play, -poster-duration, -link-card, -link-open, -link-thumb, -voice-card, -wave, -bar, -chip, \u2026).",
       required: true,
       props: {
         kind: {
@@ -62,7 +62,7 @@ const docs: ComponentDocs = {
           type: "enum",
           options: ["ready", "uploading", "paused", "failed"],
           default: "ready",
-          description: "uploading shows progress; paused is a stalled upload (offline or backgrounded) that resumes on its own; failed offers Retry.",
+          description: "uploading shows progress; paused is a stalled upload (offline or backgrounded) that resumes on its own; failed shows the error and, when the card has a handler (onRetry or onStatusChange), Retry.",
         },
         progress: {
           type: "number",
@@ -73,13 +73,18 @@ const docs: ComponentDocs = {
         error: {
           type: "string",
           default: "",
-          description: "Shown when status is failed.",
+          description: "Shown when status is failed: the upload's own reason, as the app words it (the file card's line, its name and the announcement). Empty reads strings `error`. The staged chip (compact) shows it in place of \"Didn't upload\", clamped to its two lines, with the whole reason as the line's tooltip (web) or label (mobile); without it the chip says \"Didn't upload\". Message and Composer pass an attachment's `error`.",
         },
         src: {
           type: "string",
           default: "",
           sample: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'><rect width='640' height='400' fill='%23f3efe9'/><rect x='32' y='32' width='576' height='44' rx='10' fill='%23ffffff'/><rect x='48' y='48' width='120' height='12' rx='6' fill='%23fe4632'/><rect x='32' y='96' width='272' height='272' rx='14' fill='%23ffffff'/><rect x='336' y='96' width='272' height='128' rx='14' fill='%239fa6ff'/><rect x='336' y='240' width='272' height='128' rx='14' fill='%23ffffff'/><rect x='56' y='124' width='180' height='14' rx='7' fill='%230e1828'/><rect x='56' y='150' width='220' height='10' rx='5' fill='%23c9c4bd'/><rect x='56' y='170' width='200' height='10' rx='5' fill='%23c9c4bd'/></svg>",
-          description: "Image thumbnail, or the link preview's image. A server-rendered thumbnail, never the full file.",
+          description: "Image thumbnail, or the link preview's image. A server-rendered thumbnail, never the full file. A file's own picture (a PDF's first page, a video's poster) is `thumbnail`.",
+        },
+        thumbnail: {
+          type: "string",
+          default: "",
+          description: "A picture of a file that is not an image, as a server renders it: a PDF's or a document's first page, a video's poster frame. With it, a ready file card is drawn in the image card's frame (its attachment-card-image-card, -image-open and -image parts, so the classes that size an image card size it too): the picture, the file's badge on its top corner (attachment-card-thumbnail-badge), and the name with the type and size under it (attachment-card-thumbnail-caption). The whole card is one press that calls onOpen, named \"Preview <name>\" (desktop/web) or \"<name>, <size> · <badge>. Open\" (mobile). With fileType video it is a poster: a round play disc on a scrim in the middle (attachment-card-poster-scrim, -poster-play) and `duration` on the bottom corner (attachment-card-poster-duration), and the press is named \"Play <name>, <duration>\". A file still uploading, paused or failed, a picture that will not load, and the staged chip (compact) draw as they do without it. Pass PNG, JPEG or WebP: the phone's Image does not draw SVG.",
         },
         title: {
           type: "string",
@@ -108,7 +113,7 @@ const docs: ComponentDocs = {
           type: "string",
           default: "",
           sample: "0:42",
-          description: "Voice note length.",
+          description: "Voice note length, or a video's: drawn on the corner of its `thumbnail` poster and added to the press's name.",
         },
         waveform: {
           type: "array",
@@ -169,7 +174,7 @@ const docs: ComponentDocs = {
           type: "boolean",
           default: false,
           platforms: ["web", "desktop"],
-          description: "Image card only, once it is ready: a Download Button (secondary, icon-sm) on the picture's top corner. On a mouse it shows when the card is hovered or the button has focus; on a touch screen it is always shown. Pressing it calls `onDownload` and does not open the picture. Not drawn on an uploading, paused or failed image, on the staged chip, or on a file, link or voice card (a file card always has its Download). Its name is \"Download <name>\".",
+          description: "Image card only, once it is ready, and a file card drawn with its `thumbnail`: a Download Button (secondary, icon-sm) on the picture's top corner. On a mouse it shows when the card is hovered or the button has focus; on a touch screen it is always shown. Pressing it calls `onDownload` and does not open the picture. Not drawn on an uploading, paused or failed image, on the staged chip, or on a plain file, link or voice card (a plain file card always has its Download). Its name is \"Download <name>\".",
         },
         onOpen: {
           type: "event",
@@ -178,16 +183,16 @@ const docs: ComponentDocs = {
         onDownload: {
           type: "event",
           platforms: ["web", "desktop"],
-          description: "Download was pressed: on a ready file card's button, or on a ready image card's when it is `downloadable`.",
+          description: "Download was pressed: on a ready file card's button, or on a ready image card's or a file's `thumbnail` card's when it is `downloadable`.",
         },
         onStatusChange: {
           type: "event",
           args: "status: AttachmentCardStatus",
-          description: "Retry reports the request: called with uploading. The card never moves `status` itself: Retry spins until the app passes the new `status`, `error` or `progress` (or the promise onRetry returns settles), so a retry that fails again offers Retry again.",
+          description: "Retry reports the request: called with uploading. The card never moves `status` itself: Retry spins until the app passes the new `status`, `error` or `progress` (or the promise onRetry returns settles), so a retry that fails again offers Retry again. Given this or onRetry, a failed card draws Retry.",
         },
         onRetry: {
           type: "event",
-          description: "Retry was pressed on a failed upload: the app starts it again and answers with `status`. Retry spins until it does, or until the promise the handler returns settles.",
+          description: "Retry was pressed on a failed upload: the app starts it again and answers with `status`. Retry spins until it does, or until the promise the handler returns settles. Retry is drawn only when this or onStatusChange is given: with neither, a failed card shows its error and no Retry, since a press would do nothing. Message and Composer pass one only with onAttachmentRetry, and not for an attachment that is `retryable: false`.",
         },
         onPlayingChange: {
           type: "event",
@@ -205,7 +210,7 @@ const docs: ComponentDocs = {
         },
         classNames: {
           type: "object",
-          description: "Classes per part, by data-slot, merged over each part's own: { attachment-card-file-card, attachment-card-file-open, attachment-card-badge, attachment-card-meta, attachment-card-track, attachment-card-fill, attachment-card-image-card, attachment-card-image-open, attachment-card-image, … }. `attachment-card-image-download` is merged onto the image card's Download Button (when `downloadable`), which keeps its own `data-slot=\"button\"`. `attachment-card-image` sizes the picture: the image card's height is a class on it (`h-25` for a 100pt preview), 1.2 fixed it at 225.",
+          description: "Classes per part, by data-slot, merged over each part's own: { attachment-card-file-card, attachment-card-file-open, attachment-card-badge, attachment-card-meta, attachment-card-track, attachment-card-fill, attachment-card-image-card, attachment-card-image-open, attachment-card-image, attachment-card-thumbnail, attachment-card-thumbnail-badge, attachment-card-thumbnail-caption, attachment-card-poster-scrim, attachment-card-poster-play, attachment-card-poster-play-icon, attachment-card-poster-duration, … }. `attachment-card-image-download` is merged onto the image card's Download Button (when `downloadable`), which keeps its own `data-slot=\"button\"`. `attachment-card-image` sizes the picture: the image card's height is a class on it (`h-25` for a 100pt preview), 1.2 fixed it at 225. A file drawn with its `thumbnail` uses the image card's parts, so the same classes size it.",
         },
     },
     },
@@ -267,6 +272,7 @@ const docs: ComponentDocs = {
       notes: [
         "Files: a 40pt recessed squircle with the family glyph tinted (PDF red, sheet green), \"2.4 MB · PDF\" faint.",
         "Images: a 220 × 165 tile. Tap opens MediaViewer with swipe between this message's images and videos, pinch to zoom, swipe down to close.",
+        "A ready file's `thumbnail` draws in the same 220-wide frame: the picture with the family glyph on its corner and the name and \"2.4 MB · PDF\" under it; a video's poster adds the play disc and its length. Pass PNG, JPEG or WebP: Image does not draw SVG.",
         "`downloadable` is not applicable on the phone: the image tile draws no button, and pressing the picture opens the viewer, which has Download (Save image).",
         "A file the phone can preview opens in MediaViewer; anything else is Share on iOS and Save to device on Android, and the label says which.",
         "The composer tray chip shows the picture during the upload, not after, so you can still change your mind about the right file.",
@@ -293,6 +299,7 @@ const docs: ComponentDocs = {
       "While it is not ready the file card's name carries the state, since a button's children are not read: \"Q4-release-checklist.pdf, uploading, 64%\", \"…upload paused at 64%\", \"…. Upload failed. Check your connection and try again.\" A progressbar sibling (web) or the stop's value (phone) exposes the percent.",
       "A stall or a failure is announced when it happens (assertive for a failure); the percent is not read on every change.",
       "Image: \"Photo, <name>, <size>. Open\". Thumbnails are decorative because the label already names them. A waveform is hidden and the play button carries the duration.",
+      "A file drawn with its `thumbnail` keeps its file card's name (\"Preview Q4-release-checklist.pdf\" on desktop/web, \"Q4-release-checklist.pdf, 2.4 MB · PDF. Open\" on the phone); the picture, its badge, the play disc and the length are decorative. A video's poster is one button named for playing it, with its length when `duration` is given: \"Play design-crit-recording.mp4, 12:40\" (the `playName` string, then `duration` as a detail).",
     ],
   },
   examples: [
@@ -331,6 +338,7 @@ const docs: ComponentDocs = {
         typeLabel: "Keynote",
         size: "48 MB",
         status: "failed",
+        onRetry: true,
       },
     },
     {
@@ -358,6 +366,7 @@ const docs: ComponentDocs = {
         name: "crash-report-screen.png",
         size: "3.8 MB",
         status: "failed",
+        onRetry: true,
       },
     },
     {
@@ -436,6 +445,26 @@ const docs: ComponentDocs = {
         downloadable: true,
       },
     },
+    {
+      name: "File with a thumbnail",
+      description: "thumbnail draws a ready file's own picture in the image card's frame, here a PDF's first page: the badge sits on its corner, the name, type and size under it, and the whole card opens the preview.",
+      props: {
+        thumbnail: attachmentPdfPage,
+      },
+    },
+    {
+      name: "Video poster",
+      description: "With fileType video the thumbnail is a poster: a play disc on a scrim in the middle and duration on its corner. The card is one press, named \"Play design-crit-recording.mp4, 12:40\".",
+      props: {
+        name: "design-crit-recording.mp4",
+        fileType: "video",
+        badge: "MP4",
+        typeLabel: "Video",
+        size: "184 MB",
+        duration: "12:40",
+        thumbnail: attachmentVideoPoster,
+      },
+    },
   ],
   matrix: [
     {
@@ -443,6 +472,12 @@ const docs: ComponentDocs = {
     },
     {
       prop: "status",
+      cases: [
+        { name: "ready", props: { status: "ready" } },
+        { name: "uploading", props: { status: "uploading" } },
+        { name: "paused", props: { status: "paused" } },
+        { name: "failed", props: { status: "failed", onRetry: true } },
+      ],
     },
   ],
   edgeCases: [
@@ -488,6 +523,24 @@ const docs: ComponentDocs = {
       handling: "Retry resumes from the last confirmed chunk and turns the card back to uploading in the same place; it cannot create a second copy because the upload id is reused. Pressing Retry twice is ignored while the first attempt is starting.",
     },
     {
+      title: "A failure that retrying cannot fix",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "Retry is drawn only when the card has a handler (onRetry or onStatusChange): a button that did nothing is never shown. Message and Composer pass one only when the app gives onAttachmentRetry and the attachment is not `retryable: false`, which the app sets when trying again cannot help (a file type the server refuses). The failed state is otherwise the same: the file card shows the app's `error` and carries it in its name, the image's overlay its title, and the staged chip the app's `error` in place of \"Didn't upload\" (here, as the composer's tray draws it), with its ×, so the file can still be removed and the sender sees why.",
+      example: {
+        name: "Staged, failed, nothing to retry",
+        props: {
+          compact: true,
+          name: "android-release-4.12.apk",
+          fileType: "archive",
+          badge: "APK",
+          typeLabel: "Android package",
+          size: "86 MB",
+          status: "failed",
+          error: "This file type can't be shared here. Send a link to it instead.",
+        },
+      },
+    },
+    {
       title: "File refused before it starts",
       platforms: ["web", "desktop", "mobile"],
       handling: "Over the workspace's size limit, or a blocked type: the file is refused at pick time with a toast that names the limit, and no card is created. Nothing is half-uploaded.",
@@ -495,12 +548,25 @@ const docs: ComponentDocs = {
     {
       title: "Image will not load",
       platforms: ["web", "desktop", "mobile"],
-      handling: "A thumbnail that 404s or fails to decode falls back to the file card with the image badge, so the file can still be downloaded. A deleted or no-longer-shared file shows \"This file is no longer available\" with no actions.",
+      handling: "A thumbnail that 404s or fails to decode falls back to the file card with the image badge, so the file can still be downloaded. A file's own `thumbnail` that will not load draws its file card, as it would without one. A deleted or no-longer-shared file shows \"This file is no longer available\" with no actions.",
+    },
+    {
+      title: "A file with a thumbnail that is still uploading",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "The picture is drawn only once the file is ready. While it uploads, is paused or failed, the card is the file card with its bar, Cancel and Retry, as without a thumbnail; the staged chip in the composer never draws it.",
+      example: {
+        name: "Uploading, with a thumbnail",
+        props: {
+          thumbnail: attachmentPdfPage,
+          status: "uploading",
+          progress: 64,
+        },
+      },
     },
     {
       title: "A staged file is pressed",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Once a staged chip is ready, its thumbnail or badge and name are one button that calls onOpen, so the sender can check the file before sending. While it uploads, is paused or failed, the body is not a button: Cancel and Retry are the chip's controls.",
+      handling: "Once a staged chip is ready, its thumbnail or badge and name are one button that calls onOpen, so the sender can check the file before sending. While it uploads, is paused or failed, the body is not a button: Cancel (Remove once it has failed) and, with a retry handler, Retry are the chip's controls.",
       example: {
         name: "Staged and ready",
         props: { compact: true, name: "q3-roadmap.pdf", fileType: "pdf", badge: "PDF", size: "2.4 MB", status: "ready" },
@@ -577,7 +643,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "A refusal fails it",
-          detail: "The chip turns crimson, Didn't upload, and the reason is said once in a sentence. The other files on the message stay sendable.",
+          detail: "The chip turns crimson, Didn't upload, and the reason is said once in a sentence. Send holds until it is retried or removed, and the line under the box says \"Remove or retry the file that couldn't upload\": the message never goes without it. The other files stay staged.",
           code: "this.emit('failed', refusalSentence(thrown, this.file.name), this.confirmedBytes)  ·  patch(item.key, { status: 'failed' })",
         },
         {
@@ -704,6 +770,7 @@ const docs: ComponentDocs = {
                 props: {
                   value: "Release notes for 4.12 — comments by Thursday, please.",
                   focused: true,
+                  onAttachmentRetry: true,
                   attachments: [
                     {
                       kind: "file",
@@ -737,6 +804,7 @@ const docs: ComponentDocs = {
                 props: {
                   value: "Release notes for 4.12 — comments by Thursday, please.",
                   focused: true,
+                  onAttachmentRetry: true,
                   attachments: [
                     {
                       kind: "file",
@@ -770,6 +838,7 @@ const docs: ComponentDocs = {
                 props: {
                   value: "Release notes for 4.12 — comments by Thursday, please.",
                   focused: true,
+                  onAttachmentRetry: true,
                   attachments: [
                     {
                       kind: "file",

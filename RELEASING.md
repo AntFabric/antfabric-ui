@@ -97,4 +97,8 @@ the repository is public (it refuses provenance for a private one).
 
 - A **patch** (what a push publishes when the version in the three `package.json` files is already on npm) adds and removes nothing. `scripts/release-version.mjs` stops the release if the lock gained or lost a name since the newest release's tag.
 - A **minor** may add names. Raise the version to `x.(y+1).0` in the three files in the pull request that adds them.
+- A **minor** may also deprecate a token no component reads any more: it is listed in `packages/core/src/deprecated-keys.ts` (`@deprecated`
+  in the types, `$deprecated` in `tokens.json`, a warning from `defineTheme` in development) and the lock marks it ` deprecated`, which is no
+  change to what it is (`scripts/api-kind.mjs`, read by `pnpm api:lock` and the release guard alike). It stays, written and themeable; removing
+  it waits for the next major.
 - A **major** may remove them. `pnpm api:lock` refuses a removal until the major version is raised. Before that, a renamed token or export keeps its old name as a deprecated alias.

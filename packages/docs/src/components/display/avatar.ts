@@ -100,7 +100,7 @@ const docs: ComponentDocs = {
       import: "import { Avatar } from \"@antfabric/ui-react\"",
       notes: [
         "Images are lazy-loaded with an explicit width and height so the row never reflows when the photo arrives.",
-        "The initials (and the person glyph of a name with no letters) are drawn in color.text.onIdentity (`text-identity-foreground`), one ink for every identity fill: white, as color.text.onDanger, unless the theme sets it. A theme with light pastel fills sets the fills (color.background.identity.*) and a dark ink together, per scheme, in `defineTheme({ tokens: { themes: { light: { color: { background: { identity: { … } }, text: { onIdentity: \"…\" } } } } } })`; check the ink against every fill it sets.",
+        "The initials (and the person glyph of a name with no letters) are drawn in color.text.onIdentity (`text-identity-foreground`), one ink for every identity fill: white, as color.text.onDanger, unless the theme sets it. A theme with light pastel fills sets the fills (color.background.identity.*) and a dark ink together, per scheme, in `defineTheme({ tokens: { schemes: { light: { color: { background: { identity: { … } }, text: { onIdentity: \"…\" } } } } } })`; check the ink against every fill it sets.",
       ],
     },
     desktop: {

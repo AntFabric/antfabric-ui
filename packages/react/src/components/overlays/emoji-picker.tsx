@@ -1,4 +1,19 @@
-import { createContext, memo, useContext, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
+import {
+  createContext,
+  memo,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import {
   EMOJI,
   EMOJI_CATEGORIES,
@@ -9,6 +24,7 @@ import {
   emojiPickerSpec,
   emojiSections,
   emojiInTone,
+  emojiTakesTone,
   useControllable,
   useDirection,
   useEmojiSource,
@@ -21,13 +37,16 @@ import {
   type KitStrings,
 } from "@antfabric/ui-core";
 import { useAnnounce } from "../../lib/announce";
+import { withClassNames } from "../../lib/class-names";
 import { Icon } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
 import { useRovingKeys } from "../../lib/roving";
 import { cn } from "../../lib/utils";
+import { Popover, PopoverAnchor, PopoverContent } from "./popover";
 
 export type { EmojiCategory, EmojiItem, EmojiSkinTone, EmojiSource } from "@antfabric/ui-core";
 
+const classes = defineVariants(emojiPickerSpec, { merge: cn })();
 const {
   "emoji-picker": rootClass,
   "emoji-picker-search": searchClass,
@@ -37,10 +56,6 @@ const {
   "emoji-picker-category": categoryClass,
   "emoji-picker-category-icon": categoryIconClass,
   "emoji-picker-list": listClass,
-  "emoji-picker-group": groupClass,
-  "emoji-picker-heading": headingClass,
-  "emoji-picker-grid": gridClass,
-  "emoji-picker-emoji": emojiClass,
   "emoji-picker-empty": emptyClass,
   "emoji-picker-loading": loadingClass,
   "emoji-picker-skin-tone": skinToneClass,
@@ -50,10 +65,36 @@ const {
   "emoji-picker-preview-text": previewTextClass,
   "emoji-picker-preview-name": previewNameClass,
   "emoji-picker-preview-shortcode": previewShortcodeClass,
-} = defineVariants(emojiPickerSpec, { merge: cn })();
+} = classes;
+
+/** The slots `classNames` takes: what the picker draws inside its parts (the grid, its emoji and their tone mark, an emoji's tones). */
+export type EmojiPickerSlot =
+  | "emoji-picker-group"
+  | "emoji-picker-heading"
+  | "emoji-picker-grid"
+  | "emoji-picker-emoji"
+  | "emoji-picker-emoji-image"
+  | "emoji-picker-tone-mark"
+  | "emoji-picker-tones"
+  | "emoji-picker-tones-option";
+type InnerClasses = Record<EmojiPickerSlot, string>;
+const INNER: InnerClasses = {
+  "emoji-picker-group": classes["emoji-picker-group"],
+  "emoji-picker-heading": classes["emoji-picker-heading"],
+  "emoji-picker-grid": classes["emoji-picker-grid"],
+  "emoji-picker-emoji": classes["emoji-picker-emoji"],
+  "emoji-picker-emoji-image": classes["emoji-picker-emoji-image"],
+  "emoji-picker-tone-mark": classes["emoji-picker-tone-mark"],
+  "emoji-picker-tones": classes["emoji-picker-tones"],
+  "emoji-picker-tones-option": classes["emoji-picker-tones-option"],
+};
 
 /** Emoji to a row of the grid: the spec's `w-1/8`, which the arrow keys step by. */
 const COLUMNS = 8;
+/** How long a press rests on an emoji that comes in skin tones before its tones open: the platform's long press (as Message's). */
+const HOLD = 450;
+/** Stands for the emoji's name in the `hasSkinTones` template the memoised grid is handed, so a group draws again only when the words change. */
+const NAME = "\u0000";
 /**
  * How many emoji the list draws before it is scrolled: twelve rows, more than the panel shows. A section past them draws its heading over a box
  * of its rows' height and its emoji once the list scrolls near it, a category jumps to it or the arrow keys reach it, so the full set (about
@@ -66,6 +107,18 @@ interface EmojiActions {
   pick: (item: EmojiItem) => void;
   focus: (index: number) => void;
   hover: (item: EmojiItem | null) => void;
+  /** A press starts on an emoji (any: a new press ends what the last long press left): held long enough, one that comes in skin tones opens its tones. */
+  press: (e: PointerEvent<HTMLButtonElement>, item: EmojiItem, index: number) => void;
+  /** The press ended or left the emoji before it was long enough. */
+  lift: () => void;
+  /** A right-click (or the context-menu key's event) on an emoji: one that comes in skin tones opens its tones. */
+  menu: (e: MouseEvent<HTMLButtonElement>, item: EmojiItem, index: number) => void;
+}
+
+/** The emoji whose tones are open, and where in the grid it is. */
+interface OpenTones {
+  item: EmojiItem;
+  index: number;
 }
 
 interface PickerState {
@@ -89,6 +142,17 @@ interface PickerState {
   setStop: (index: number) => void;
   tone: EmojiSkinTone;
   setTone: (tone: EmojiSkinTone) => void;
+  /** The emoji whose tones are open (a long press, a right-click or Shift+F10 on it), or null. */
+  tones: OpenTones | null;
+  /** Opens an emoji's tones, hung from its button. */
+  openTones: (item: EmojiItem, index: number, button: HTMLElement) => void;
+  closeTones: () => void;
+  /** A tone picked in an emoji's tones: the emoji in it is reported and the tone becomes the picker's. */
+  pickTone: (item: EmojiItem, tone: EmojiSkinTone) => void;
+  /** The button the open tones hang from. */
+  toneAnchor: { current: HTMLElement | null };
+  /** The classes of the parts drawn inside the parts, with the app's `classNames` over them. */
+  inner: InnerClasses;
   /** The emoji the preview names: the one under the pointer, else the grid's tab stop. */
   preview: EmojiItem | undefined;
   actions: { current: EmojiActions };
@@ -113,19 +177,20 @@ function usePicker(part: string): PickerState {
 export interface EmojiPickerProps extends Omit<ComponentProps<"div">, "onSelect" | "children"> {
   /** The search, categories, list and empty line, in the order the app wants them. Left out, the panel draws the search, the list and the empty line. */
   children?: ReactNode;
-  /** An emoji was picked: the glyph, with the skin tone applied where the emoji takes one. The picker never closes itself or stores anything: the app does both. */
+  /** An emoji was picked: the glyph, with the skin tone applied where the emoji takes one (a custom emoji's `:shortcode:`). The picker never closes itself or stores anything: the app does both. */
   onEmojiSelect?: (emoji: string) => void;
-  /** The emoji to list first, under "Frequently used": the app's own recents, as glyphs, most recent first. Left out or empty, there is no such section. */
+  /** The emoji to list first, under "Frequently used": the app's own recents, as glyphs (a custom emoji as its `:shortcode:`), most recent first. Left out or empty, there is no such section. */
   recent?: string[];
   /** The tone the emoji that take one (hands) are drawn in and reported with. Left out, the picker keeps its own (the default yellow to start). */
   skinTone?: EmojiSkinTone;
-  /** The person chose a tone in `EmojiPickerSkinTone`. */
+  /** The person chose a tone: in an emoji's tones (a long press, a right-click or Shift+F10 on an emoji that comes in them), or in `EmojiPickerSkinTone`. */
   onSkinToneChange?: (skinTone: EmojiSkinTone) => void;
   /** Draws the search field. Off, `EmojiPickerSearch` draws nothing and the list is the whole panel. */
   searchable?: boolean;
   /**
    * The emoji to pick from, or a function that loads them (`() => import("@antfabric/ui-core/emoji-data").then((m) => m.EMOJI_FULL)`), called
    * once after the first render; `EmojiPickerLoading` shows until it settles. Left out, the built-in set (about seventy faces, hands and marks).
+   * A workspace's own emoji are items with an `image` (a URL), drawn in the glyph's place, and their `:shortcode:` as `emoji`.
    */
   emojis?: EmojiItem[] | (() => Promise<readonly EmojiItem[]>);
   /** The sections, in order, and the bar's buttons. Left out, the built-in two (Smileys & people, Symbols). Each `EmojiItem.category` names one. */
@@ -136,6 +201,8 @@ export interface EmojiPickerProps extends Omit<ComponentProps<"div">, "onSelect"
   "aria-label"?: string;
   /** Classes over the panel, merged over its own. */
   className?: string;
+  /** Classes per part the picker draws inside its parts, keyed by slot (`emoji-picker-emoji`, `emoji-picker-tone-mark`, `emoji-picker-tones`…), merged over each one's own. */
+  classNames?: Partial<Record<EmojiPickerSlot, string>>;
   /** This picker's built-in text (the search's name, the headings, the empty line) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["emoji-picker"]>;
 }
@@ -143,6 +210,11 @@ export interface EmojiPickerProps extends Omit<ComponentProps<"div">, "onSelect"
 /**
  * Search, a bar of categories and a grid of emoji to pick one from. It is the panel only: on the web an app puts it in a Popover (`bare`, since
  * the panel is its own card) and closes that from `onEmojiSelect`; the kit keeps no recents, the app passes them.
+ *
+ * Skin tones as phone keyboards do them: an emoji that comes in tones carries a small mark in its corner, and a long press on it (press and hold
+ * with a mouse, a right-click, or Shift+F10 and the context-menu key on the focused emoji) opens a strip of it in each tone. Picking one reports
+ * that emoji and makes its tone the picker's (`onSkinToneChange`), so every emoji that takes one is drawn in it. A plain click still picks the
+ * emoji in the current tone.
  *
  *   <Popover>
  *     <PopoverTrigger asChild><Button size="icon" variant="ghost" aria-label="Add reaction"><Icon name="smile-plus" /></Button></PopoverTrigger>
@@ -168,6 +240,7 @@ export function EmojiPicker({
   categories = EMOJI_CATEGORIES as EmojiCategory[],
   emojiVersion,
   className,
+  classNames,
   strings,
   ...props
 }: EmojiPickerProps) {
@@ -179,10 +252,35 @@ export function EmojiPicker({
   const [stop, setStop] = useState(0);
   const [hovered, setHovered] = useState<EmojiItem | null>(null);
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(() => new Set());
+  const [tones, setTones] = useState<OpenTones | null>(null);
   const id = useId();
   const listRef = useRef<HTMLDivElement | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
   const focusNext = useRef<number | null>(null);
+  const toneAnchor = useRef<HTMLElement | null>(null);
+  // A long press in progress: its timer; `swallow` is set once it opened the tones, so the click its release makes does not also pick the emoji;
+  // `up` is the release a mouse may make over a tone (press, hold, slide, let go: the tone under the pointer is picked).
+  const hold = useRef<{ timer?: ReturnType<typeof setTimeout>; swallow: boolean; up?: (e: globalThis.PointerEvent) => void }>({ swallow: false });
+  const unlisten = () => {
+    const up = hold.current.up;
+    hold.current.up = undefined;
+    if (up) {
+      document.removeEventListener("pointerup", up, true);
+      document.removeEventListener("pointercancel", up, true);
+    }
+  };
+  useEffect(
+    () => () => {
+      clearTimeout(hold.current.timer);
+      unlisten();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  // The app's classes over the inner parts, kept as one object while they do not change, so the memoised groups keep theirs.
+  const ownClasses = classNames ? Object.entries(classNames).join("\u0000") : "";
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const inner = useMemo(() => withClassNames(INNER, classNames), [ownClasses]);
   const recents = recent?.join("\u0000") ?? "";
   const sections = useMemo(
     () => emojiSections({ emojis: source.emojis, categories, recent: recents ? recents.split("\u0000") : [], query, emojiVersion }),
@@ -222,8 +320,58 @@ export function EmojiPicker({
     while (i > 0 && starts[i]! > at) i--;
     return sections[i]?.emojis[at - (starts[i] ?? 0)];
   })();
-  const actions = useRef<EmojiActions>({ pick: () => {}, focus: () => {}, hover: () => {} });
-  actions.current = { pick: (item) => onEmojiSelect?.(emojiInTone(item, tone)), focus: setStop, hover: setHovered };
+  const openTones = (item: EmojiItem, index: number, button: HTMLElement) => {
+    toneAnchor.current = button;
+    setTones((was) => (was && was.item === item && was.index === index ? was : { item, index }));
+  };
+  const closeTones = () => {
+    hold.current.swallow = false;
+    unlisten();
+    setTones(null);
+  };
+  const actions = useRef<EmojiActions>({ pick: () => {}, focus: () => {}, hover: () => {}, press: () => {}, lift: () => {}, menu: () => {} });
+  actions.current = {
+    pick: (item) => {
+      // The click a long press's release makes: the press opened the tones, it does not also pick.
+      if (hold.current.swallow) {
+        hold.current.swallow = false;
+        return;
+      }
+      onEmojiSelect?.(emojiInTone(item, tone));
+    },
+    focus: setStop,
+    hover: setHovered,
+    press: (e, item, index) => {
+      hold.current.swallow = false;
+      clearTimeout(hold.current.timer);
+      if (e.button !== 0 || !emojiTakesTone(item)) return;
+      const button = e.currentTarget;
+      const mouse = e.pointerType === "mouse";
+      hold.current.timer = setTimeout(() => {
+        hold.current.swallow = true;
+        openTones(item, index, button);
+        if (!mouse) return;
+        // Still held: letting go over a tone picks it (the click goes to neither, as the press began on the emoji).
+        unlisten();
+        const up = (ev: globalThis.PointerEvent) => {
+          unlisten();
+          if (ev.type !== "pointerup") return;
+          const under = document.elementFromPoint?.(ev.clientX, ev.clientY)?.closest<HTMLElement>('[data-slot="emoji-picker-tones-option"]');
+          under?.click();
+        };
+        hold.current.up = up;
+        document.addEventListener("pointerup", up, true);
+        document.addEventListener("pointercancel", up, true);
+      }, HOLD);
+    },
+    lift: () => clearTimeout(hold.current.timer),
+    menu: (e, item, index) => {
+      if (!emojiTakesTone(item)) return;
+      e.preventDefault();
+      clearTimeout(hold.current.timer);
+      openTones(item, index, e.currentTarget);
+    },
+  };
   const state: PickerState = {
     sections,
     drawn,
@@ -245,6 +393,16 @@ export function EmojiPicker({
     setStop,
     tone,
     setTone,
+    tones,
+    openTones,
+    closeTones,
+    pickTone: (item, next) => {
+      closeTones();
+      setTone(next);
+      onEmojiSelect?.(emojiInTone(item, next));
+    },
+    toneAnchor,
+    inner,
     preview: hovered ?? stopItem,
     actions,
     heading,
@@ -434,23 +592,27 @@ interface GroupProps {
   /** The tab stop's index, when it is in this section; else -1. */
   stop: number;
   tone: EmojiSkinTone;
+  /** The name of an emoji that comes in skin tones (`hasSkinTones`), with `NAME` where its name goes. */
+  hint: string;
+  classes: InnerClasses;
   actions: { current: EmojiActions };
 }
 
 /** One section: its heading and grid, drawn again only when what it shows changes (not when the pointer moves to another section's emoji). */
-const EmojiGroup = memo(function EmojiGroup({ section, heading, headingId, start, drawn, stop, tone, actions }: GroupProps) {
+const EmojiGroup = memo(function EmojiGroup({ section, heading, headingId, start, drawn, stop, tone, hint, classes: c, actions }: GroupProps) {
   const rows = Math.ceil(section.emojis.length / COLUMNS);
   // A section not yet drawn whole keeps its rows' height (the spec's `h-8` a row: 2rem on the 4px scale), so the scroll and a category's jump land
   // where they will; its drawn rows stay packed at the top of that box.
   const waiting = drawn < section.emojis.length ? { minHeight: `${2 * rows}rem`, alignContent: "flex-start" } : undefined;
   return (
-    <div data-slot="emoji-picker-group" role="group" aria-labelledby={headingId} className={groupClass}>
-      <div id={headingId} data-slot="emoji-picker-heading" className={headingClass}>
+    <div data-slot="emoji-picker-group" role="group" aria-labelledby={headingId} className={c["emoji-picker-group"]}>
+      <div id={headingId} data-slot="emoji-picker-heading" className={c["emoji-picker-heading"]}>
         {heading}
       </div>
-      <div data-slot="emoji-picker-grid" className={gridClass} style={waiting}>
+      <div data-slot="emoji-picker-grid" className={c["emoji-picker-grid"]} style={waiting}>
         {section.emojis.slice(0, drawn).map((item, i) => {
           const at = start + i;
+          const toned = emojiTakesTone(item);
           return (
             <button
               key={item.emoji}
@@ -458,13 +620,19 @@ const EmojiGroup = memo(function EmojiGroup({ section, heading, headingId, start
               data-slot="emoji-picker-emoji"
               data-index={at}
               tabIndex={at === stop ? 0 : -1}
-              aria-label={item.name}
-              className={emojiClass}
+              aria-label={toned ? hint.split(NAME).join(item.name) : item.name}
+              className={c["emoji-picker-emoji"]}
               onFocus={() => actions.current.focus(at)}
               onPointerEnter={() => actions.current.hover(item)}
+              onPointerDown={(e) => actions.current.press(e, item, at)}
+              onPointerUp={toned ? () => actions.current.lift() : undefined}
+              onPointerLeave={toned ? () => actions.current.lift() : undefined}
+              onPointerCancel={toned ? () => actions.current.lift() : undefined}
+              onContextMenu={toned ? (e) => actions.current.menu(e, item, at) : undefined}
               onClick={() => actions.current.pick(item)}
             >
-              {emojiInTone(item, tone)}
+              {item.image ? <img data-slot="emoji-picker-emoji-image" src={item.image} alt={item.name} draggable={false} loading="lazy" className={c["emoji-picker-emoji-image"]} /> : emojiInTone(item, tone)}
+              {toned ? <span data-slot="emoji-picker-tone-mark" aria-hidden className={c["emoji-picker-tone-mark"]} /> : null}
             </button>
           );
         })}
@@ -474,12 +642,116 @@ const EmojiGroup = memo(function EmojiGroup({ section, heading, headingId, start
 });
 
 /**
+ * An emoji's tones: the strip a long press, a right-click or Shift+F10 opens on an emoji that comes in skin tones, hung above it (below where there
+ * is no room) inside the panel. A menu of six radio items, the emoji in each tone, the picker's tone checked: focus moves to it, the arrow keys
+ * move, Enter, Space or a click picks, Esc or Tab closes it with focus back on the emoji, and a press outside closes it.
+ */
+function EmojiTones({ picker }: { picker: PickerState }) {
+  // The last emoji opened, so the strip still has its words in the render it closes in.
+  const last = useRef(picker.tones);
+  if (picker.tones) last.current = picker.tones;
+  const outside = useRef(false);
+  const open = picker.tones !== null;
+  const panel = open ? (picker.listRef.current?.closest<HTMLElement>('[data-slot="emoji-picker"]') ?? undefined) : undefined;
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) picker.closeTones();
+      }}
+    >
+      <PopoverAnchor virtualRef={picker.toneAnchor} />
+      <PopoverContent
+        bare
+        side="top"
+        align="center"
+        collisionBoundary={panel}
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          outside.current = false;
+          const strip = e.currentTarget instanceof HTMLElement ? e.currentTarget : null;
+          strip?.querySelector<HTMLElement>('[data-slot="emoji-picker-tones-option"][aria-checked="true"]')?.focus({ preventScroll: true });
+        }}
+        onInteractOutside={() => {
+          outside.current = true;
+        }}
+        onCloseAutoFocus={(e) => {
+          // Back to the emoji, unless the person went elsewhere (a press outside keeps focus where it went).
+          e.preventDefault();
+          const emoji = picker.toneAnchor.current;
+          if (!outside.current && emoji?.isConnected) emoji.focus({ preventScroll: true });
+          outside.current = false;
+        }}
+      >
+        {last.current ? <EmojiToneOptions picker={picker} item={last.current.item} /> : null}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function EmojiToneOptions({ picker, item }: { picker: PickerState; item: EmojiItem }) {
+  const { strings } = picker;
+  const s = useStrings("emoji-picker", strings);
+  const names: Record<EmojiSkinTone, string> = {
+    default: s("skinToneDefault"),
+    light: s("skinToneLight"),
+    "medium-light": s("skinToneMediumLight"),
+    medium: s("skinToneMedium"),
+    "medium-dark": s("skinToneMediumDark"),
+    dark: s("skinToneDark"),
+  };
+  const keys = useRovingKeys<HTMLDivElement>({ items: '[role="menuitemradio"]', orientation: "both" });
+  return (
+    <div
+      ref={keys.ref}
+      data-slot="emoji-picker-tones"
+      role="menu"
+      aria-orientation="horizontal"
+      aria-label={s("skinTonesFor", { name: item.name })}
+      className={picker.inner["emoji-picker-tones"]}
+      onKeyDown={(e) => {
+        if (keys.onKeyDown(e)) return;
+        // Tab leaves a menu: the strip closes and focus goes back to the emoji.
+        if (e.key === "Tab") {
+          e.preventDefault();
+          picker.closeTones();
+        }
+      }}
+    >
+      {EMOJI_SKIN_TONES.map((tone) => {
+        const on = tone === picker.tone;
+        return (
+          <button
+            key={tone}
+            type="button"
+            role="menuitemradio"
+            aria-checked={on}
+            aria-label={names[tone]}
+            data-slot="emoji-picker-tones-option"
+            data-active={on ? "" : undefined}
+            tabIndex={on ? 0 : -1}
+            className={picker.inner["emoji-picker-tones-option"]}
+            onClick={() => picker.pickTone(item, tone)}
+          >
+            {emojiInTone(item, tone)}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
  * The grid, in sections under their headings, scrolling in the panel. One emoji is the tab stop; ArrowLeft and ArrowRight move one (on into the
- * next section), ArrowUp and ArrowDown a row, Home and End a row's ends, Ctrl+Home and Ctrl+End the first and last. Draws nothing while nothing
- * matches the search.
+ * next section), ArrowUp and ArrowDown a row, Home and End a row's ends, Ctrl+Home and Ctrl+End the first and last. Shift+F10 or the context-menu
+ * key on an emoji that comes in skin tones (marked in its corner) opens its tones, as a long press or a right-click does. Draws nothing while
+ * nothing matches the search.
  */
 export function EmojiPickerList({ className, onKeyDown, onScroll, onPointerLeave, ...props }: EmojiPickerListProps) {
   const picker = usePicker("EmojiPickerList");
+  const { strings } = picker;
+  const s = useStrings("emoji-picker", strings);
+  const hint = s("hasSkinTones", { name: NAME });
   const rtl = useDirection() === "rtl";
   const sizes = picker.sections.map((section) => section.emojis.length);
   // An emoji the keys moved to in a section that was not drawn yet: focused once the section is.
@@ -496,6 +768,16 @@ export function EmojiPickerList({ className, onKeyDown, onScroll, onPointerLeave
     onKeyDown?.(e);
     const from = Number((e.target as HTMLElement).dataset.index);
     if (e.defaultPrevented || Number.isNaN(from)) return;
+    // The context-menu key or Shift+F10: an emoji that comes in skin tones opens them.
+    if (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) {
+      let section = picker.starts.length - 1;
+      while (section > 0 && picker.starts[section]! > from) section--;
+      const item = picker.sections[section]?.emojis[from - (picker.starts[section] ?? 0)];
+      if (!item || !emojiTakesTone(item)) return;
+      e.preventDefault();
+      picker.openTones(item, from, e.target as HTMLElement);
+      return;
+    }
     const keys: Record<string, EmojiGridKey> = {
       ArrowLeft: rtl ? "right" : "left",
       ArrowRight: rtl ? "left" : "right",
@@ -524,6 +806,8 @@ export function EmojiPickerList({ className, onKeyDown, onScroll, onPointerLeave
   // The bar lights the last section whose top the list has scrolled past; a waiting section within a screen of the view is drawn.
   const follow = (e: React.UIEvent<HTMLDivElement>) => {
     onScroll?.(e);
+    // An emoji's tones hang from it: scrolling it away puts them away.
+    if (picker.tones) picker.closeTones();
     const list = e.currentTarget;
     let current = picker.sections[0]?.key ?? "";
     const near: string[] = [];
@@ -562,9 +846,12 @@ export function EmojiPickerList({ className, onKeyDown, onScroll, onPointerLeave
           drawn={picker.drawn[i]!}
           stop={picker.stop >= picker.starts[i]! && picker.stop < picker.starts[i]! + section.emojis.length ? picker.stop : -1}
           tone={picker.tone}
+          hint={hint}
+          classes={picker.inner}
           actions={picker.actions}
         />
       ))}
+      <EmojiTones picker={picker} />
     </div>
   );
 }
@@ -585,9 +872,13 @@ export function EmojiPickerPreview({ className, ...props }: EmojiPickerPreviewPr
   const code = item.shortcodes?.[0];
   return (
     <div data-slot="emoji-picker-preview" aria-hidden {...props} className={cn(previewClass, className)}>
-      <span data-slot="emoji-picker-preview-emoji" className={previewEmojiClass}>
-        {emojiInTone(item, picker.tone)}
-      </span>
+      {item.image ? (
+        <img data-slot="emoji-picker-emoji-image" src={item.image} alt="" draggable={false} className={picker.inner["emoji-picker-emoji-image"]} />
+      ) : (
+        <span data-slot="emoji-picker-preview-emoji" className={previewEmojiClass}>
+          {emojiInTone(item, picker.tone)}
+        </span>
+      )}
       <span data-slot="emoji-picker-preview-text" className={previewTextClass}>
         <span data-slot="emoji-picker-preview-name" className={previewNameClass}>
           {item.name}

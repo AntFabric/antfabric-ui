@@ -28,6 +28,15 @@ export type { ComposerSuggestion };
 /** What opens the suggestions: `@` for the people to mention, `/` for the commands, `:` and two characters for emoji. */
 export type ComposerTrigger = "@" | "/" | ":";
 export type ComposerSize = "default" | "hero";
+/**
+ * The selection in the field when Formatting is pressed: `[start, end)` as offsets into `value` (the phone's field holds the markdown
+ * itself), and `value.slice(start, end)`. A caret with nothing selected has `start === end` and an empty `text`.
+ */
+export interface ComposerSelection {
+  start: number;
+  end: number;
+  text: string;
+}
 
 /** The parts a product styles through `classNames`, by the `data-slot` each draws. `className` is the root. */
 export type ComposerSlot =
@@ -87,7 +96,7 @@ export interface ComposerProps extends RootProps {
   streaming?: boolean;
   /** A staged file is still uploading. Send waits for it. */
   attachmentsLoading?: boolean;
-  /** Staged files, drawn as compact attachment cards above the text. */
+  /** Staged files, drawn as compact attachment cards above the text. While one has `status: "failed"`, Send holds, as it waits for an upload, until it is retried or removed. */
   attachments?: Attachment[];
   /** Silent until the draft is near the limit: "1,000 left", then "240 over". */
   lengthHint?: string;
@@ -149,15 +158,19 @@ export interface ComposerProps extends RootProps {
   /** The Mention button was pressed: the app opens its list. */
   onMention?: () => void;
   onCommands?: () => void;
-  /** The Formatting button was pressed. */
-  onFormatting?: () => void;
+  /**
+   * The Formatting button was pressed, with the field's selection (`start` and `end` are offsets into `value`, `text` the words between). The
+   * app wraps those words in the markdown it wants, sets `value`, and may put the selection back through `fieldRef` (`setSelection`). A handler
+   * that takes no argument still works.
+   */
+  onFormatting?: (selection: ComposerSelection) => void;
   /**
    * The rows for what is typed after `@` or `/` at the start of a word, or after `:` once two characters follow it: people, commands, or emoji
    * (`emojiSuggestions(searchEmoji(query, emojis))` from `@antfabric/ui-core`), filtered and ordered by the app. Drawn above the bar while the
    * word is typed; a tap picks one.
    */
   suggestions?: ComposerSuggestion[];
-  /** The suggestions list opens with a heading, "People" for `@`, "Commands" for `/` or "Emoji" for `:` (strings `mentionSuggestions`, `commandSuggestions`, `emojiSuggestions`, the list's accessible name), hidden from VoiceOver and TalkBack. */
+  /** The suggestions list opens with a heading, "People" for `@`, "Commands" for `/` or "Emoji" for `:` (strings `mentionSuggestions`, `commandSuggestions`, `emojiSuggestions`, the list's accessible name), hidden from VoiceOver and TalkBack. Not drawn when the rows carry `group`: each run of rows has its own heading then. */
   suggestionHeading?: boolean;
   /** Typing the `:` that closes a complete `:code:` puts the glyph in its place when the app's `:` rows hold a row whose `detail` is that `:code:` (as `emojiSuggestions` writes it); a code no row holds stays as typed. */
   replaceShortcodes?: boolean;
@@ -171,7 +184,7 @@ export interface ComposerProps extends RootProps {
   onAttachmentOpen?: (attachment: Attachment) => void;
   /** A staged attachment's remove or cancel was pressed: take it out of `attachments`. */
   onAttachmentCancel?: (attachment: Attachment) => void;
-  /** A failed attachment's Retry was pressed: start its upload again. */
+  /** A failed attachment's Retry was pressed: start its upload again. Left out, or for an attachment that is `retryable: false`, its card draws no Retry. */
   onAttachmentRetry?: (attachment: Attachment) => void;
   /** Classes over the root, merged over the composer's own (through Uniwind). */
   className?: string;
@@ -395,10 +408,18 @@ export function Composer({
   const typed = draft.trim() !== "";
   // Something to send: words, or (outside editing) at least one staged file, which may go with no words at all.
   const content = typed || (!editing && attachments.length > 0);
-  const sendable = content && !attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // A staged file that failed holds Send, as an upload does, so a message never goes without a file the person staged: they retry it or remove it.
+  const failed = attachments.some((a) => a.status === "failed");
+  // A staged file offers Retry when the app retries and trying again can help (not a file the server refuses: `retryable: false`).
+  const retries = (a: Attachment) => onAttachmentRetry !== undefined && a.retryable !== false;
+  // What holds Send, in words: a failed file outranks an upload still going, and names Retry only when a failed file offers it.
+  const held = failed ? (attachments.some((a) => a.status === "failed" && retries(a)) ? str("uploadFailed") : str("uploadFailedRemove")) : str("uploadWaiting");
+  const sendable = content && !attachmentsLoading && !failed && !tooLong && !offline && !disabled && !streaming;
   // The suggestions: the word at the caret (the end of the draft until the field reports a caret), unless back closed them for that word or
   // focus has left the field.
   const [caret, setCaret] = useState<number | null>(null);
+  // The far end of the selection (equal to the caret when nothing is selected), for Formatting.
+  const [selectionEnd, setSelectionEnd] = useState<number | null>(null);
   const [away, setAway] = useState(false);
   const [dismissed, setDismissed] = useState<number | null>(null);
   // A dismissal lasts as long as the word it closed: once no `@` or `/` word starts there, a new one typed at that place opens the list again.
@@ -427,8 +448,8 @@ export function Composer({
     setCaret(word.start + words.length);
     onSuggestionSelect?.(item, word.trigger);
   };
-  // Only the upload stands in the way: Send stays pressable, so a tap says why it waits.
-  const waiting = content && attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // Only the upload, or a failed file, stands in the way: Send stays pressable, so a tap says why it waits.
+  const waiting = content && (attachmentsLoading || failed) && !tooLong && !offline && !disabled && !streaming;
   // An edit emptied of its words: with `onEmptySave` the press goes to the app (which offers to delete the message); without it, refused as before.
   const emptySave = editing && !typed && onEmptySave !== undefined && !disabled && !streaming;
   // The counter is read at a few thresholds (100, 50, 10 left, then over), not on every keystroke.
@@ -457,8 +478,8 @@ export function Composer({
   useAnnounce(offline && str("offline"));
   useAnnounce(locked && (mode === "archived" ? str("archivedTitle") : str("readonlyTitle")));
   const send = () => {
-    // Send is disabled while a file uploads; a tap in that window says why (iOS has no live region for the hint).
-    if (waiting) announce(str("uploadWaiting"));
+    // Send waits while a file uploads or a staged file has failed; a tap in that window says why (iOS has no live region for the hint), and the draft stays.
+    if (waiting) announce(held);
     if (emptySave) {
       onEmptySave?.();
       return;
@@ -504,7 +525,10 @@ export function Composer({
         }
         setDraft(v);
       }}
-      onSelectionChange={(e) => setCaret(e.nativeEvent.selection.start)}
+      onSelectionChange={(e) => {
+        setCaret(e.nativeEvent.selection.start);
+        setSelectionEnd(e.nativeEvent.selection.end);
+      }}
       onFocus={() => {
         setInside(true);
         setAway(false);
@@ -522,7 +546,12 @@ export function Composer({
   const group = (
     <>
       {formatting ? (
-        <Button size="icon" variant="ghost" accessibilityLabel={str("formatting")} onPress={() => onFormatting?.()} disabled={disabled} className={actionClass}>
+        <Button size="icon" variant="ghost" accessibilityLabel={str("formatting")} onPress={() => {
+            // The field's selection as offsets into the draft, clamped to it (the field reports on its own schedule); the end of the draft until it reports one.
+            const start = Math.min(caret ?? draft.length, draft.length);
+            const end = Math.max(start, Math.min(selectionEnd ?? start, draft.length));
+            onFormatting?.({ start, end, text: draft.slice(start, end) });
+          }} disabled={disabled} className={actionClass}>
           <Icon name="type" />
         </Button>
       ) : null}
@@ -623,6 +652,64 @@ export function Composer({
     </>
   );
 
+  // With any `group` on the rows, a run of rows with the same group is one menu under its heading (the list's own heading is not drawn).
+  const runs = rows.some((r) => r.group)
+    ? rows.reduce<{ heading?: string; rows: ComposerSuggestion[] }[]>((all, item) => {
+        const last = all[all.length - 1];
+        if (last && last.heading === item.group) last.rows.push(item);
+        else all.push({ heading: item.group, rows: [item] });
+        return all;
+      }, [])
+    : null;
+  const suggestionRow = (item: ComposerSuggestion) => (
+    <Pressable key={item.key} testID={part(`suggestion.${item.key}`)} {...slotProps("composer-suggestion")} accessibilityRole="menuitem" onPress={() => choose(item)} className={p.suggestion}>
+      {item.person ? (
+        <View {...slotProps("composer-suggestion-avatar")} className={p.suggestionAvatar}>
+          <Avatar
+            name={item.person.name}
+            src={item.person.src ?? ""}
+            identity={item.person.identity ?? "indigo"}
+            presence={item.person.presence ?? "none"}
+            agent={item.person.agent ?? false}
+            size="xs"
+            decorative
+          />
+        </View>
+      ) : item.emoji ? (
+        <Text
+          {...slotProps("composer-suggestion-emoji")}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          maxFontSizeMultiplier={fontScale.content}
+          className={p.suggestionEmoji}
+        >
+          {item.emoji}
+        </Text>
+      ) : item.icon ? (
+        <PartClasses.Provider value={{ icon: { slot: "composer-suggestion-icon", className: splitType(p.suggestionGlyph).view, colorClassName: splitType(p.suggestionGlyph).text } }}>
+          <Icon name={item.icon} />
+        </PartClasses.Provider>
+      ) : null}
+      <Text {...slotProps("composer-suggestion-label")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionLabel}>
+        {word?.trigger === "/" ? `${word?.trigger}${item.label}` : item.label}
+      </Text>
+      {item.args ? (
+        <Text {...slotProps("composer-suggestion-args")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionArgs}>
+          {item.args}
+        </Text>
+      ) : null}
+      {item.detail ? (
+        <Text {...slotProps("composer-suggestion-detail")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionDetail}>
+          {item.detail}
+        </Text>
+      ) : null}
+      {item.tag ? (
+        <Text {...slotProps("composer-suggestion-tag")} maxFontSizeMultiplier={fontScale.chrome} className={p.suggestionTag}>
+          {item.tag}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
   const body = (
     <View {...rootProps(rest)} testID={part("root")} {...slotProps("composer")} className={nativeClasses(splitType(classes.composer ?? "").view, className)} style={style}>
       {editing ? (
@@ -663,68 +750,46 @@ export function Composer({
       ) : null}
       {listing && word ? (
         <View testID={part("suggestions")} {...slotProps("composer-suggestions")} accessibilityRole="menu" accessibilityLabel={listName} className={p.suggestions} style={shadowStyle(t, "menu")}>
-          {suggestionHeading ? (
-            <Text
-              testID={part("suggestionsHeading")}
-              {...slotProps("composer-suggestions-heading")}
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              numberOfLines={1}
-              maxFontSizeMultiplier={fontScale.chrome}
-              className={p.suggestionsHeading}
-            >
-              {listName}
-            </Text>
-          ) : null}
-          {rows.map((item) => (
-            <Pressable key={item.key} testID={part(`suggestion.${item.key}`)} {...slotProps("composer-suggestion")} accessibilityRole="menuitem" onPress={() => choose(item)} className={p.suggestion}>
-              {item.person ? (
-                <View {...slotProps("composer-suggestion-avatar")} className={p.suggestionAvatar}>
-                  <Avatar
-                    name={item.person.name}
-                    src={item.person.src ?? ""}
-                    identity={item.person.identity ?? "indigo"}
-                    presence={item.person.presence ?? "none"}
-                    agent={item.person.agent ?? false}
-                    size="xs"
-                    decorative
-                  />
+          {runs ? (
+            runs.map((run, r) => {
+              const items = run.rows.map((item) => suggestionRow(item));
+              return run.heading ? (
+                <View key={r} accessibilityRole="menu" accessibilityLabel={run.heading}>
+                  <Text
+                    testID={part(`suggestionsHeading.${r}`)}
+                    {...slotProps("composer-suggestions-heading")}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={fontScale.chrome}
+                    className={p.suggestionsHeading}
+                  >
+                    {run.heading}
+                  </Text>
+                  {items}
                 </View>
-              ) : item.emoji ? (
-                <Text
-                  {...slotProps("composer-suggestion-emoji")}
-                  accessibilityElementsHidden
-                  importantForAccessibility="no"
-                  maxFontSizeMultiplier={fontScale.content}
-                  className={p.suggestionEmoji}
-                >
-                  {item.emoji}
-                </Text>
-              ) : item.icon ? (
-                <PartClasses.Provider value={{ icon: { slot: "composer-suggestion-icon", className: splitType(p.suggestionGlyph).view, colorClassName: splitType(p.suggestionGlyph).text } }}>
-                  <Icon name={item.icon} />
-                </PartClasses.Provider>
-              ) : null}
-              <Text {...slotProps("composer-suggestion-label")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionLabel}>
-                {word.trigger === "/" ? `${word.trigger}${item.label}` : item.label}
+              ) : (
+                items
+              );
+            })
+          ) : (
+            <>
+            {suggestionHeading ? (
+              <Text
+                testID={part("suggestionsHeading")}
+                {...slotProps("composer-suggestions-heading")}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                numberOfLines={1}
+                maxFontSizeMultiplier={fontScale.chrome}
+                className={p.suggestionsHeading}
+              >
+                {listName}
               </Text>
-              {item.args ? (
-                <Text {...slotProps("composer-suggestion-args")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionArgs}>
-                  {item.args}
-                </Text>
-              ) : null}
-              {item.detail ? (
-                <Text {...slotProps("composer-suggestion-detail")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionDetail}>
-                  {item.detail}
-                </Text>
-              ) : null}
-              {item.tag ? (
-                <Text {...slotProps("composer-suggestion-tag")} maxFontSizeMultiplier={fontScale.chrome} className={p.suggestionTag}>
-                  {item.tag}
-                </Text>
-              ) : null}
-            </Pressable>
-          ))}
+            ) : null}
+              {rows.map((item) => suggestionRow(item))}
+            </>
+          )}
         </View>
       ) : null}
       {!locked ? (
@@ -747,6 +812,7 @@ export function Composer({
                   size={a.size}
                   status={a.status}
                   progress={a.progress}
+                  error={a.error}
                   src={a.src}
                   title={a.title}
                   domain={a.domain}
@@ -755,9 +821,10 @@ export function Composer({
                   duration={a.duration}
                   onOpen={() => onAttachmentOpen?.(a)}
                   onCancel={() => onAttachmentCancel?.(a)}
-                  onRetry={onAttachmentRetry ? () => onAttachmentRetry(a) : undefined}
+                  // Retry is drawn only with a handler: none for a file that cannot be retried.
+                  onRetry={onAttachmentRetry && retries(a) ? () => onAttachmentRetry(a) : undefined}
                   // The attachment's own `status` is the truth: the card does not move to uploading before the app says so.
-                  onStatusChange={onAttachmentRetry ? () => {} : undefined}
+                  onStatusChange={retries(a) ? () => {} : undefined}
                 />
               ))}
             </View>
@@ -785,12 +852,12 @@ export function Composer({
           ) : null}
         </View>
       ) : null}
-      {mode === "thread" || attachmentsLoading ? (
+      {mode === "thread" || attachmentsLoading || failed ? (
         <View {...slotProps("composer-below")} className={p.below}>
           {mode === "thread" ? <AlsoSend on={also} to={alsoSendTo || str("conversation")} onToggle={() => setAlso(!also)} p={p} strings={strings} testID={testID} /> : null}
-          {attachmentsLoading ? (
+          {attachmentsLoading || failed ? (
             <Text testID={part("hint")} {...slotProps("composer-hint")} className={p.hint}>
-              {str("uploadWaiting")}
+              {held}
             </Text>
           ) : null}
           <View {...slotProps("composer-spacer")} className={p.spacer} />

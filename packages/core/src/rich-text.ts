@@ -59,7 +59,10 @@ export function richTextHref(url: string): string | null {
 const WORD = /[\p{L}\p{N}]/u;
 const SPACE = /\s/;
 const PUNCT = /[!-/:-@[-`{-~]/;
-const isWord = (c: string | undefined) => c !== undefined && WORD.test(c);
+/** A letter or a digit: emphasis opens only after a character that is not one, and closes only before one. */
+export const isWord = (c: string | undefined) => c !== undefined && WORD.test(c);
+/** An ASCII punctuation mark: what a `\` before it makes plain text. */
+export const isPunct = (c: string | undefined) => c !== undefined && PUNCT.test(c);
 const isSpace = (c: string | undefined) => c === undefined || SPACE.test(c);
 
 /** The markers emphasis is written with, and what each draws. */
@@ -72,6 +75,19 @@ const MARKS: Record<string, { lengths: number[]; type: (n: number) => "strong" |
 
 /** A bare address: the scheme or `www.`, then anything up to a space or `<`, with trailing punctuation handed back to the sentence. */
 const BARE_URL = /^(?:https?:\/\/|www\.)[^\s<>]+/i;
+
+/**
+ * The bare address that starts at `at` in `text`, as the parser reads one (the words it takes, after the trailing punctuation is handed back),
+ * or `""`. Whether a word starts there is the caller's to say. Shared with the editor's serializer (`rich-text-doc.ts`), so both read an address
+ * the same way.
+ */
+export function bareUrlAt(text: string, at: number): string {
+  const c = text[at];
+  if (c !== "h" && c !== "H" && c !== "w" && c !== "W") return "";
+  const m = BARE_URL.exec(text.slice(at));
+  const url = m ? trimUrl(m[0]) : "";
+  return url.length > 4 && richTextHref(url) ? url : "";
+}
 
 function trimUrl(url: string): string {
   let u = url;
@@ -265,7 +281,9 @@ function parseInline(s: string, start: number, end: number, ctx: InlineContext):
         for (const n of mark.lengths) {
           // A run opens as long a marker, or, three or more, the longer then the shorter (`***both***`).
           if (!(run === n || run >= 3) || isSpace(s[i + n])) continue;
-          const close = emphasisClose(s, i + n + 1, end, c, n, ctx);
+          // The closer is looked for after the opening run, never inside it: a code span the words open with is stepped over whole
+          // (`**\`a\`** and \`b\``), where starting a character in would meet its closing backtick as an opening one.
+          const close = emphasisClose(s, k, end, c, n, ctx);
           if (close === -1) continue;
           flush();
           out.push({ type: mark.type(n), children: parseInline(s, i + n, close, { ...ctx, depth: ctx.depth + 1 }) });
@@ -457,6 +475,16 @@ function parseBlocks(lines: Line[], depth: number): RichTextBlock[] {
 }
 
 /**
+ * The inline tree of one run of words, as a paragraph's are read (marks, code, links, addresses, mentions, channels and escapes; a line break is a
+ * `break`), with no block read and no space trimmed: what a picked suggestion's `insert` or an editor's inserted words become.
+ */
+export function parseRichTextInline(source: string): RichTextInline[] {
+  if (!source) return [];
+  const src = source.replace(/\r\n?/g, "\n").replace(/\u0000/g, "\uFFFD");
+  return parseInline(src, 0, src.length, { plain: false, depth: 0, dead: new Map() });
+}
+
+/**
  * The tree of a message's or a comment's markdown (the subset at the top of this file). Never throws, and never produces markup from the
  * input: anything it does not read as the subset is text.
  */
@@ -512,16 +540,52 @@ export function richTextMatches(text: string, query: string): RichTextPiece[] {
   return out;
 }
 
+/** One piece of a run of text, as `richTextEmoji` splits it: words, or a custom emoji (`text` its `:name:`, `src` its picture). */
+export interface RichTextEmojiPiece {
+  text: string;
+  src?: string;
+}
+
+/** A custom emoji's name between colons: letters, digits, `_`, `+` and `-`, as a shortcode is written. */
+const EMOJI_NAME = /:([\w+-]+):/;
+
+/**
+ * Splits one run of text into words and the custom emoji `emoji` names (a name without its colons, to its picture's URL): `:shipit:` is a piece
+ * with `src` when `shipit` is in the map, and stays words when it is not. A colon that ends an unknown name may open the next (`10:30:shipit:`).
+ * RichText draws the text of paragraphs, marks and links through this; code is never split.
+ */
+export function richTextEmoji(text: string, emoji: Readonly<Record<string, string>> | undefined): RichTextEmojiPiece[] {
+  if (!emoji || !text.includes(":")) return [{ text }];
+  const out: RichTextEmojiPiece[] = [];
+  const re = new RegExp(EMOJI_NAME.source, "g");
+  let from = 0;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const src = Object.prototype.hasOwnProperty.call(emoji, m[1]!) ? emoji[m[1]!] : undefined;
+    if (typeof src !== "string" || !src) {
+      // Not a known name: its closing colon may open the next one.
+      re.lastIndex = m.index + m[0].length - 1;
+      continue;
+    }
+    if (m.index > from) out.push({ text: text.slice(from, m.index) });
+    out.push({ text: m[0], src });
+    from = m.index + m[0].length;
+  }
+  if (!out.length) return [{ text }];
+  if (from < text.length) out.push({ text: text.slice(from) });
+  return out;
+}
+
 /**
  * How many matches of `query` RichText marks in these words, in the order it draws them (the index `highlightCurrent` counts in): the text of
- * paragraphs, links, inline code and code blocks, never a mention's or a channel's name. For a find across a conversation, add this up over
- * its messages to give FindBar its `total`.
+ * paragraphs, links, inline code and code blocks, never a mention's or a channel's name, nor a custom emoji drawn as its picture (pass the same
+ * `emoji` map RichText draws with). For a find across a conversation, add this up over its messages to give FindBar its `total`.
  */
-export function richTextMatchCount(source: string, query: string): number {
+export function richTextMatchCount(source: string, query: string, emoji?: Readonly<Record<string, string>>): number {
   if (!query) return 0;
   const leaf = (text: string) => richTextMatches(text, query).filter((p) => p.match).length;
+  const words = (text: string) => richTextEmoji(text, emoji).reduce((n, p) => n + (p.src ? 0 : leaf(p.text)), 0);
   const inline = (nodes: RichTextInline[]): number =>
-    nodes.reduce((n, node) => n + (node.type === "text" || node.type === "code" ? leaf(node.text) : node.type === "break" || node.type === "mention" || node.type === "channel" ? 0 : inline(node.children)), 0);
+    nodes.reduce((n, node) => n + (node.type === "text" ? words(node.text) : node.type === "code" ? leaf(node.text) : node.type === "break" || node.type === "mention" || node.type === "channel" ? 0 : inline(node.children)), 0);
   const block = (b: RichTextBlock): number =>
     b.type === "paragraph" ? inline(b.children)
     : b.type === "codeBlock" ? leaf(b.text)

@@ -47,6 +47,7 @@ import { neutralInput } from "./themes/neutral";
 import { PLATFORM_OS, PLATFORMS, type OS, type Platform, type Scheme } from "./types";
 import { cssVarName } from "./vars";
 import { DEPRECATED_SINCE, legacyNames, renamedTo } from "./deprecated";
+import { isDeprecatedKey, warnDeprecatedKey } from "./deprecated-keys";
 
 /** Any leaf of a token subtree may be given, as a literal (`"#18181b"`, `6`, `"6px"`) or a primitive reference (`"{primitives.color.neutral.900}"`). */
 export type TokenOverrides<T> = { [K in keyof T]?: T[K] extends string | number ? string | number : TokenOverrides<T[K]> };
@@ -132,6 +133,12 @@ const OSES: OS[] = PLATFORMS.flatMap((p) => PLATFORM_OS[p]);
 
 /** The sets as written (references kept), for the sheet; `Theme.sets` holds them resolved. Weak, so a theme dropped is gone. */
 const written = new WeakMap<Theme, ReadonlyMap<SetName, Readonly<Record<string, Value>>>>();
+
+/** The presets' inputs: their keys are the kit's own, so a key nothing reads among them is not the theme author's to hear about. Pure, so a production build, where nothing reads it, drops it. */
+const PRESETS = /* @__PURE__ */ new WeakSet<ThemeInput>([neutralInput]);
+
+// Where there is a `process` (Node, a bundler's `define`); a browser with no bundler has none, which `typeof` tests for first.
+declare const process: { env: { NODE_ENV?: string } };
 
 /** The tree a set's paths are checked against, and its name in an error. An OS set's is its platform's profile. */
 function schemaOf(set: SetName): [Tree, string] {
@@ -246,7 +253,8 @@ const deepFreeze = <T>(v: T): T => {
  * `@`, `!`, a backslash, a control character, a comment marker, a function that loads a resource such as `url(`, or a quote, parenthesis or
  * bracket nothing closes; a font family name is held to the same), a brand `soft`, `softHover`, `onSoft` or `tint` that is not a colour
  * or a reference that names no primitive, naming the theme, the layer and the path. A `recipes` input (1.x) throws: themes restyle through
- * their tokens since 2.0. Frozen.
+ * their tokens since 2.0. A key in its own `tokens` that no component reads since 2.0 (`deprecated-keys.ts`) is kept as before and, in
+ * development, warned about once per key, with what to write instead. Frozen.
  */
 export function defineTheme(input: ThemeInput): Theme {
   const name = input?.name;
@@ -282,6 +290,16 @@ export function defineTheme(input: ThemeInput): Theme {
           fail(layer, `${path}: ${e instanceof Error ? e.message : String(e)}`);
         }
     } else fail(layer, `${path} must be a string or a number, got ${v === null ? "null" : Array.isArray(v) ? "an array" : typeof v}`);
+    // A key nothing reads since 2.0 (`deprecated-keys.ts`): kept, written and hashed as before, and said once in development. Only this theme's
+    // own `tokens`: a parent's keys (`extends`), a brand's and the fonts' are not the author's to move, and a preset's are the kit's own.
+    // Unlike the kits' `warnOnce` (`process?.env?.NODE_ENV`, read once), the test is spelt `process.env.NODE_ENV` here, at the call: a bundler's
+    // `define` replaces only that spelling, so a production build reads `… && false`, drops the branch, and with it `isDeprecatedKey` and the
+    // whole list and its notes. With no bundler and no `process` it is false; the `try` holds a `process` that has no `env`.
+    try {
+      if (typeof process !== "undefined" && process.env.NODE_ENV !== "production" && layer.startsWith("tokens.") && !PRESETS.has(input) && isDeprecatedKey(path)) warnDeprecatedKey(name, layer, path);
+    } catch {
+      // no `process.env`: not a development build to warn in
+    }
     if (!sets.has(set)) sets.set(set, {});
     sets.get(set)![path] = v as Value;
     by.set(`${set}|${path}`, layer);

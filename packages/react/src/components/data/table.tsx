@@ -6,6 +6,7 @@ import { cn } from "../../lib/utils";
 
 export type TableAlign = "start" | "end";
 export type TableSortDirection = "asc" | "desc" | "none";
+export type TableHeadScope = "col" | "row" | "colgroup" | "rowgroup";
 
 const table = defineVariants(tableSpec, { merge: cn });
 
@@ -157,6 +158,8 @@ export interface TableHeadProps extends Omit<ComponentProps<"th">, "align"> {
   align?: TableAlign;
   /** The selection column's header: a fixed 40 wide, to hold a tick box. */
   check?: boolean;
+  /** What the header names. `col` (the default), `colgroup` and `rowgroup` draw the column header: recessed, sticky, in the muted caption. `row` is a row header, the label that starts a row of a comparison or spec table: drawn as a body cell (not sticky, no fill, body type, the row's hover and selected fills) and read by assistive technology as that row's header. A row header draws no sort control and sets no `aria-sort`: `sort` is ignored for it. */
+  scope?: TableHeadScope;
   /** Makes the header sortable and says how the column is sorted now: a button with an arrow draws, and `aria-sort` is set. `none` is sortable but not sorted. Left out, the header is plain text. */
   sort?: TableSortDirection;
   /** Called with the next order when the sort button is pressed: the first press goes to `firstDirection`, the second reverses it, the third gives `none`. */
@@ -175,14 +178,24 @@ function next(sort: TableSortDirection, first: "asc" | "desc"): TableSortDirecti
   return sort === first ? (first === "asc" ? "desc" : "asc") : "none";
 }
 
-/** A header cell (`<th scope="col">`), sticky to the top of the region. Sortable when it is given a `sort`: its label becomes a button. */
-export function TableHead({ align, check = false, sort, onSortChange, firstDirection = "asc", className, children, ...props }: TableHeadProps) {
+/** A header cell (`<th scope="col">`), sticky to the top of the region. Sortable when it is given a `sort`: its label becomes a button. With `scope="row"` it is a row header, drawn as a body cell, never sortable. */
+export function TableHead({ align, check = false, scope = "col", sort, onSortChange, firstDirection = "asc", className, children, ...props }: TableHeadProps) {
+  const { dense } = useContext(TableContext);
+  const { selected, last } = useContext(RowContext);
   const [order = "none", setOrder] = useControllable(sort, onSortChange);
-  const { "table-head": headClass, "table-sort": sortClass, "table-sort-icon": iconClass } = table({ align, check, sort: sort === undefined ? undefined : order });
+  const rowHeader = scope === "row";
+  const sorted = rowHeader || sort === undefined ? undefined : order;
+  const { "table-head": headClass, "table-sort": sortClass, "table-sort-icon": iconClass } = table({
+    scope,
+    align,
+    check,
+    sort: sorted,
+    ...(rowHeader ? { dense, selected, last } : {}),
+  });
   const icon = order === "none" ? "chevrons-up-down" : order === "asc" ? "arrow-up" : "arrow-down";
   return (
-    <th data-slot="table-head" scope="col" aria-sort={sort === undefined ? undefined : ARIA_SORT[order]} {...props} className={cn(headClass, className)}>
-      {sort === undefined ? (
+    <th data-slot="table-head" scope={scope} aria-sort={sorted === undefined ? undefined : ARIA_SORT[sorted]} {...props} className={cn(headClass, className)}>
+      {sorted === undefined ? (
         children
       ) : (
         <button type="button" data-slot="table-sort" onClick={() => setOrder(next(order, firstDirection))} className={sortClass}>

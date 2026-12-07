@@ -1,4 +1,5 @@
-import { Pressable, Text, View, type ViewStyle } from "react-native";
+import { useState } from "react";
+import { Image, Pressable, Text, View, type ViewStyle } from "react-native";
 import { cap, defineVariants, reactionPillPhone, useControllable, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { useTheme } from "../../theme";
 import { Icon } from "../../lib/icon";
@@ -19,7 +20,10 @@ export type ReactionPillSlot = keyof typeof reactionPillPhone.slots;
 const reaction = defineVariants(reactionPillPhone, { merge: nativeClasses });
 
 export interface ReactionPillProps extends RootProps {
+  /** The glyph, or a custom emoji's `:shortcode:` (with `image`): what the pill draws and its accessibility label says. */
   emoji: string;
+  /** A custom emoji's picture (a URL): drawn in the glyph's place. If it cannot be drawn, `emoji` is. */
+  image?: string;
   /** How many people reacted. Server-owned; a pill at 0 is removed, never drawn. */
   count?: number;
   /** You are one of the reactors: the soft coral fill and edge. Sets accessibilityState.selected. */
@@ -49,7 +53,7 @@ export interface ReactionPillProps extends RootProps {
 }
 
 /** One emoji reaction under a message and how many people chose it, drawn from the web's spec through Uniwind; a long press opens the Reactions sheet. */
-export function ReactionPill({ emoji, count = 1, mine: mineProp, variant = "reaction", disabled = false, onMineChange, onPress, onLongPress, strings, classNames, className, style, testID, ...rest }: ReactionPillProps) {
+export function ReactionPill({ emoji, image, count = 1, mine: mineProp, variant = "reaction", disabled = false, onMineChange, onPress, onLongPress, strings, classNames, className, style, testID, ...rest }: ReactionPillProps) {
   const { t } = useTheme();
   const str = useStrings("reaction-pill", strings);
   const press = usePress({ disabled });
@@ -73,6 +77,9 @@ export function ReactionPill({ emoji, count = 1, mine: mineProp, variant = "reac
   };
   const n = count + (on === mine ? 0 : on ? 1 : -1);
   const add = variant === "add";
+  // A picture that failed to load: the pill falls back to `emoji` (the `:shortcode:`) until it is given another.
+  const [broken, setBroken] = useState<string>();
+  const picture = image && image !== broken ? image : undefined;
   const c = withClassNames(reaction({ variant, mine: on && !add }), classNames);
   // One run of type in the body colour whoever reacted; yours is told by the fill and edge (the pill's own type classes go on its `Text`s).
   const pill = splitType(c["reaction-pill-pill"]);
@@ -97,9 +104,21 @@ export function ReactionPill({ emoji, count = 1, mine: mineProp, variant = "reac
             data-af-force={force}
             style={press.focused ? shadowStyle(t, "focus") : undefined}
           >
-            <Text testID={partId(testID, "reaction-pill", "emoji")} {...slotProps("reaction-pill-emoji")} maxFontSizeMultiplier={fontScale.chrome} className={nativeClasses(pill.text, c["reaction-pill-emoji"])}>
-              {emoji}
-            </Text>
+            {picture ? (
+              <Image
+                testID={partId(testID, "reaction-pill", "image")}
+                {...slotProps("reaction-pill-image")}
+                source={{ uri: picture }}
+                resizeMode="contain"
+                accessibilityIgnoresInvertColors
+                onError={() => setBroken(picture)}
+                className={c["reaction-pill-image"]}
+              />
+            ) : (
+              <Text testID={partId(testID, "reaction-pill", "emoji")} {...slotProps("reaction-pill-emoji")} maxFontSizeMultiplier={fontScale.chrome} className={nativeClasses(pill.text, c["reaction-pill-emoji"])}>
+                {emoji}
+              </Text>
+            )}
             <Text
               testID={partId(testID, "reaction-pill", "count")}
               {...slotProps("reaction-pill-count")}

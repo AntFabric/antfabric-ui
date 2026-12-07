@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";
-import { buttonBadgeClass, composerSpec, defineVariants, formatShortcut, useControllable, useStrings, type Attachment, type ComposerSuggestion, type IconActionItem, type IconName, type KitStrings } from "@antfabric/ui-core";
+import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from "react";
+import { buttonBadgeClass, composerSpec, defineVariants, formatShortcut, richTextHref, useControllable, useStrings, type Attachment, type ComposerSuggestion, type IconActionItem, type IconName, type KitStrings } from "@antfabric/ui-core";
+import { RichTextEditorContent, RichTextStatic, useRichTextEditor, type RichTextContext, type RichTextEditor, type RichTextFormat, type RichTextParts, type RichTextRange } from "../../primitives/rich-text-editor";
 import { useAutoFocus, usePlatform } from "../../platform";
 import { Icon } from "../../lib/icon";
 import { isComposing } from "../../lib/keys";
@@ -22,8 +23,8 @@ export type { ComposerSuggestion };
 export type ComposerTrigger = "@" | "/" | ":";
 export type ComposerSendKey = "enter" | "mod-enter";
 export type ComposerSize = "default" | "hero";
-/** One button of the formatting toolbar, in the toolbar's order. */
-export type ComposerFormat = "bold" | "italic" | "underline" | "strikethrough" | "link" | "ordered-list" | "bulleted-list" | "code" | "code-block";
+/** One button of the formatting toolbar, in the toolbar's order. `quote` is not in the default toolbar; list it in `formats` to draw it. */
+export type ComposerFormat = "bold" | "italic" | "underline" | "strikethrough" | "link" | "ordered-list" | "bulleted-list" | "code" | "code-block" | "quote";
 /** An entry of `formats`: a formatting button, or `"separator"`, a hairline between two groups of buttons. */
 export type ComposerFormatItem = ComposerFormat | "separator";
 /** Whether the key hint shows: once something is typed (`true`), before anything is typed too (`"always"`), or never (`false`). */
@@ -46,11 +47,50 @@ const DEFAULT_FORMATS: ComposerFormatItem[] = [
   "code",
   "code-block",
 ];
-/** The part of the draft a formatting button acts on, read from the field when the button is pressed: `[start, end)` and the text between. */
+/**
+ * The selection in the field: `[start, end)` as the editor's positions (not offsets into the markdown `value`: pass them back to
+ * `ComposerEditor.setSelection`), and the words between, as they read (a mention is `@Name`).
+ */
 export interface ComposerSelection {
   start: number;
   end: number;
   text: string;
+}
+
+/**
+ * The field's commands, for an app's own shortcuts, buttons and pickers (`editorRef`). Each acts on the selection, as the toolbar does, and
+ * gives the field focus. Set once the field is made on the client (it is null in a server render).
+ */
+export interface ComposerEditor {
+  /** Focuses the field: the caret where it was, or at the `start` or `end` of the draft. */
+  focus(position?: "start" | "end"): void;
+  toggleBold(): void;
+  toggleItalic(): void;
+  toggleUnderline(): void;
+  toggleStrikethrough(): void;
+  toggleCode(): void;
+  toggleCodeBlock(): void;
+  toggleBulletedList(): void;
+  toggleOrderedList(): void;
+  toggleQuote(): void;
+  /** Toggles a format by its toolbar name (`link` takes an address: `setLink`). */
+  toggle(format: Exclude<ComposerFormat, "link">): void;
+  /**
+   * Links the selection (or the link the caret is in) to `href`; with nothing selected, puts the address in as linked words. Only `http:`,
+   * `https:` and `mailto:` (`www.…` becomes `https://www.…`): any other address is refused and this returns false.
+   */
+  setLink(href: string): boolean;
+  /** Takes the link off the selection, or off the whole link the caret is in. */
+  unsetLink(): void;
+  /** Whether the selection carries the format (a mark), or sits in it (a list, a quote, a code block, a link). */
+  isActive(format: ComposerFormat): boolean;
+  /** Puts plain words in place of the selection, as typed (an emoji picker's glyph). */
+  insertText(text: string): void;
+  /** Puts markdown's inline words in place of the selection: `@[Name](id)` becomes a mention pill, `#[name](id)` a channel, `**x**` bold. */
+  insertMarkdown(markdown: string): void;
+  getSelection(): ComposerSelection;
+  /** Selects `[start, end)` (positions from `getSelection` or `onFormat`); `end` left out puts the caret at `start`. */
+  setSelection(start: number, end?: number): void;
 }
 
 /** The parts a product styles through `classNames`, by the `data-slot` each draws. `className` is the root. */
@@ -74,6 +114,21 @@ export type ComposerSlot =
   | "composer-staged"
   | "composer-field"
   | "composer-input"
+  | "composer-editable"
+  | "composer-placeholder"
+  | "composer-paragraph"
+  | "composer-strong"
+  | "composer-emphasis"
+  | "composer-underline"
+  | "composer-strike"
+  | "composer-code"
+  | "composer-code-block"
+  | "composer-quote"
+  | "composer-list"
+  | "composer-list-item"
+  | "composer-link"
+  | "composer-mention"
+  | "composer-channel"
   | "composer-actions"
   | "composer-action"
   | "composer-tool-group"
@@ -116,7 +171,7 @@ export interface ComposerProps extends ComponentProps<"div"> {
   streaming?: boolean;
   /** A staged file is still uploading. Send waits for it. */
   attachmentsLoading?: boolean;
-  /** Staged files, drawn as compact attachment cards above the text. */
+  /** Staged files, drawn as compact attachment cards above the text. While one has `status: "failed"`, Send holds, as it waits for an upload, until it is retried or removed. */
   attachments?: Attachment[];
   /** Silent until the draft is near the limit: "1,000 left", then "240 over". */
   lengthHint?: string;
@@ -145,18 +200,26 @@ export interface ComposerProps extends ComponentProps<"div"> {
   commands?: boolean;
   /** The product's own tools, drawn as icon buttons after the built-in ones. */
   tools?: IconActionItem[];
-  /** "⇧↵ for a new line" under the field once something is typed; `"always"` before anything is typed too. Off, only the upload wait and "Also send to" use that line. */
+  /** "⇧↵ for a new line" under the field once something is typed; `"always"` before anything is typed too. Off, only the upload wait (or a failed file's) and "Also send to" use that line. */
   keyHint?: ComposerKeyHint;
   /** Where the key hint is drawn: the line under the card (`"below"`), or the action row before the counter and Send, as "↵ to send · ⇧↵ for a new line" (`"actions"`). */
   keyHintPlacement?: ComposerKeyHintPlacement;
   /** The composer takes no input: the field, every tool and Send are disabled (a conversation that is closing, a permission still loading). */
   disabled?: boolean;
-  /** The most characters the field takes, enforced by the browser. Pair it with `lengthHint` to show how many are left. */
+  /**
+   * The most characters the draft may hold, counted in the markdown `value` (what is stored and sent, markers included): a change that would
+   * take it past is refused whole (a paste is not cut to fit). Pair it with `lengthHint` to show how many are left.
+   */
   maxLength?: number;
   /** Focuses the field when the composer mounts (after Reply or Edit opens it). Not under a host that draws overlays as pictures. */
   autoFocus?: boolean;
-  /** A ref to the text field (`ref` is the root), so the app can focus it, restore the caret after a format or picker button, or read the selection. The composer's own focus and autofocus keep working. */
-  fieldRef?: Ref<HTMLTextAreaElement>;
+  /**
+   * A ref to the field's editable element (a `contenteditable` with `role="textbox"`; `ref` is the root), set once the field is made on the
+   * client. It can be focused and measured; for the selection, the caret and inserting words use `editorRef` (it was a `<textarea>` before the field took formatting).
+   */
+  fieldRef?: Ref<HTMLElement>;
+  /** The field's commands (`ComposerEditor`): focus, each format, links, inserting words or a mention, the selection. Set once the field is made on the client. */
+  editorRef?: Ref<ComposerEditor>;
   /** Draws the focused edge, as focusing the box does. */
   focused?: boolean;
   /** Whatever the product puts at the bottom of the card, under the tools (a hero box's suggestion chips). */
@@ -186,7 +249,7 @@ export interface ComposerProps extends ComponentProps<"div"> {
    * word is being typed, the list is drawn above the box; ↑ and ↓ move, Enter or Tab picks, Escape closes it for that word.
    */
   suggestions?: ComposerSuggestion[];
-  /** The suggestions list opens with a heading, "People" for `@`, "Commands" for `/` or "Emoji" for `:` (strings `mentionSuggestions`, `commandSuggestions`, `emojiSuggestions`, the list's accessible name), drawn only. */
+  /** The suggestions list opens with a heading, "People" for `@`, "Commands" for `/` or "Emoji" for `:` (strings `mentionSuggestions`, `commandSuggestions`, `emojiSuggestions`, the list's accessible name), drawn only. Not drawn when the rows carry `group`: each run of rows has its own heading then. */
   suggestionHeading?: boolean;
   /**
    * Typing the `:` that closes a complete `:code:` puts the glyph in its place when the app's `:` rows hold a row whose `detail` is that
@@ -197,7 +260,11 @@ export interface ComposerProps extends ComponentProps<"div"> {
   onSuggestionQueryChange?: (trigger: ComposerTrigger | null, query: string) => void;
   /** A row was picked: the trigger and the typed words were replaced by its `insert` (or the trigger, the label and a space). Also called when a closing `:` put an emoji row's glyph in (`replaceShortcodes`). */
   onSuggestionSelect?: (item: ComposerSuggestion, trigger: ComposerTrigger) => void;
-  /** A formatting button was pressed, with the part of the draft it acts on. */
+  /**
+   * A formatting button or shortcut was pressed, after the field applied it (the app no longer changes `value` itself), with the selection it
+   * acted on. `link` is applied only when it can be: a link is taken off, and selected words that are an address are linked; otherwise the app
+   * asks for the address and calls `editorRef`'s `setLink`.
+   */
   onFormat?: (format: ComposerFormat, selection: ComposerSelection) => void;
   /** A product tool was pressed. */
   onAction?: (action: IconActionItem) => void;
@@ -205,7 +272,7 @@ export interface ComposerProps extends ComponentProps<"div"> {
   onAttachmentOpen?: (attachment: Attachment) => void;
   /** A staged attachment's remove or cancel was pressed: take it out of `attachments`. */
   onAttachmentCancel?: (attachment: Attachment) => void;
-  /** A failed attachment's Retry was pressed: start its upload again. */
+  /** A failed attachment's Retry was pressed: start its upload again. Left out, or for an attachment that is `retryable: false`, its card draws no Retry. */
   onAttachmentRetry?: (attachment: Attachment) => void;
   /** Classes over the root, merged over the composer's own (`max-w-none` lifts the width cap). */
   className?: string;
@@ -237,6 +304,21 @@ const SLOTS = {
   staged: "composer-staged",
   field: "composer-field",
   input: "composer-input",
+  editable: "composer-editable",
+  fieldPlaceholder: "composer-placeholder",
+  paragraph: "composer-paragraph",
+  strong: "composer-strong",
+  emphasis: "composer-emphasis",
+  underline: "composer-underline",
+  strike: "composer-strike",
+  code: "composer-code",
+  codeBlock: "composer-code-block",
+  quote: "composer-quote",
+  list: "composer-list",
+  listItem: "composer-list-item",
+  link: "composer-link",
+  mention: "composer-mention",
+  channel: "composer-channel",
   actions: "composer-actions",
   action: "composer-action",
   toolGroup: "composer-tool-group",
@@ -263,8 +345,53 @@ const SLOTS = {
   suggestionTag: "composer-suggestion-tag",
 } as const satisfies Record<string, ComposerSlot>;
 
-/** The formatting shortcuts, by key (with Shift where it takes it): they call `onFormat` whether or not the toolbar, or that button, is shown. */
+/** The formatting shortcuts, by key (with Shift where it takes it): they format the selection and call `onFormat`, whether or not the toolbar, or that button, is shown. */
 const FORMAT_KEYS: Partial<Record<string, ComposerFormat>> = { b: "bold", i: "italic", u: "underline", e: "code", "shift+x": "strikethrough", "shift+k": "link" };
+
+/** Every format the toolbar can draw, for reading which are on at the caret. */
+const ALL_FORMATS: ComposerFormat[] = ["bold", "italic", "underline", "strikethrough", "link", "ordered-list", "bulleted-list", "code", "code-block", "quote"];
+
+/** Each toolbar format as the field's. */
+const FIELD_FORMAT: Record<ComposerFormat, RichTextFormat> = {
+  bold: "bold",
+  italic: "italic",
+  underline: "underline",
+  strikethrough: "strike",
+  link: "link",
+  "ordered-list": "orderedList",
+  "bulleted-list": "bulletList",
+  code: "code",
+  "code-block": "codeBlock",
+  quote: "quote",
+};
+
+/** The commands an app reaches through `editorRef`, over the field. */
+function commandsOf(field: RichTextEditor): ComposerEditor {
+  const toggle = (format: Exclude<ComposerFormat, "link">) => field.toggle(FIELD_FORMAT[format] as Exclude<RichTextFormat, "link">);
+  return {
+    focus: (position) => field.focus(position),
+    toggleBold: () => toggle("bold"),
+    toggleItalic: () => toggle("italic"),
+    toggleUnderline: () => toggle("underline"),
+    toggleStrikethrough: () => toggle("strikethrough"),
+    toggleCode: () => toggle("code"),
+    toggleCodeBlock: () => toggle("code-block"),
+    toggleBulletedList: () => toggle("bulleted-list"),
+    toggleOrderedList: () => toggle("ordered-list"),
+    toggleQuote: () => toggle("quote"),
+    toggle,
+    setLink: (href) => field.setLink(href),
+    unsetLink: () => field.unsetLink(),
+    isActive: (format) => field.isActive(FIELD_FORMAT[format]),
+    insertText: (text) => field.insertText(text),
+    insertMarkdown: (markdown) => field.insertMarkdown(markdown),
+    getSelection: () => {
+      const sel = field.selection();
+      return { start: sel.from, end: sel.to, text: sel.text };
+    },
+    setSelection: (start, end) => field.setSelection(start, end),
+  };
+}
 
 /** Whether a word that starts with `@`, `/` or `:` begins at `start` (at the start of the draft or after a space, so `10:30` and `https://` never do). */
 const triggerAt = (text: string, start: number) => (text[start] === "@" || text[start] === "/" || text[start] === ":") && (start === 0 || /\s/.test(text[start - 1]!));
@@ -281,32 +408,12 @@ function wordAt(text: string, caret: number): { trigger: ComposerTrigger; query:
   return e ? { trigger: ":", query: e[2]!, start: e.index + e[1]!.length } : null;
 }
 
-/**
- * The `:code` word that one typed `:` closes, when `next` is `prev` with a `:` put in at the end of such a word: where the word starts, where the
- * closing `:` ends, and the code.
- */
-function closedShortcode(prev: string, next: string): { start: number; end: number; code: string } | null {
-  if (next.length !== prev.length + 1) return null;
-  let i = 0;
-  while (i < prev.length && prev[i] === next[i]) i++;
-  if (next[i] !== ":" || next.slice(i + 1) !== prev.slice(i) || (i < prev.length && !/\s/.test(prev[i]!))) return null;
-  const word = wordAt(prev, i);
-  return word?.trigger === ":" ? { start: word.start, end: i + 1, code: word.query } : null;
-}
-
 /** The glyph an emoji row puts in the draft. */
 const glyphOf = (item: ComposerSuggestion) => item.insert ?? item.emoji;
 
 /** A part's classes: its spec's, then the product's `classNames`. */
 const parts = (classes: ReturnType<typeof composer>, extra: Partial<Record<ComposerSlot, string>>) =>
   Object.fromEntries(Object.entries(SLOTS).map(([part, slot]) => [part, cn(classes[slot], extra[slot])])) as Record<keyof typeof SLOTS, string>;
-
-/** The chat range: one line, growing to 220px before it scrolls inside (the spec's `max-h-55`; a hero box's cap is its own). */
-const grow = (el: HTMLTextAreaElement) => {
-  el.style.height = "auto";
-  const cap = parseFloat(getComputedStyle(el).maxHeight);
-  el.style.height = `${Number.isFinite(cap) ? Math.min(el.scrollHeight, cap) : el.scrollHeight}px`;
-};
 
 /** An icon part of the composer: the slot it draws and the classes its spec gives it. */
 function IconPart({ slot, className, children }: { slot: string; className: string; children: ReactNode }) {
@@ -386,6 +493,7 @@ export function Composer({
   maxLength,
   autoFocus = false,
   fieldRef,
+  editorRef,
   footer,
   onValueChange,
   onAlsoSendChange,
@@ -418,20 +526,7 @@ export function Composer({
   const [draft = "", setDraft] = useControllable(value, onValueChange);
   const [also = false, setAlso] = useControllable(alsoSend, onAlsoSendChange);
   const [inside, setInside] = useState(false);
-  const field = useRef<HTMLTextAreaElement>(null);
-  const fieldCallback = useCallback(
-    (el: HTMLTextAreaElement | null) => {
-      field.current = el;
-      setRef(fieldRef, el);
-    },
-    [fieldRef],
-  );
   const allowFocus = useAutoFocus();
-  useEffect(() => {
-    if (autoFocus && allowFocus) field.current?.focus({ preventScroll: true });
-    // Once, as the composer opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   // The formatting toolbar is one tab stop; the arrows move inside it.
   const toolbar = useRovingKeys<HTMLDivElement>({ items: "button:not(:disabled)", orientation: "horizontal", roving: true });
 
@@ -441,18 +536,100 @@ export function Composer({
   const typed = draft.trim() !== "";
   // Something to send: words, or (outside editing) at least one staged file, which may go with no words at all.
   const content = typed || (!editing && attachments.length > 0);
-  const sendable = content && !attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // A staged file that failed holds Send, as an upload does, so a message never goes without a file the person staged: they retry it or remove it.
+  const failed = attachments.some((a) => a.status === "failed");
+  // A staged file offers Retry when the app retries and trying again can help (not a file the server refuses: `retryable: false`).
+  const retries = (a: Attachment) => onAttachmentRetry !== undefined && a.retryable !== false;
+  // What holds Send, in words: a failed file outranks an upload still going, and names Retry only when a failed file offers it.
+  const held = failed ? (attachments.some((a) => a.status === "failed" && retries(a)) ? s("uploadFailed") : s("uploadFailedRemove")) : s("uploadWaiting");
+  const sendable = content && !attachmentsLoading && !failed && !tooLong && !offline && !disabled && !streaming;
+  // Focus draws the active edge; editing's coral edge outranks the `focused` drawing but not real focus.
+  const classes = composer({ mode, size, inline, focused: inside || (focused && !editing), tooLong, alsoSend: also });
+  const extra = classNames ?? {};
+  const p = parts(classes, extra);
 
-  // The suggestions: the word at the caret (the end of the draft until the field reports a caret), unless Escape closed them for that word or
-  // focus has left the field.
-  const [caret, setCaret] = useState<number | null>(null);
+  // The field: a rich-text editor over the markdown draft (`primitives/rich-text-editor`), each node and mark drawn in its part. It reports the
+  // line the caret is in (`ctx`, for the suggestions) and the formats at the caret (`active`, for the toolbar).
+  const fieldParts: RichTextParts = {
+    editable: { slot: SLOTS.editable, className: p.editable },
+    paragraph: { slot: SLOTS.paragraph, className: p.paragraph },
+    strong: { slot: SLOTS.strong, className: p.strong },
+    emphasis: { slot: SLOTS.emphasis, className: p.emphasis },
+    underline: { slot: SLOTS.underline, className: p.underline },
+    strike: { slot: SLOTS.strike, className: p.strike },
+    code: { slot: SLOTS.code, className: p.code },
+    codeBlock: { slot: SLOTS.codeBlock, className: p.codeBlock },
+    quote: { slot: SLOTS.quote, className: p.quote },
+    list: { slot: SLOTS.list, className: p.list },
+    listItem: { slot: SLOTS.listItem, className: p.listItem },
+    link: { slot: SLOTS.link, className: p.link },
+    mention: { slot: SLOTS.mention, className: p.mention },
+    channel: { slot: SLOTS.channel, className: p.channel },
+    placeholder: { slot: SLOTS.fieldPlaceholder, className: p.fieldPlaceholder },
+  };
+  const [state, setState] = useState<{ ctx: RichTextContext | null; active: string }>({ ctx: null, active: "" });
   const [away, setAway] = useState(false);
   const [dismissed, setDismissed] = useState<number | null>(null);
+  // The markdown the field last reported or was given: a `value` that differs from it is put in the field.
+  const emitted = useRef(draft);
+  // A `:code:` just turned into its glyph: the document it left, where the glyph is, and the `:code:` one Backspace or Mod+Z puts back.
+  const unswap = useRef<{ doc: unknown; from: number; to: number; back: string } | null>(null);
+  const ph = placeholder || s("placeholder");
+  // The editable element's attributes, set once the suggestions are known (below); the field reads them after this render.
+  let attributes: Record<string, string> = {};
+  const rte = useRichTextEditor({
+    value: draft,
+    parts: fieldParts,
+    attributes: () => attributes,
+    placeholder: () => ph,
+    editable: !disabled,
+    maxLength,
+    onChange: (markdown) => {
+      emitted.current = markdown;
+      unswap.current = null;
+      setAway(false);
+      setDraft(markdown);
+    },
+    onState: (f) => {
+      const ctx = f.context();
+      const active = ALL_FORMATS.filter((format) => f.isActive(FIELD_FORMAT[format])).join(" ");
+      setState((prev) => (prev.active === active && JSON.stringify(prev.ctx) === JSON.stringify(ctx) ? prev : { ctx, active }));
+    },
+    onKeyDown: (e) => keys(e),
+    onTextInput: (range, text) => textInput(range, text),
+  });
+
+  // A `value` the app changed (a draft restored, the box cleared after Send) goes into the field.
+  useEffect(() => {
+    if (!rte || draft === emitted.current) return;
+    emitted.current = draft;
+    rte.setMarkdown(draft);
+  }, [draft, rte]);
+  useEffect(() => {
+    if (!rte) return;
+    setRef(fieldRef, rte.dom);
+    setRef(editorRef, commandsOf(rte));
+    return () => {
+      setRef(fieldRef, null);
+      setRef(editorRef, null);
+    };
+  }, [rte, fieldRef, editorRef]);
+  const autoFocused = useRef(false);
+  useEffect(() => {
+    if (!rte || autoFocused.current) return;
+    // Once, as the field is made.
+    autoFocused.current = true;
+    if (autoFocus && allowFocus) rte.focus("end");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rte]);
+
+  // The suggestions: the word at the caret (the end of the draft until the field reports a caret), unless Escape closed them for that word or
+  // focus has left the field. Positions are the field's (`base` is where the caret's line starts).
+  const field: RichTextContext | null = rte ? state.ctx : { text: draft, caret: draft.length, base: 0 };
   // A dismissal lasts as long as the word it closed: once no `@` or `/` word starts there, a new one typed at that place opens the list again.
-  if (dismissed !== null && !triggerAt(draft, dismissed)) setDismissed(null);
-  const at = Math.min(caret ?? draft.length, draft.length);
-  const found = locked || disabled ? null : wordAt(draft, at);
-  const word = found && found.start !== dismissed ? found : null;
+  if (dismissed !== null && !(field && triggerAt(field.text, dismissed - field.base))) setDismissed(null);
+  const found = locked || disabled || !field ? null : wordAt(field.text, field.caret);
+  const word = found && field && field.base + found.start !== dismissed ? found : null;
   const rows = word && !away ? suggestions : [];
   const listing = rows.length > 0;
   const [pick, setPick] = useState(0);
@@ -472,41 +649,25 @@ export function Composer({
   });
   useAnnounce(listing && s("suggestionCount", { count: rows.length }));
   const listId = useId();
-  // Where the caret goes after a pick, set on the field once the new draft is drawn.
-  const place = useRef<number | null>(null);
-  // A `:code:` just turned into its glyph: the draft and caret it left, and the `:code:` one Backspace or Mod+Z puts back.
-  const unswap = useRef<{ text: string; caret: number; back: string; backCaret: number } | null>(null);
-  useEffect(() => {
-    if (place.current === null || !field.current) return;
-    field.current.setSelectionRange(place.current, place.current);
-    place.current = null;
-  });
   const choose = (item: ComposerSuggestion) => {
-    if (!word) return;
-    // A person or a command goes in with a space after it; an emoji is its glyph alone.
+    if (!word || !field) return;
+    // A person or a command goes in with a space after it; an emoji is its glyph alone. A mention token (`@[Name](id)`) becomes a pill.
     const words = (word.trigger === ":" ? glyphOf(item) : item.insert) ?? `${word.trigger}${item.label}${word.trigger === ":" ? "" : " "}`;
-    const to = word.start + words.length;
-    setDraft(draft.slice(0, word.start) + words + draft.slice(at));
-    setCaret(to);
-    place.current = to;
+    if (rte) rte.insertMarkdown(words, { from: field.base + word.start, to: field.base + field.caret });
+    else setDraft(draft.slice(0, word.start) + words + draft.slice(field.caret));
     onSuggestionSelect?.(item, word.trigger);
   };
-  // Only the upload stands in the way: Send stays pressable (aria-disabled), so a press says why it waits.
-  const waiting = content && attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // Only the upload, or a failed file, stands in the way: Send stays pressable (aria-disabled), so a press says why it waits.
+  const waiting = content && (attachmentsLoading || failed) && !tooLong && !offline && !disabled && !streaming;
   // An edit emptied of its words: with `onEmptySave` the press goes to the app (which offers to delete the message); without it, refused as before.
   const emptySave = editing && !typed && onEmptySave !== undefined && !disabled && !streaming;
-
-  // Grows with the text: one line to the cap (the browser's `field-sizing` does it where it can; this is the rest), then it scrolls inside.
-  useEffect(() => {
-    if (field.current) grow(field.current);
-  }, [draft, mode, size, inline]);
 
   // The Stop button goes when the answer ends: focus it had goes to the field, not to the page.
   const wasStreaming = useRef(streaming);
   useEffect(() => {
-    if (wasStreaming.current && !streaming && focusDropped()) field.current?.focus({ preventScroll: true });
+    if (wasStreaming.current && !streaming && focusDropped()) rte?.focus();
     wasStreaming.current = streaming;
-  }, [streaming]);
+  }, [streaming, rte]);
 
   // The counter is read at a few thresholds (100, 50, 10 left, then over), not on every keystroke.
   const left = /\d/.test(lengthHint) ? Number(lengthHint.replace(/[^\d]/g, "")) : null;
@@ -521,82 +682,109 @@ export function Composer({
   useAnnounce(offline && s("offline"));
   useAnnounce(locked && (mode === "archived" ? s("archivedTitle") : s("readonlyTitle")));
   const send = () => {
-    // Send waits while a file uploads; a press or Enter in that window says why.
-    if (waiting) announce(s("uploadWaiting"));
-    if (emptySave) {
+    // The field's markdown as it is now (a key pressed before the last change was drawn still sends it).
+    const words = rte ? rte.markdown() : draft;
+    const hasWords = words.trim() !== "";
+    const hasContent = hasWords || (!editing && attachments.length > 0);
+    // Send waits while a file uploads or a staged file has failed; a press or Enter in that window says why, and the draft stays.
+    if (hasContent && (attachmentsLoading || failed) && !tooLong && !offline && !disabled && !streaming) announce(held);
+    if (editing && !hasWords && onEmptySave !== undefined && !disabled && !streaming) {
       onEmptySave?.();
       return;
     }
-    if (!sendable) return;
-    const words = draft;
+    if (!(hasContent && !attachmentsLoading && !failed && !tooLong && !offline && !disabled && !streaming)) return;
     // Cleared in the same tick as the press, so a double press cannot send twice.
     setDraft("");
     onSend?.(words);
   };
-  const keys = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+  const selection = (): ComposerSelection => {
+    const sel = rte?.selection();
+    return sel ? { start: sel.from, end: sel.to, text: sel.text } : { start: 0, end: 0, text: "" };
+  };
+  // A toolbar button or a shortcut: the field applies the format, then the app hears of it. A link needs an address: the field takes one off,
+  // or links selected words that are one, and otherwise leaves it to the app (which asks, then calls `setLink`).
+  const applyFormat = (format: ComposerFormat) => {
+    if (rte && format === "link") {
+      const words = rte.selection().text.trim();
+      if (rte.isActive("link")) rte.unsetLink();
+      else if (words && richTextHref(words)) rte.setLink(words);
+    } else if (rte) rte.toggle(FIELD_FORMAT[format] as Exclude<RichTextFormat, "link">);
+    onFormat?.(format, selection());
+  };
+  // The `:` that closes a complete `:code:` the app's `:` rows know puts the glyph in its place, before the `:` goes in (never mid-composition:
+  // the editor reads a composition's words itself).
+  const textInput = (range: RichTextRange, text: string): boolean => {
+    if (text !== ":" || range.from !== range.to || !replaceShortcodes || !rte || !asked.current.startsWith(":")) return false;
+    const line = rte.context();
+    if (!line) return false;
+    const at = range.from - line.base;
+    if (at < line.text.length && !/\s/.test(line.text[at]!)) return false;
+    const closing = wordAt(line.text, at);
+    if (closing?.trigger !== ":" || line.base + closing.start === dismissed) return false;
+    const row = suggestions.find((r) => r.detail === `:${closing.query}:` && glyphOf(r));
+    if (!row) return false;
+    const glyph = glyphOf(row)!;
+    const from = line.base + closing.start;
+    rte.insertText(glyph, { from, to: range.from });
+    unswap.current = { doc: rte.doc, from, to: from + glyph.length, back: `:${closing.query}:` };
+    onSuggestionSelect?.(row, ":");
+    return true;
+  };
+  const keys = (e: KeyboardEvent): boolean => {
     // Enter that commits an IME composition never sends.
-    if (isComposing(e)) return;
+    if (isComposing(e)) return false;
+    const mod = e.metaKey || e.ctrlKey;
     // Right after a `:code:` became its glyph, one Backspace (or Mod+Z) puts the `:code:` back.
     const undo = unswap.current;
-    const mod = e.metaKey || e.ctrlKey;
     if (undo && ((e.key === "Backspace" && !mod && !e.altKey && !e.shiftKey) || (mod && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "z"))) {
       unswap.current = null;
-      const el = e.currentTarget;
-      if (draft === undo.text && el.selectionStart === undo.caret && el.selectionEnd === undo.caret) {
-        e.preventDefault();
-        setDraft(undo.back);
-        setCaret(undo.backCaret);
-        place.current = undo.backCaret;
-        return;
+      const sel = rte?.selection();
+      if (rte && rte.doc === undo.doc && sel?.from === undo.to && sel.to === undo.to) {
+        rte.insertText(undo.back, { from: undo.from, to: undo.to });
+        return true;
       }
     }
     // The suggestions take the arrows, Enter, Tab and Escape while they are drawn.
-    if (listing && word) {
+    if (listing && word && field) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-        e.preventDefault();
         setPick((pick + (e.key === "ArrowDown" ? 1 : rows.length - 1)) % rows.length);
-        return;
+        return true;
       }
       if ((e.key === "Enter" && !e.shiftKey) || e.key === "Tab") {
-        e.preventDefault();
         choose(rows[Math.min(pick, rows.length - 1)]!);
-        return;
+        return true;
       }
       if (e.key === "Escape") {
-        e.preventDefault();
         e.stopPropagation();
-        setDismissed(word.start);
-        return;
+        setDismissed(field.base + word.start);
+        return true;
       }
     }
-    // Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X and Mod+Shift+K format the selection, whatever the toolbar shows; left to the browser when the app takes no formats.
-    const format = (e.metaKey || e.ctrlKey) && !e.altKey && onFormat ? FORMAT_KEYS[`${e.shiftKey ? "shift+" : ""}${e.key.toLowerCase()}`] : undefined;
+    // Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X and Mod+Shift+K format the selection, whatever the toolbar shows.
+    const format = mod && !e.altKey ? FORMAT_KEYS[`${e.shiftKey ? "shift+" : ""}${e.key.toLowerCase()}`] : undefined;
     if (format) {
-      e.preventDefault();
-      onFormat?.(format, selection());
-      return;
+      applyFormat(format);
+      return true;
     }
     if (e.key === "Escape" && editing) {
-      e.preventDefault();
       onCancelEdit?.();
-      return;
+      return true;
     }
-    if (e.key !== "Enter") return;
-    // Mod+Enter always sends; plain Enter only with the Enter-sends setting.
-    if (!(e.metaKey || e.ctrlKey) && (sendKey !== "enter" || e.shiftKey)) return;
-    e.preventDefault();
-    send();
+    if (e.key !== "Enter") return false;
+    // Mod+Enter always sends; Shift+Enter is a new line (the next list item, out of an empty one); plain Enter sends with the Enter-sends
+    // setting, and is the field's own new line with Mod+Enter-sends.
+    if (mod) send();
+    else if (e.shiftKey) rte?.newLine();
+    else if (sendKey === "enter") send();
+    else return false;
+    return true;
   };
   // The key hint: once something is typed, or from the start with "always"; under the card, or in the action row before Send.
   const hinting = showKeyHint !== false && (typed || showKeyHint === "always");
   const hintBelow = keyHintPlacement === "below";
-  const keyHint = hinting && hintBelow && !attachmentsLoading && !offline && !editing;
-  const keyHintInRow = hinting && !hintBelow && !attachmentsLoading && !offline && !editing;
-  const showBelow = mode === "thread" || (hinting && hintBelow && !offline && !locked) || attachmentsLoading;
-  // Focus draws the active edge; editing's coral edge outranks the `focused` drawing but not real focus.
-  const classes = composer({ mode, size, inline, focused: inside || (focused && !editing), tooLong, alsoSend: also });
-  const extra = classNames ?? {};
-  const p = parts(classes, extra);
+  const keyHint = hinting && hintBelow && !attachmentsLoading && !failed && !offline && !editing;
+  const keyHintInRow = hinting && !hintBelow && !attachmentsLoading && !failed && !offline && !editing;
+  const showBelow = mode === "thread" || (hinting && hintBelow && !offline && !locked) || attachmentsLoading || failed;
   // Each format's icon (the product's from `formatIcons`, else the kit's) and its name.
   const formatTools: Record<ComposerFormat, readonly [icon: IconName, label: string]> = {
     bold: [formatIcons?.bold ?? "bold", s("bold")],
@@ -608,6 +796,7 @@ export function Composer({
     "bulleted-list": [formatIcons?.["bulleted-list"] ?? "list", s("bulletedList")],
     code: [formatIcons?.code ?? "code", s("code")],
     "code-block": [formatIcons?.["code-block"] ?? "square-code", s("codeBlock")],
+    quote: [formatIcons?.quote ?? "text-quote", s("quote")],
   };
   // The toolbar in `formats`' order: each format once, and a separator only between two buttons.
   const toolbarItems: ComposerFormatItem[] = [];
@@ -616,66 +805,104 @@ export function Composer({
     toolbarItems.push(item);
   }
   if (toolbarItems[toolbarItems.length - 1] === "separator") toolbarItems.pop();
-  const selection = (): ComposerSelection => {
-    const el = field.current;
-    const start = el?.selectionStart ?? draft.length;
-    const end = el?.selectionEnd ?? start;
-    return { start, end, text: draft.slice(start, end) };
-  };
+  const active = new Set(state.active.split(" "));
   const actionClass = p.action;
   const sendClass = p.send;
 
-  const input = (
-    <textarea
-      ref={fieldCallback}
-      data-slot="composer-input"
-      data-af-input
-      rows={1}
-      value={draft}
-      placeholder={placeholder || s("placeholder")}
-      aria-label={editing ? s("inputEdit") : mode === "thread" ? s("inputThread") : s("input")}
-      disabled={disabled}
-      maxLength={maxLength}
-      dir="auto"
-      aria-autocomplete={listing ? "list" : undefined}
-      aria-controls={listing ? listId : undefined}
-      aria-activedescendant={listing ? `${listId}-${pick}` : undefined}
-      onChange={(e) => {
-        const next = e.target.value;
-        unswap.current = null;
-        setAway(false);
-        // The `:` that closes a complete `:code:` the app's `:` rows know puts the glyph in its place (never mid-composition).
-        const closed = replaceShortcodes && !(e.nativeEvent as InputEvent).isComposing && asked.current.startsWith(":") ? closedShortcode(draft, next) : null;
-        const row = closed && closed.start !== dismissed ? suggestions.find((r) => r.detail === `:${closed.code}:` && glyphOf(r)) : undefined;
-        if (closed && row) {
-          const glyph = glyphOf(row)!;
-          const swapped = next.slice(0, closed.start) + glyph + next.slice(closed.end);
-          const to = closed.start + glyph.length;
-          setDraft(swapped);
-          setCaret(to);
-          place.current = to;
-          unswap.current = { text: swapped, caret: to, back: next, backCaret: closed.end };
-          onSuggestionSelect?.(row, ":");
-          return;
-        }
-        setDraft(next);
-        setCaret(e.target.selectionStart);
-      }}
-      onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
-      onKeyDown={keys}
-      onFocus={() => {
-        setInside(true);
-        setAway(false);
-      }}
-      onBlur={() => {
-        setInside(false);
-        setAway(true);
-      }}
-      className={p.input}
-    />
-  );
+  attributes = {
+    "data-slot": SLOTS.editable,
+    class: p.editable,
+    "aria-label": editing ? s("inputEdit") : mode === "thread" ? s("inputThread") : s("input"),
+    "aria-multiline": "true",
+    "aria-placeholder": ph,
+    dir: "auto",
+    "data-af-input": "",
+    ...(disabled ? { "aria-disabled": "true" } : {}),
+    ...(listing ? { "aria-autocomplete": "list", "aria-controls": listId, "aria-activedescendant": `${listId}-${pick}` } : {}),
+  };
+  const fieldProps = {
+    "data-slot": SLOTS.input,
+    className: p.input,
+    // A press in the field's padding, around the words, puts the caret in it, as it did in the text area.
+    onMouseDown: (e: MouseEvent<HTMLDivElement>) => {
+      if (e.target !== e.currentTarget || !rte) return;
+      e.preventDefault();
+      rte.focus("end");
+    },
+    onFocus: () => {
+      setInside(true);
+      setAway(false);
+    },
+    onBlur: () => {
+      setInside(false);
+      setAway(true);
+    },
+  };
+  const input = rte ? <RichTextEditorContent editor={rte} {...fieldProps} /> : <RichTextStatic value={draft} parts={fieldParts} attributes={attributes} placeholder={ph} {...fieldProps} />;
   // Drawn over what is above the card; a press on a row picks it and leaves focus in the field.
   const listName = word?.trigger === "@" ? s("mentionSuggestions") : word?.trigger === "/" ? s("commandSuggestions") : s("emojiSuggestions");
+  // With any `group` on the rows, a run of rows with the same group is one listbox group under its heading (the list's own heading is not drawn).
+  const runs = rows.some((r) => r.group)
+    ? rows.reduce<{ heading?: string; rows: { item: ComposerSuggestion; i: number }[] }[]>((all, item, i) => {
+        const last = all[all.length - 1];
+        if (last && last.heading === item.group) last.rows.push({ item, i });
+        else all.push({ heading: item.group, rows: [{ item, i }] });
+        return all;
+      }, [])
+    : null;
+  const suggestionRow = (item: ComposerSuggestion, i: number) => (
+    <div
+      key={item.key}
+      id={`${listId}-${i}`}
+      role="option"
+      aria-selected={i === pick}
+      data-slot="composer-suggestion"
+      data-highlighted={i === pick || undefined}
+      onPointerMove={() => i !== pick && setPick(i)}
+      onClick={() => choose(item)}
+      className={p.suggestion}
+    >
+      {item.person ? (
+        <span data-slot="composer-suggestion-avatar" className={p.suggestionAvatar}>
+          <Avatar
+            name={item.person.name}
+            src={item.person.src ?? ""}
+            identity={item.person.identity ?? "indigo"}
+            presence={item.person.presence ?? "none"}
+            agent={item.person.agent ?? false}
+            size="xs"
+            decorative
+          />
+        </span>
+      ) : item.emoji ? (
+        <span aria-hidden data-slot="composer-suggestion-emoji" className={p.suggestionEmoji}>
+          {item.emoji}
+        </span>
+      ) : item.icon ? (
+        <IconPart slot="composer-suggestion-icon" className={p.suggestionGlyph}>
+          <Icon name={item.icon} />
+        </IconPart>
+      ) : null}
+      <span data-slot="composer-suggestion-label" className={p.suggestionLabel}>
+        {word?.trigger === "/" ? `${word?.trigger}${item.label}` : item.label}
+      </span>
+      {item.args ? (
+        <span data-slot="composer-suggestion-args" className={p.suggestionArgs}>
+          {item.args}
+        </span>
+      ) : null}
+      {item.detail ? (
+        <span data-slot="composer-suggestion-detail" className={p.suggestionDetail}>
+          {item.detail}
+        </span>
+      ) : null}
+      {item.tag ? (
+        <span data-slot="composer-suggestion-tag" className={p.suggestionTag}>
+          {item.tag}
+        </span>
+      ) : null}
+    </div>
+  );
   const list = listing && word && (
     <div
       id={listId}
@@ -685,64 +912,30 @@ export function Composer({
       onMouseDown={(e) => e.preventDefault()}
       className={p.suggestions}
     >
-      {suggestionHeading && (
-        <div aria-hidden data-slot="composer-suggestions-heading" className={p.suggestionsHeading}>
-          {listName}
-        </div>
+      {runs ? (
+        runs.map((run, r) => {
+          const items = run.rows.map(({ item, i }) => suggestionRow(item, i));
+          return run.heading ? (
+            <div key={r} role="group" aria-labelledby={`${listId}-group-${r}`}>
+              <div aria-hidden id={`${listId}-group-${r}`} data-slot="composer-suggestions-heading" className={p.suggestionsHeading}>
+                {run.heading}
+              </div>
+              {items}
+            </div>
+          ) : (
+            items
+          );
+        })
+      ) : (
+        <>
+          {suggestionHeading && (
+            <div aria-hidden data-slot="composer-suggestions-heading" className={p.suggestionsHeading}>
+              {listName}
+            </div>
+          )}
+          {rows.map((item, i) => suggestionRow(item, i))}
+        </>
       )}
-      {rows.map((item, i) => (
-        <div
-          key={item.key}
-          id={`${listId}-${i}`}
-          role="option"
-          aria-selected={i === pick}
-          data-slot="composer-suggestion"
-          data-highlighted={i === pick || undefined}
-          onPointerMove={() => i !== pick && setPick(i)}
-          onClick={() => choose(item)}
-          className={p.suggestion}
-        >
-          {item.person ? (
-            <span data-slot="composer-suggestion-avatar" className={p.suggestionAvatar}>
-              <Avatar
-                name={item.person.name}
-                src={item.person.src ?? ""}
-                identity={item.person.identity ?? "indigo"}
-                presence={item.person.presence ?? "none"}
-                agent={item.person.agent ?? false}
-                size="xs"
-                decorative
-              />
-            </span>
-          ) : item.emoji ? (
-            <span aria-hidden data-slot="composer-suggestion-emoji" className={p.suggestionEmoji}>
-              {item.emoji}
-            </span>
-          ) : item.icon ? (
-            <IconPart slot="composer-suggestion-icon" className={p.suggestionGlyph}>
-              <Icon name={item.icon} />
-            </IconPart>
-          ) : null}
-          <span data-slot="composer-suggestion-label" className={p.suggestionLabel}>
-            {word.trigger === "/" ? `${word.trigger}${item.label}` : item.label}
-          </span>
-          {item.args ? (
-            <span data-slot="composer-suggestion-args" className={p.suggestionArgs}>
-              {item.args}
-            </span>
-          ) : null}
-          {item.detail ? (
-            <span data-slot="composer-suggestion-detail" className={p.suggestionDetail}>
-              {item.detail}
-            </span>
-          ) : null}
-          {item.tag ? (
-            <span data-slot="composer-suggestion-tag" className={p.suggestionTag}>
-              {item.tag}
-            </span>
-          ) : null}
-        </div>
-      ))}
     </div>
   );
   // The tools before the field (the row's start): Attach, then the rest in one group a product can style as one; the key hint (in the row), the
@@ -894,7 +1087,8 @@ export function Composer({
         <div data-slot="composer-card" className={p.card}>
           {list}
           {formatting && (
-            <div ref={toolbar.ref} role="toolbar" aria-label={s("formatting")} data-slot="composer-toolbar" onKeyDown={toolbar.onKeyDown} className={p.toolbar}>
+            // A press on a button keeps the field's focus and selection, so the format lands where the caret is.
+            <div ref={toolbar.ref} role="toolbar" aria-label={s("formatting")} data-slot="composer-toolbar" onKeyDown={toolbar.onKeyDown} onMouseDown={(e) => e.preventDefault()} className={p.toolbar}>
               {toolbarItems.map((tool, i) =>
                 tool === "separator" ? (
                   <span key={i} data-slot="composer-toolbar-rule" className={p.toolbarRule} />
@@ -905,7 +1099,8 @@ export function Composer({
                     variant="ghost"
                     className={p.toolbarButton}
                     aria-label={formatTools[tool][1]}
-                    onClick={() => onFormat?.(tool, selection())}
+                    aria-pressed={active.has(tool)}
+                    onClick={() => applyFormat(tool)}
                     disabled={disabled}
                   >
                     <Icon name={formatTools[tool][0]} />
@@ -929,6 +1124,7 @@ export function Composer({
                   size={a.size}
                   status={a.status}
                   progress={a.progress}
+                  error={a.error}
                   src={a.src}
                   title={a.title}
                   domain={a.domain}
@@ -937,9 +1133,10 @@ export function Composer({
                   duration={a.duration}
                   onOpen={() => onAttachmentOpen?.(a)}
                   onCancel={() => onAttachmentCancel?.(a)}
-                  onRetry={onAttachmentRetry ? () => onAttachmentRetry(a) : undefined}
+                  // Retry is drawn only with a handler: none for a file that cannot be retried.
+                  onRetry={onAttachmentRetry && retries(a) ? () => onAttachmentRetry(a) : undefined}
                   // The attachment's own `status` is the truth: the card does not move to uploading before the app says so.
-                  onStatusChange={onAttachmentRetry ? () => {} : undefined}
+                  onStatusChange={retries(a) ? () => {} : undefined}
                 />
               ))}
             </div>
@@ -970,9 +1167,9 @@ export function Composer({
       {showBelow && (
         <div data-slot="composer-below" className={p.below}>
           {mode === "thread" && <AlsoSend on={also} to={alsoSendTo || s("conversation")} onToggle={() => setAlso(!also)} classes={classes} extra={extra} strings={strings} />}
-          {attachmentsLoading && (
+          {(attachmentsLoading || failed) && (
             <span data-slot="composer-hint" className={p.hint}>
-              {s("uploadWaiting")}
+              {held}
             </span>
           )}
           <span data-slot="composer-spacer" className={p.spacer} />

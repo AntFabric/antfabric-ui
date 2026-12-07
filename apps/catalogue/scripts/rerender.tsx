@@ -616,10 +616,11 @@ const PENDING_CASES: PendingCase[] = [
   // notification-item: approved only when the server says so.
   { id: "notification-item", platforms: ["web", "mobile"], props: { approval: "pending" }, events: ["onApprove", "onDecline"], steps: [{ press: "Approve", expect: "pending", result: { approval: "approved" } }, { answer: { approval: "approved" } }] },
   { id: "notification-item", platforms: ["web", "mobile"], props: { approval: "pending" }, events: ["onApprove", "onDecline"], promise: true, steps: [{ press: "Decline", expect: "pending", result: { approval: "declined" } }, { settle: true }] },
-  // message and attachment-card: a retry that fails again keeps Retry and Delete.
+  // message and attachment-card: a retry that fails again keeps Retry and Delete. A card draws Retry only with a handler, so its reference mount is
+  // one too (`onRetry: true`, drawn as a handler that does nothing; the probe's own spy replaces it).
   { id: "message", platforms: ["web", "mobile"], props: { status: "failed" }, events: ["onStatusChange", "onRetry"], steps: [{ press: "Retry", expect: "pending", result: { status: "sending" } }, { answer: { status: "sending" } }] },
   { id: "message", platforms: ["web", "mobile"], props: { status: "failed" }, events: ["onRetry"], promise: true, steps: [{ press: "Retry", expect: "pending", result: { status: "sending" } }, { settle: true }] },
-  { id: "attachment-card", platforms: ["web", "mobile"], props: { status: "failed" }, events: ["onRetry"], promise: true, steps: [{ press: "Retry", expect: "pending", result: { status: "uploading" } }, { settle: true }] },
+  { id: "attachment-card", platforms: ["web", "mobile"], props: { status: "failed", onRetry: true }, events: ["onRetry"], promise: true, steps: [{ press: "Retry", expect: "pending", result: { status: "uploading" } }, { settle: true }] },
   // attachment-card's voice note: Play reports itself, so the app can start the audio.
   { id: "attachment-card", platforms: ["web", "mobile"], props: { kind: "voice" }, events: ["onPlayingChange"], steps: [{ press: 0, calls: "onPlayingChange" }] },
   // reaction-pill, controlled: busy until the app answers; a rejected reaction stays as it was.
@@ -1772,13 +1773,77 @@ if (!only.length || only.includes("toaster")) {
         await key("Home", { ctrlKey: true });
         if (at() !== "0") found.keys.add(`emoji-picker/web: Ctrl+Home does not move to the first emoji (${at()})`);
         if (cells().filter((c) => c.tabIndex === 0).length !== 1 || cells().find((c) => c.tabIndex === 0)?.dataset.index !== "0") found.keys.add("emoji-picker/web: the tab stop does not follow the focus");
-        // A pick reports the glyph, in the skin tone where the emoji takes one.
-        const thumbs = cells().find((c) => c.getAttribute("aria-label") === "thumbs up");
+        // A pick reports the glyph, in the skin tone where the emoji takes one. An emoji that comes in tones says so in its name and is marked.
+        const thumbs = cells().find((c) => c.getAttribute("aria-label") === "thumbs up, has skin tones");
+        if (!thumbs) found.keys.add("emoji-picker/web: thumbs up is not named \"thumbs up, has skin tones\"");
+        else if (!thumbs.querySelector('[data-slot="emoji-picker-tone-mark"][aria-hidden="true"]')) found.keys.add("emoji-picker/web: thumbs up carries no hidden tone mark");
         await act(async () => thumbs?.click());
         if (picked[picked.length - 1] !== "👍\u{1F3FF}") found.keys.add(`emoji-picker/web: a pick reports ${picked[picked.length - 1] ?? "nothing"}, not the thumbs up in the picker's skin tone`);
         const grin = cells().find((c) => c.getAttribute("aria-label") === "grinning face");
+        if (grin?.querySelector('[data-slot="emoji-picker-tone-mark"]')) found.keys.add("emoji-picker/web: grinning face, which takes no tone, carries a tone mark");
         await act(async () => grin?.click());
         if (picked[picked.length - 1] !== "😀") found.keys.add(`emoji-picker/web: a pick of an emoji that takes no tone reports ${picked[picked.length - 1] ?? "nothing"}`);
+        // An emoji's tones: Shift+F10 on a marked emoji opens them, focus on the current tone; the arrows move; Escape closes, focus back on the emoji.
+        const strip = () => document.querySelector<HTMLElement>('[data-slot="emoji-picker-tones"]');
+        const label = () => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.tagName ?? "nothing";
+        const settle = async () => act(async () => void (await tick(), await tick()));
+        if (grin) {
+          await act(async () => grin.focus());
+          await press("F10", { shiftKey: true });
+          await settle();
+          if (strip()) found.keys.add("emoji-picker/web: Shift+F10 on an emoji that takes no tone opens tones");
+        }
+        if (thumbs) {
+          await act(async () => thumbs.focus());
+          const ev = await press("F10", { shiftKey: true });
+          await settle();
+          const menu = strip();
+          if (!menu || !ev.defaultPrevented) found.keys.add("emoji-picker/web: Shift+F10 on a marked emoji does not open its tones");
+          else {
+            if (menu.getAttribute("role") !== "menu" || menu.getAttribute("aria-label") !== "Skin tones for thumbs up") found.keys.add(`emoji-picker/web: an emoji's tones are not a menu named for it (${menu.getAttribute("role")}, ${menu.getAttribute("aria-label")})`);
+            const options = Array.from(menu.querySelectorAll<HTMLElement>('[data-slot="emoji-picker-tones-option"]'));
+            const checked = options.filter((o) => o.getAttribute("role") === "menuitemradio" && o.getAttribute("aria-checked") === "true");
+            if (options.length !== 6 || checked.length !== 1 || checked[0]!.getAttribute("aria-label") !== "Dark skin tone") found.keys.add(`emoji-picker/web: an emoji's tones are not six radio items with the picker's tone checked (${options.length}, ${checked.map((o) => o.getAttribute("aria-label")).join(", ")})`);
+            if (document.activeElement !== checked[0]) found.keys.add(`emoji-picker/web: opening an emoji's tones does not move focus to the current tone (${label()})`);
+            if (options[1]?.textContent !== "👍\u{1F3FB}") found.keys.add(`emoji-picker/web: an emoji's tones do not draw it in each tone (${options.map((o) => o.textContent).join(" ")})`);
+            await press("ArrowLeft");
+            if (label() !== "Medium-dark skin tone") found.keys.add(`emoji-picker/web: ArrowLeft in an emoji's tones does not move to the previous tone (${label()})`);
+            await press("Escape");
+            await settle();
+            if (strip()) found.keys.add("emoji-picker/web: Escape does not close an emoji's tones");
+            if (document.activeElement !== thumbs) found.keys.add(`emoji-picker/web: closing an emoji's tones does not give focus back to the emoji (${label()})`);
+          }
+          // A right-click opens them too (the browser's menu kept away); picking a tone reports the emoji in it and makes it the picker's.
+          const right = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+          await act(async () => void thumbs.dispatchEvent(right));
+          await settle();
+          const medium = strip()?.querySelector<HTMLElement>('[aria-label="Medium skin tone"]');
+          if (!medium || !right.defaultPrevented) found.keys.add("emoji-picker/web: a right-click on a marked emoji does not open its tones");
+          else {
+            const before = picked.length;
+            await act(async () => medium.click());
+            await settle();
+            if (picked.length !== before + 1 || picked[picked.length - 1] !== "👍\u{1F3FD}") found.keys.add(`emoji-picker/web: picking medium in an emoji's tones reports ${picked.slice(before).join(", ") || "nothing"}, not the thumbs up in medium`);
+            if (strip()) found.keys.add("emoji-picker/web: picking a tone does not close an emoji's tones");
+            if (!thumbs.textContent?.startsWith("👍\u{1F3FD}")) found.keys.add(`emoji-picker/web: picking a tone does not redraw the grid in it (${thumbs.textContent})`);
+            await act(async () => thumbs.click());
+            if (picked[picked.length - 1] !== "👍\u{1F3FD}") found.keys.add(`emoji-picker/web: after a tone is picked, a click reports ${picked[picked.length - 1] ?? "nothing"}, not the emoji in it`);
+          }
+          // A long press opens them, and the click its release makes does not also pick the emoji.
+          const before = picked.length;
+          await act(async () => void thumbs.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, button: 0, pointerType: "touch" })));
+          await act(async () => new Promise((done) => setTimeout(done, 520)));
+          if (!strip()) found.keys.add("emoji-picker/web: a long press on a marked emoji does not open its tones");
+          await act(async () => void thumbs.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, button: 0, pointerType: "touch" })));
+          await act(async () => thumbs.click());
+          if (picked.length !== before) found.keys.add(`emoji-picker/web: the release of a long press also picks the emoji (${picked.slice(before).join(", ")})`);
+          await act(async () => (document.activeElement as HTMLElement | null)?.focus());
+          await press("Escape");
+          await settle();
+          if (strip()) found.keys.add("emoji-picker/web: Escape does not close tones a long press opened");
+          await act(async () => thumbs.click());
+          if (picked.length !== before + 1) found.keys.add("emoji-picker/web: after a long press, the next click does not pick the emoji");
+        }
       }
       await alone.done();
     }

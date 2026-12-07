@@ -18,7 +18,11 @@
  *            `pnpm primitives --check` does that
  *   tokens.json  packages/core/tokens.json (the W3C Design Tokens file, `pnpm tokens:build`) equals what `tokensJson()` writes now,
  *            every token has a `$type` (its own or its group's), a `$value` of the shape that type needs and a description, no key is
- *            neither a `$` key nor a group, and its tokens are exactly the leaves of tokens.map.json
+ *            neither a `$` key nor a group, and its tokens are exactly the leaves of tokens.map.json; `$deprecated` is on exactly the keys
+ *            nothing reads (`packages/core/src/deprecated-keys.ts`), each its note
+ *   readers  the keys nothing reads (part of `tokens`; `checkReaders` says what it holds): `deprecated-keys.ts` lists exactly the leaves the
+ *            reader scan (`scripts/token-readers.ts`) finds no reader of, less the semantic roles it keeps; the `@deprecated` lines in
+ *            tokens.ts and the table in MIGRATION-2.0.md are current; `defineTheme` warns once per listed key a theme's own tokens set
  *   semantic  the 2.0 vocabulary (part of `tokens`; `checkSemantic` says what it holds): theme.css, semantic.json and the tailwind-merge
  *            extension are current, each name is its 1.2 token in every cascade (a nested theme included) and in `semanticVars`, theme.css
  *            compiles with Tailwind to exactly the vocabulary and its variants, and `cn()` and `defineVariants` behave
@@ -181,9 +185,14 @@ import { tokenLeaves, tokenPaths } from "./token-leaves";
 import { aliasTable, followAliases } from "../../../packages/core/src/alias";
 import { flatten as flattenCss } from "../../../packages/core/src/css";
 import { DEPRECATED_GEN, RENAMES_FILE, deprecatedGen, readRenames } from "./deprecated-gen";
+import { MIGRATION_MD, TOKENS_TS, readRoot, withDeprecations, withMigrationBlock } from "./deprecated-keys-gen";
+import { UNFOLLOWED, tokenReaders } from "./token-readers";
+import * as DeprecatedKeys from "../../../packages/core/src/deprecated-keys";
+import { neutralInput } from "../../../packages/core/src/themes/neutral";
 import { renamedTo } from "../../../packages/core/src/deprecated";
 import { rewrite as rewriteRenames } from "../../../packages/core/codemod/rename-tokens.mjs";
 import { API_LOCK, apiDiff, apiSurface, breaking, major, readLock, type ApiSurface } from "./api-surface";
+import { tokenKind } from "../../../scripts/api-kind.mjs";
 import { barLayout, barScale, bySign, chartTable, clampScore, easeFn, cellText as coreCellText, fitLabel, fmt as coreFmt, gaugeState, labelWidth, lineScale, goalsOf, lttb, meterReading as coreMeterReading, meterShown, meterTone, moved as coreMoved, nearestAxis, niceScale, onHalfRing, pickState, prepare as corePrepare, rowIds, segmentAt, segmentsOf, shareOf, sortRows, sparseLabels, summarize as coreSummarize, summarizeCompare as coreSummarizeCompare, summarizeGauge as coreSummarizeGauge, summarizeGoals as coreSummarizeGoals, summarizeSegments as coreSummarizeSegments, tipRows as coreTipRows, toggleRow, totalOf, valueDomain, valueParts as coreValueParts, whenOf, withAlpha, withoutSign, type CompareWords, type FormatSpec, type FormatWords, type GaugeWords, type GoalWords, type SegmentWords, type SummaryWords } from "@antfabric/ui-core/chart";
 import { exceptZero, radarPoint, seriesMark, shortNumber, texturePath } from "@antfabric/ui-core/chart";
 import { contrast, lightnessChroma, separation } from "../src/lib/palette";
@@ -297,6 +306,24 @@ function checkRegistry() {
  * tagged: a push after a release publishes the next patch, so nothing may have left (a major) or arrived (a minor) since that tag.
  */
 function checkApi() {
+  // What counts as breaking (`breaking`, over `scripts/api-kind.mjs`, which the release guard reads too): becoming internal or deprecated, or no
+  // longer deprecated, is not; another type is.
+  {
+    const token = (what: string) => ({ tokens: { "dialog.bodyMaxHeight": what }, exports: {} });
+    for (const [was, now, breaks] of [
+      ["dimension component", "dimension component deprecated", false],
+      ["dimension component internal", "dimension component internal deprecated", false],
+      ["dimension component deprecated", "dimension component", false],
+      ["dimension component", "dimension component internal", false],
+      ["deprecated → dialog.bodyMaxHeight", "dimension component", false],
+      ["dimension component", "color component", true],
+      ["dimension component internal deprecated", "color component internal deprecated", true],
+    ] as const) {
+      const said = breaking(apiDiff(token(was), token(now))).length > 0;
+      if (said !== breaks) err("apps/catalogue/scripts/api-surface.ts", `breaking() calls a token going from "${was}" to "${now}" ${said ? "breaking" : "not breaking"}`);
+    }
+    if (tokenKind("dimension component internal deprecated") !== "dimension component" || tokenKind("deprecated → a.b") !== null) err("scripts/api-kind.mjs", "tokenKind does not strip ` deprecated` then ` internal`, or does not match a 1.2 renamed name to anything");
+  }
   const lock = readLock();
   if (!lock) return err(API_LOCK, "is missing or not JSON: run `pnpm api:lock`");
   const now = apiSurface();
@@ -473,12 +500,154 @@ function checkAliases() {
 }
 
 /**
+ * The theme keys nothing reads (`packages/core/src/deprecated-keys.ts`), held to the reader scan (`scripts/token-readers.ts`), which finds every
+ * leaf's readers: the stylesheets' utilities and references, the strings and the typed reads of the three packages, and the aliases. It fails when
+ *   - a listed key is read (naming each reader, `file:line` and how), or a key nothing reads is neither listed nor kept (printing the line to paste);
+ *   - a listed or kept path is no token, is in both, or the list is out of order or holds one twice; a kept key is not a semantic role;
+ *   - a note is empty, spans lines, holds `*\/` or runs past 240 characters; an `instead` entry names nothing listed;
+ *   - the `@deprecated` lines in `tokens.ts` or the table in MIGRATION-2.0.md are not what `pnpm tokens:build` writes;
+ *   - the scan meets a read it cannot follow that `UNFOLLOWED` does not list, or an `UNFOLLOWED` entry matches nothing;
+ *   - `scan.ts`'s `t.…` count (the Architecture page's) finds a read of a listed key;
+ *   - `defineTheme` does not warn, once per key, for a listed key a theme's own `tokens` set, or warns for anything else (a read key, a parent's, a preset's).
+ */
+function checkReaders() {
+  const at = "packages/core/src/deprecated-keys.ts";
+  let found: ReturnType<typeof tokenReaders>;
+  try {
+    found = tokenReaders(repoRoot());
+  } catch (e) {
+    return err("readers", `the reader scan throws: ${e instanceof Error ? (e.stack ?? e.message).split("\n").slice(0, 4).join("\n    ") : String(e)}`);
+  }
+  for (const e of found.errors) err("readers", e);
+  for (const s of found.stale) err("apps/catalogue/scripts/token-readers.ts", `UNFOLLOWED lists ${s}, which the scan no longer meets: take it out`);
+  const leaves = new Set(found.leaves);
+  const groups = Object.keys(DeprecatedKeys.deprecatedKeys);
+  if (groups.join("\n") !== [...groups].sort().join("\n")) err(at, "deprecatedKeys' groups are not in alphabetical order");
+  const listed: string[] = [];
+  for (const [group, keys] of Object.entries(DeprecatedKeys.deprecatedKeys)) {
+    if (!keys.length) err(at, `deprecatedKeys.${group} is empty`);
+    if (keys.join("\n") !== [...keys].sort().join("\n")) err(at, `deprecatedKeys.${group} is not in alphabetical order`);
+    if (new Set(keys).size !== keys.length) err(at, `deprecatedKeys.${group} lists a key twice`);
+    for (const k of keys) listed.push(`${group}.${k}`);
+  }
+  const kept = Object.keys(DeprecatedKeys.keptUnread);
+  const isListed = new Set(listed);
+  const readersOf = (p: string) => (found.readers.get(p) ?? []).slice(0, 4).map((r) => `${r.at} (${r.channel})`).join("; ");
+  for (const p of listed) {
+    if (!leaves.has(p)) err(at, `${p} is listed and is not a token in tokens.ts`);
+    else if (found.readers.has(p)) err(at, `${p} is listed as nothing reading it, and it is read: ${readersOf(p)}. Take it off the list, or stop the read`);
+    if (DeprecatedKeys.keptUnread[p] !== undefined) err(at, `${p} is both listed and kept`);
+    if (!DeprecatedKeys.isDeprecatedKey(p)) err(at, `isDeprecatedKey("${p}") is false`);
+    const note = DeprecatedKeys.deprecatedKeyNote(p);
+    if (!note.trim() || /[\r\n]/.test(note) || note.includes("*/") || note.includes("|") || note.length > 240)
+      err(at, `the note for ${p} must be one line of at most 240 characters without "*/" or "|" (it is ${note.length}): ${note}`);
+  }
+  for (const p of kept) {
+    if (!leaves.has(p)) err(at, `keptUnread names ${p}, which is not a token in tokens.ts`);
+    else if (found.readers.has(p)) err(at, `keptUnread names ${p}, which is read (${readersOf(p)}): take it out`);
+    else if (tokenMeta(p).tier !== "semantic") err(at, `keptUnread names ${p}, a ${tokenMeta(p).tier} token: only a semantic role is kept; list it in deprecatedKeys`);
+    if (!DeprecatedKeys.keptUnread[p]!.trim()) err(at, `keptUnread gives ${p} no reason`);
+  }
+  for (const path of Object.keys(DeprecatedKeys.instead.byPath)) if (!isListed.has(path)) err(at, `instead.byPath has ${path}, which is not listed`);
+  for (const group of Object.keys(DeprecatedKeys.instead.byGroup)) if (!listed.some((p) => p.startsWith(`${group}.`))) err(at, `instead.byGroup has ${group}, which lists nothing`);
+  // What nothing reads and the file does not say: the lines to paste, each group as it would then be.
+  const missing = found.unread.filter((p) => !isListed.has(p) && !kept.includes(p));
+  if (missing.length) {
+    const byGroup = new Map<string, Set<string>>();
+    for (const p of [...listed, ...missing]) {
+      const [group, ...rest] = p.split(".");
+      if (tokenRegistry[group!]?.tier === "semantic") continue;
+      (byGroup.get(group!) ?? byGroup.set(group!, new Set()).get(group!)!).add(rest.join("."));
+    }
+    const touched = new Set(missing.map((p) => p.split(".")[0]!));
+    const lines = [...byGroup].filter(([g]) => touched.has(g)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([g, keys]) => `  ${g}: [${[...keys].sort().map((k) => JSON.stringify(k)).join(", ")}],`);
+    const semantic = missing.filter((p) => tokenRegistry[p.split(".")[0]!]?.tier === "semantic");
+    err(at, `${missing.length} key(s) nothing reads are neither in deprecatedKeys nor in keptUnread (${missing.slice(0, 6).join(", ")}${missing.length > 6 ? ", …" : ""}).${lines.length ? ` Paste into deprecatedKeys:\n${lines.join("\n")}` : ""}${semantic.length ? `\n  semantic, to keep with a reason or deprecate: ${semantic.join(", ")}` : ""}`);
+  }
+  // The cross-check: the Architecture page's `t.…` count must not find a read of a listed key. A kept key it reads through a computed key the
+  // type checker narrows away (`t.elevation.shadow[l]` with `"none"` filtered out) is said, not failed: nothing is deprecated on it.
+  for (const d of found.disagreements) {
+    const path = d.slice(0, d.indexOf(":"));
+    if (isListed.has(path)) err(at, `${path} is listed, and scan.ts (the Architecture page's t.… count) reads it: ${d.slice(path.length + 2)}`);
+    else if (!quiet) console.log(`  readers: scan.ts counts ${d} read; the type of the key there leaves it out (kept, not deprecated)`);
+  }
+  // The generated files.
+  const tokensTs = readRoot(TOKENS_TS);
+  if (withDeprecations(tokensTs) !== tokensTs) err(TOKENS_TS, "its @deprecated lines are not what deprecated-keys.ts gives: run `pnpm tokens:build`");
+  try {
+    const md = readRoot(MIGRATION_MD);
+    if (withMigrationBlock(md) !== md) err(MIGRATION_MD, "the table of theme keys nothing reads is stale: run `pnpm tokens:build`");
+  } catch (e) {
+    err(MIGRATION_MD, e instanceof Error ? e.message : String(e));
+  }
+  checkDeprecatedKeyWarnings(listed);
+  if (!quiet) console.log(`  readers: ${found.leaves.length} leaves, ${listed.length} deprecated (${listed.filter((p) => tokenMeta(p).visibility === "public").length} public), ${kept.length} kept unread, ${UNFOLLOWED.length} unfollowed read(s) listed`);
+}
+
+/** `defineTheme`'s warning for a key nothing reads (`warnDeprecatedKey`), on keys picked from the list as it is. */
+function checkDeprecatedKeyWarnings(listed: string[]) {
+  const at = "packages/core/src/theme.ts";
+  const base = (tree: unknown, path: string) => path.split(".").reduce<unknown>((n, k) => (n && typeof n === "object" ? (n as Record<string, unknown>)[k] : undefined), tree);
+  // A shared key and a profile key whose value is a number, so the theme can move it and the sheet shows it.
+  const shared = listed.find((p) => typeof base(tokens.shared, p) === "number");
+  const profile = listed.find((p) => typeof base(tokens.profiles.mobile, p) === "number" && base(tokens.shared, p) === undefined && p !== shared);
+  const read = "radius.card";
+  if (!shared || !profile) return err(at, "the warning test found no listed shared or phone-profile key with a number value to set");
+  const nest = (path: string, v: unknown) => path.split(".").reduceRight<unknown>((inner, k) => ({ [k]: inner }), v);
+  const merge = (a: Record<string, unknown>, b: Record<string, unknown>): Record<string, unknown> => {
+    const out = { ...a };
+    for (const [k, v] of Object.entries(b)) out[k] = out[k] && typeof out[k] === "object" && v && typeof v === "object" ? merge(out[k] as Record<string, unknown>, v as Record<string, unknown>) : v;
+    return out;
+  };
+  const sharedValue = (base(tokens.shared, shared) as number) + 1;
+  const profileValue = (base(tokens.profiles.mobile, profile) as number) + 1;
+  const input: ThemeInput = {
+    name: "Readers check",
+    extends: null,
+    tokens: {
+      shared: merge(nest(shared, sharedValue) as Record<string, unknown>, nest(read, 7) as Record<string, unknown>) as never,
+      profiles: { mobile: nest(profile, profileValue) as never },
+    },
+  };
+  const said: string[] = [];
+  const warn = console.warn;
+  console.warn = (...a: unknown[]) => void said.push(a.map(String).join(" "));
+  let first: Theme, second: Theme;
+  try {
+    first = defineTheme(input);
+    second = defineTheme(input);
+    // A child adds none (its parent's keys are the `extends` layer), nor does the preset that sets five listed keys.
+    const before = said.length;
+    defineTheme({ name: "Readers child", extends: first, tokens: { shared: nest(read, 8) as never } });
+    defineTheme(neutralInput);
+    if (said.length !== before) err(at, `a child theme, a read key or the neutral preset warned: ${said.slice(before).join(" / ")}`);
+  } finally {
+    console.warn = warn;
+  }
+  for (const [path, layer] of [[shared, "tokens.shared"], [profile, "tokens.profiles.mobile"]] as const) {
+    const mine = said.filter((m) => m.includes(` sets ${path},`));
+    if (mine.length !== 1) {
+      err(at, `defineTheme given ${path} in ${layer} twice warned ${mine.length} times, not once`);
+      continue;
+    }
+    for (const part of ['defineTheme("Readers check")', `${layer} sets ${path}`, cssVarName(path), DeprecatedKeys.KEYS_DEPRECATED_IN, DeprecatedKeys.KEYS_REMOVED_IN, DeprecatedKeys.insteadOf(path)])
+      if (!mine[0]!.includes(part)) err(at, `the warning for ${path} does not say ${part}: ${mine[0]}`);
+  }
+  if (said.some((m) => m.includes(` sets ${read},`))) err(at, `defineTheme warned for ${read}, which is read`);
+  // Nothing else moves: the id is the same however often it is built, the variable is written, and both readers keep the value.
+  if (first!.id !== second!.id) err(at, "the same theme with a deprecated key built twice has two ids");
+  if (!themeCss(first!).includes(`${cssVarName(shared)}:${sharedValue}px`)) err(at, `themeCss of a theme setting ${shared} does not write ${cssVarName(shared)}:${sharedValue}px`);
+  if (tokenValues("web", "light", undefined, first!)[cssVarName(shared)] !== `${sharedValue}px`) err(at, `tokenValues does not keep ${shared} as the theme set it`);
+  if (base(resolveTokens("mobile", "light", { theme: first! }), profile) !== profileValue) err(at, `resolveTokens does not keep ${profile} as the theme set it`);
+}
+
+/**
  * Renamed tokens (`packages/core/renames.json`, `packages/core/src/deprecated.ts`). The 1.1 and 1.2 renames kept the old names working until the
  * next major version; 2.0 is that version, so:
  *   - the generated file is what the list gives; each old path is gone from `tokens.ts` and each new one is a token there; no new path is
  *     itself an old one (a chain); no two names, old or new, become one CSS variable;
  *   - no old name is shipped: the sheet declares no old variable, `t` has no old key in either kit, `tokens.json` has no old leaf and no
- *     `$deprecated`, and `defineTheme` given an old path throws, naming the new one;
+ *     `$deprecated` but on a key nothing reads (`deprecated-keys.ts`), and `defineTheme` given an old path throws, naming the new one;
  *   - the codemod (`af-tokens-codemod`) still maps every old path, in every spelling, to its new one, and leaves every current name alone;
  *   - nothing in this repository still reads one: the codemod, run dry over the packages, the catalogue and the docs, finds nothing.
  */
@@ -512,7 +681,18 @@ function checkDeprecated() {
     const leaf = read(doc, o);
     if (leaf && typeof leaf === "object" && "$value" in leaf) err(at, `tokens.json still has ${o} (renamed to ${w})`);
   }
-  if (readFileSync(join(repoRoot(), "packages/core/tokens.json"), "utf8").includes('"$deprecated"')) err(at, "tokens.json has a $deprecated token: 2.0 ships no deprecated alias");
+  // A `$deprecated` token is a key nothing reads (deprecated-keys.ts), never a 1.x name: 2.0 ships no deprecated alias.
+  const marked: string[] = [];
+  const deprecatedIn = (node: unknown, path: string) => {
+    if (!node || typeof node !== "object") return;
+    if ("$deprecated" in node) marked.push(path);
+    for (const [k, v] of Object.entries(node)) if (!k.startsWith("$")) deprecatedIn(v, path ? `${path}.${k}` : k);
+  };
+  deprecatedIn(doc, "");
+  for (const p of marked) {
+    if (renamedTo(p) !== undefined) err(at, `tokens.json has ${p} as $deprecated, a 1.x name (renamed to ${renamedTo(p)}): 2.0 ships no deprecated alias`);
+    else if (!DeprecatedKeys.isDeprecatedKey(p)) err(at, `tokens.json marks ${p} $deprecated, and deprecated-keys.ts does not list it`);
+  }
   // A theme given an old path throws, naming the path it became.
   for (const [someOld, someNew] of Object.entries(map).slice(0, 3)) {
     const tree = someOld.split(".").reduceRight<unknown>((inner, k) => ({ [k]: inner }), 1);
@@ -722,9 +902,12 @@ function checkTokensJson() {
         for (const [m, v] of Object.entries(modes)) if (!valid(type, v)) err(at, `${where}: mode ${m} is not ${SHAPES[type]![0]}`);
       }
       for (const v of [node.$value, ...(isObj(modes) ? Object.values(modes) : [])]) if (typeof v === "string" && REFERENCE.test(v)) pointedAt.add(v.slice(1, -1));
-      // A renamed token's old name left in 2.0: tokens.json holds the new one only.
-      if ("$deprecated" in node || renamedTo(where) !== undefined) renamed.add(where);
-      for (const k of Object.keys(node)) if (!["$type", "$value", "$description", "$extensions"].includes(k)) err(at, `${where} has "${k}", which a token does not`);
+      // A renamed token's old name left in 2.0: tokens.json holds the new one only. A `$deprecated` token is a key nothing reads
+      // (deprecated-keys.ts), whose `$deprecated` is its note; one that is not listed is an old name's alias.
+      const listedKey = DeprecatedKeys.isDeprecatedKey(where);
+      if (renamedTo(where) !== undefined || ("$deprecated" in node && !listedKey)) renamed.add(where);
+      if (listedKey && node.$deprecated !== DeprecatedKeys.deprecatedKeyNote(where)) err(at, `${where} is a key nothing reads and its $deprecated is not its note (${JSON.stringify(node.$deprecated)}): run \`pnpm tokens:build\``);
+      for (const k of Object.keys(node)) if (!["$type", "$value", "$description", "$deprecated", "$extensions"].includes(k)) err(at, `${where} has "${k}", which a token does not`);
       return;
     }
     for (const [k, child] of Object.entries(node)) {
@@ -2028,6 +2211,7 @@ const ONLY_UNDER: { pkg: RegExp; under: string | string[]; why: string }[] = [
   { pkg: /^react-resizable-panels$/, under: "packages/react/src/primitives/", why: "the web kit's resizable panels are the one seam over react-resizable-panels" },
   { pkg: /^embla-carousel(-react)?$/, under: "packages/react/src/primitives/", why: "the web kit's carousel is the one seam over embla-carousel-react" },
   { pkg: /^input-otp$/, under: "packages/react/src/primitives/", why: "the web kit's one-time-code input is the one seam over input-otp" },
+  { pkg: /^@tiptap\//, under: "packages/react/src/primitives/", why: "the web kit's rich-text field is the one seam over Tiptap" },
 ];
 
 /** Every module a file names: `from "x"`, `import "x"`, `import("x")`, `require("x")`, with comments blanked first. */
@@ -3153,12 +3337,12 @@ function checkThemes() {
           },
         },
         switch: {
-          trackWidth: 40,
+          thumbTravel: 24,
         },
       } },
       os: { android: {
         switch: {
-          thumbSize: 22,
+          thumbShadow: "0 2px 4px rgba(0,0,0,.25)",
         },
       } },
     },
@@ -3195,8 +3379,8 @@ function checkThemes() {
       Object.assign(out, files);
       out["size.control.md"] = { px: 48 };
       out["size.control.actionMd"] = { px: 48 };
-      if (c.os !== "android") out["switch.trackWidth"] = { px: 40 }; // Android's own switch beats the theme's mobile leaf
-      if (c.os === "android") out["switch.thumbSize"] = { px: 22 };
+      if (c.os !== "android") out["switch.thumbTravel"] = { px: 24 }; // Android's own travel (16) beats the theme's mobile leaf
+      if (c.os === "android") out["switch.thumbShadow"] = "0 2px 4px rgba(0,0,0,.25)";
     }
     return out;
   };
@@ -3230,7 +3414,7 @@ function checkThemes() {
   const scope = `[data-af-theme-id="${fixture.id}"]`;
   for (const [, selectors] of sheet.matchAll(/([^{}]+)\{/g))
     for (const sel of selectors!.split(",")) if (!sel.trim().endsWith(scope) || sel.includes(":root")) err(at, `themeCss(fixture) has a selector not scoped by ${scope}: ${sel.trim()}`);
-  for (const decl of ["--af-radius-card:4px", "--af-size-control-md:48px", "--af-switch-thumb-size:22px", `--af-color-background-brand-default:${brand.primary}`, "--af-font-file-display-bold:;", "--af-switch-track-width:36px"])
+  for (const decl of ["--af-radius-card:4px", "--af-size-control-md:48px", "--af-switch-thumb-shadow:0 2px 4px rgba(0,0,0,.25)", `--af-color-background-brand-default:${brand.primary}`, "--af-font-file-display-bold:;", "--af-switch-thumb-travel:var(--af-p-raw-16)"])
     if (!sheet.includes(decl)) err(at, `themeCss(fixture) does not hold ${decl}`);
   if (spare && !sheet.includes(`${primitiveVar(spare)}:${String(primitiveValue(spare))}`)) err(at, `themeCss(fixture) does not declare ${primitiveVar(spare)}, which its radius.control reads and the base sheet does not declare`);
 
@@ -3985,6 +4169,7 @@ if (!only.length || only.includes("agent")) checkAgent();
 if (!only.length || only.includes("api")) checkApi();
 if (!only.length || only.includes("tokens") || only.includes("names")) checkNames();
 if (!only.length || only.includes("tokens") || only.includes("deprecated")) checkDeprecated();
+if (!only.length || only.includes("tokens") || only.includes("readers")) timed("readers", checkReaders);
 if (!only.length || only.includes("architecture")) checkArchitecture();
 if (!only.length || only.includes("literals")) await checkLiterals();
 if (!only.length || only.includes("helpers")) checkHelpers();
@@ -4067,7 +4252,9 @@ const SHELL_PICTURE_SLOTS: Record<string, { slots: string[]; vars: RegExp }> = {
     // A Message's author and avatar buttons, forwarded line, links, streaming caret and rich body are drawn only for props the docs' examples do not set
     // (`onAuthorClick`, `authorCard`, `forwardedFrom`, `links`, `streaming`, `children`): a new example would move the held keys.
     // A Sidebar's `sidebar-tree-branch` (the darker guide line down to the open row) is measured after the page is up, so no server render draws it.
-    const LAZY_SLOTS: Record<string, string[]> = { sidebar: ["sidebar-tree-branch"], "os-notification": ["os-notification-actions-enter"], "tray-menu": ["tray-menu-room", "tray-menu-submenu"], "app-badge": ["app-badge-badge-dot", "app-badge-initial"], "in-app-banner": ["in-app-banner-dismiss"], composer: ["composer-field", "composer-footer", "composer-toolbar-button", "composer-action", "composer-send"], avatar: ["avatar-image"], item: ["item-group", "item-separator"], "data-table": ["data-table-link", "data-table-actions", "data-table-wrap"], message: ["message-author-press", "message-avatar-press", "message-forwarded", "message-forwarded-icon", "message-link", "message-caret", "message-content"] };
+    // An EmojiPicker's `emoji-picker-tones` and `-tones-option` (an emoji's tones) open only on a long press, a right-click or Shift+F10 on an emoji,
+    // which no render does; the re-render pass opens them.
+    const LAZY_SLOTS: Record<string, string[]> = { sidebar: ["sidebar-tree-branch"], "emoji-picker": ["emoji-picker-tones", "emoji-picker-tones-option"], "os-notification": ["os-notification-actions-enter"], "tray-menu": ["tray-menu-room", "tray-menu-submenu"], "app-badge": ["app-badge-badge-dot", "app-badge-initial"], "in-app-banner": ["in-app-banner-dismiss"], composer: ["composer-field", "composer-footer", "composer-toolbar-button", "composer-action", "composer-send"], avatar: ["avatar-image"], item: ["item-group", "item-separator"], "data-table": ["data-table-link", "data-table-actions", "data-table-wrap"], message: ["message-author-press", "message-avatar-press", "message-forwarded", "message-forwarded-icon", "message-link", "message-caret", "message-content"] };
     const drawnSlots = new Set([...(["web", "desktop", "mobile"] as Platform[]).flatMap((p) => [...(slotsSeen.get(`${id}/${p}`) ?? [])]), ...(LAZY_SLOTS[id] ?? [])]);
     // A variant is the documented prop of the part that takes it: the root's, or another part's in a compound component (SelectTrigger's `size`). The root's wins a name
     // two parts share (an Alert's `variant` and its AlertAction's).

@@ -113,6 +113,7 @@ export const messaging = {
     bulletedList: "Bulleted list",
     code: "Code",
     codeBlock: "Code block",
+    quote: "Quote",
     /** The staged files' group name. */
     attachedFiles: "Attached files",
     attach: "Attach files",
@@ -131,6 +132,10 @@ export const messaging = {
     /** Where the reply would also go, when `alsoSendTo` is empty. */
     conversation: "the conversation",
     uploadWaiting: "Waiting for the upload to finish",
+    /** In the upload wait's place while a staged file has failed and at least one failed file offers Retry: Send holds until it is retried or removed. */
+    uploadFailed: "Remove or retry the file that couldn't upload",
+    /** The same when no failed file offers Retry: only removing it lets the message go. */
+    uploadFailedRemove: "Remove the file that couldn't upload",
     /** The hint under the field when Enter sends: "⇧↵ for a new line". */
     newLine: "{keys} for a new line",
     /** The hint when Mod+Enter sends. */
@@ -188,6 +193,8 @@ export const messaging = {
     removePreview: "Remove preview",
     play: "Play voice note, {duration}",
     pause: "Pause voice note, {duration}",
+    /** A video's poster, the card's one button: "Play design-crit-recording.mp4". A `duration` is added after it as a detail (`withDetail`): "…, 2:14". */
+    playName: "Play {name}",
     /** A staged chip's progress while uploading. */
     ofSize: "{percent}% of {size}",
     /** A staged chip's stalled upload. */
@@ -212,6 +219,12 @@ export const messaging = {
     /** The steps between files (accessible names and tooltips). */
     previous: "Previous file",
     next: "Next file",
+    /** With `zoomable`, an image's zoom buttons (accessible names and tooltips). */
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    fit: "Fit to window",
+    /** The zoom level between the buttons, and what is said when it changes. `n` is a percent of the fitted size, already formatted ("125"). */
+    zoomLevel: "{n}%",
   },
   "thread-summary": {
     /** "4 replies". `count` is already grouped ("1,204"). */
@@ -268,6 +281,7 @@ export const messagingOnly = {
     bulletedList: ["web"],
     code: ["web"],
     codeBlock: ["web"],
+    quote: ["web"],
     attach: ["web"],
     emoji: ["web"],
     commands: ["web"],
@@ -283,4 +297,6 @@ export const messagingOnly = {
   "attachment-card": { typeLabel: ["web"], image: ["web"], preview: ["web"], download: ["web"], fileOpenPhone: ["mobile"] },
   /** The phone draws a mention inside a `Text`, where a hidden word cannot be: its emphasis is the fill alone. */
   "rich-text": { saidYou: ["web"] },
+  /** The phone zooms with the system's pinch (iOS), so it draws no zoom buttons. */
+  "file-viewer": { zoomIn: ["web"], zoomOut: ["web"], fit: ["web"], zoomLevel: ["web"] },
 } as const satisfies OnlyOn<typeof messaging>;

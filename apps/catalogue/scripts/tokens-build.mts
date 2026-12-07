@@ -1,6 +1,9 @@
 /**
  * `pnpm tokens:build`: writes the files agents and tools read, from the source of truth:
  *
+ *   packages/core/src/tokens.ts      first, the `@deprecated` line above each copy of a key nothing reads (`deprecated-keys-gen.ts`, from
+ *                                    `packages/core/src/deprecated-keys.ts`); the values are not touched
+ *   MIGRATION-2.0.md                 the generated table of those keys, between its `deprecated-keys` markers
  *   packages/core/tokens.json        the design tokens in the W3C Design Tokens format (`packages/core/src/dtcg.ts`)
  *   packages/core/theme.css          the 2.0 vocabulary for Tailwind v4: variables, `@theme inline`, utilities, variants (`semantic-build.ts`)
  *   packages/core/native.css         the variants, font files and shadows again for Uniwind on the phone (`semantic-build.ts`)
@@ -18,11 +21,14 @@ import { nativeCssText, semanticJsonText, themeCssText, tokensJson, twMergeConfi
 import { glossaryMd, namingJson } from "@antfabric/ui-core/naming";
 import { componentsJson, llmsTxt } from "./agent-surface";
 import { DEPRECATED_GEN, deprecatedGen } from "./deprecated-gen";
+import { MIGRATION_MD, TOKENS_TS, readRoot, withDeprecations, withMigrationBlock } from "./deprecated-keys-gen";
 
 const root = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));
 const kb = (s: string) => `${(s.length / 1024).toFixed(0)} KB`;
 
 for (const [path, text] of [
+  [TOKENS_TS, withDeprecations(readRoot(TOKENS_TS))],
+  [MIGRATION_MD, withMigrationBlock(readRoot(MIGRATION_MD))],
   [DEPRECATED_GEN, deprecatedGen()],
   ["packages/core/tokens.json", tokensJson()],
   ["packages/core/theme.css", themeCssText()],

@@ -69,7 +69,7 @@ export interface MessageProps extends RootProps {
   pinned?: boolean;
   /** The row you were brought to: coral bar and wash. */
   highlighted?: boolean;
-  /** In first-reacted order. */
+  /** In first-reacted order. A custom emoji's reaction carries its picture (`image`) and its `:shortcode:` as `emoji`. */
   reactions?: Reaction[];
   thread?: MessageThread;
   attachments?: Attachment[];
@@ -93,7 +93,7 @@ export interface MessageProps extends RootProps {
   onAttachmentOpen?: (attachment: Attachment) => void;
   /** An attachment's cancel was pressed: an upload in progress. */
   onAttachmentCancel?: (attachment: Attachment) => void;
-  /** A failed attachment's Retry was pressed: start its upload again. */
+  /** A failed attachment's Retry was pressed: start its upload again. Left out, or for an attachment that is `retryable: false`, its card draws no Retry. */
   onAttachmentRetry?: (attachment: Attachment) => void;
   /** This message's built-in text (its accessible name, the status lines, the tombstone) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["message"]>;
@@ -367,15 +367,18 @@ export function Message({
                 size={a.size}
                 status={a.status}
                 progress={a.progress}
+                error={a.error}
                 src={a.src}
                 title={a.title}
                 domain={a.domain}
                 description={a.description}
                 url={a.url}
                 duration={a.duration}
+                thumbnail={a.thumbnail}
                 onOpen={() => onAttachmentOpen?.(a)}
                 onCancel={() => onAttachmentCancel?.(a)}
-                onRetry={onAttachmentRetry ? () => onAttachmentRetry(a) : undefined}
+                // Retry is drawn only with a handler: none for a file that cannot be retried (`retryable: false`).
+                onRetry={onAttachmentRetry && a.retryable !== false ? () => onAttachmentRetry(a) : undefined}
               />
             ))}
           </View>
@@ -383,7 +386,7 @@ export function Message({
         {reactions.length > 0 && !deleted ? (
           <View className="flex-row flex-wrap gap-1 mt-1 items-end">
             {reactions.map((x) => (
-              <ReactionPill key={x.emoji} emoji={x.emoji} count={x.count} mine={x.mine ?? false} reactors={x.reactors ?? ""} disabled={!sent} onMineChange={onReact ? () => onReact(x.emoji) : undefined} />
+              <ReactionPill key={x.emoji} emoji={x.emoji} image={x.image} count={x.count} mine={x.mine ?? false} reactors={x.reactors ?? ""} disabled={!sent} onMineChange={onReact ? () => onReact(x.emoji) : undefined} />
             ))}
             {addReaction !== false && sent ? <ReactionPill emoji="" variant="add" onPress={() => onAddReaction?.()} /> : null}
           </View>

@@ -1,3 +1,4 @@
+import { customEmoji } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 /** The catalogue's message: every part RichText draws, in one plain update. */
@@ -50,12 +51,17 @@ const docs: ComponentDocs = {
         highlight: {
           type: "string",
           default: "",
-          description: "Words to mark, as a find in the conversation found them (FindBar): every match, case-insensitive, in the text of paragraphs, links, inline code and code blocks is drawn on the find colour (`color.background.find.default`, `bg-find`: the warning's pale wash unless the theme sets it). A mention's or a channel's name is not searched, and a match is found within one run of words (not across a mark's edge). `richTextMatchCount(children, highlight)` from ui-core counts the matches in the same order, for FindBar's `total`.",
+          description: "Words to mark, as a find in the conversation found them (FindBar): every match, case-insensitive, in the text of paragraphs, links, inline code and code blocks is drawn on the find colour (`color.background.find.default`, `bg-find`: the warning's pale wash unless the theme sets it). A mention's or a channel's name is not searched, nor a custom emoji drawn as its picture, and a match is found within one run of words (not across a mark's edge). `richTextMatchCount(children, highlight, emoji)` from ui-core counts the matches in the same order, for FindBar's `total`.",
         },
         highlightCurrent: {
           type: "number",
           default: -1,
           description: "Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none): the current-match colour (`color.background.find.selected`, `bg-find-selected`: the warning tag's amber unless the theme sets it) in the warning tag's ink, with the warning's edge on web and desktop, and `aria-current`.",
+        },
+        emoji: {
+          type: "object",
+          description:
+            "A workspace's own emoji: each name, without its colons, to its picture's URL ({ shipit: \"https://…/shipit.png\" }). A :shipit: in the words (in paragraphs, marks, links and quotes) is drawn as its picture: on web and desktop one line tall and square, on the line's bottom so the line keeps its height, with :shipit: as its accessible name; on the phone an Image the body's size inside the paragraph. A name the map does not hold stays words, code is never touched, and a picture that fails to load is drawn as its :name:.",
         },
         onLinkPress: {
           type: "event",
@@ -77,7 +83,7 @@ const docs: ComponentDocs = {
         classNames: {
           type: "object",
           description:
-            "Classes per part, merged over each part's own: an object keyed by the part's slot (rich-text-paragraph, rich-text-strong, rich-text-code, rich-text-code-block, rich-text-quote, rich-text-list, rich-text-list-item, rich-text-link, rich-text-mention, rich-text-channel, …).",
+            "Classes per part, merged over each part's own: an object keyed by the part's slot (rich-text-paragraph, rich-text-strong, rich-text-code, rich-text-code-block, rich-text-quote, rich-text-list, rich-text-list-item, rich-text-link, rich-text-mention, rich-text-channel, rich-text-emoji, …).",
         },
       },
     },
@@ -91,7 +97,7 @@ const docs: ComponentDocs = {
         "Give Message its words as children, `<Message author=… time=…><RichText>{text}</RichText></Message>`, and leave `body` empty: `body` stays the plain-text shortcut.",
         "The mention and channel syntax is the app's to write: a composer that picks a person writes @[Name](id), so the name is the one the person had when it was sent and the id is what `onMentionPress` reports. An app that stores mentions apart from the text writes them into it before drawing.",
         "Underline is ++words++, not CommonMark's __words__ (which stays bold, so markdown pasted from elsewhere means what it meant there); a CommonMark reader shows ++words++ as written.",
-        "Find matches read two colour roles a theme sets: `color.background.find.default` (`bg-find`, every match) and `color.background.find.selected` (`bg-find-selected`, the current one), per scheme in `defineTheme({ tokens: { themes: { light: { color: { background: { find: { default, selected } } } } } } })`. Left alone they are the warning's pale wash and the warning tag's amber, which is what RichText drew before the roles existed. The current match keeps the warning tag's ink and the warning's edge, so a theme that moves it far from amber checks that ink against it.",
+        "Find matches read two colour roles a theme sets: `color.background.find.default` (`bg-find`, every match) and `color.background.find.selected` (`bg-find-selected`, the current one), per scheme in `defineTheme({ tokens: { schemes: { light: { color: { background: { find: { default, selected } } } } } } })`. Left alone they are the warning's pale wash and the warning tag's amber, which is what RichText drew before the roles existed. The current match keeps the warning tag's ink and the warning's edge, so a theme that moves it far from amber checks that ink against it.",
       ],
       keyboard: [
         { keys: "Tab", action: "Moves to each link, each handled mention or channel, and each code block (which scrolls sideways with the arrows)" },
@@ -117,6 +123,7 @@ const docs: ComponentDocs = {
         "A nested Text draws no padding or corners on a device, so a mention and inline code are their fill alone.",
         "A link opens with Linking.openURL unless the app passes `onLinkPress`.",
         "Inside Message, the words are one screen-reader stop (its accessible View): links and mentions in it are reached through the rotor's Links on iOS, not as stops of their own.",
+        "A custom emoji is an Image inside the paragraph's Text: a device sets it on the text's baseline, so it is the body's size (16), not its 22 line, and a paragraph that draws one is labelled with its words (:shipit: included), as a screen reader skips a picture inside a Text. React Native draws PNG, JPEG, GIF and WebP pictures, not SVG.",
         "Find matches read the same two roles as web and desktop, `bg-find` and `bg-find-selected` (through Uniwind, from the theme's tokens); the current match has no edge on a device, as a nested Text draws none.",
       ],
       gestures: [
@@ -133,6 +140,7 @@ const docs: ComponentDocs = {
       "A code block takes focus on web and desktop, so a long line can be scrolled from the keyboard, and draws the focus ring when it has it.",
       "A mention of the current reader is never only its colour: on web and desktop it is heard as \"@Name, you\".",
       "Each paragraph is dir=\"auto\", so a right-to-left sentence among left-to-right ones reads in its own direction; a code block is always left to right.",
+      "A custom emoji's picture is named by its :name: (alt on web and desktop), so it is read as it was written.",
     ],
   },
   examples: [
@@ -160,6 +168,12 @@ const docs: ComponentDocs = {
     {
       name: "Quote and code",
       props: { children: "> Can we keep the old flag for one more release?\n\nYes, behind a check:\n\n```ts\nif (flags.legacyExport) exportV1(rows);\n```" },
+      width: 520,
+    },
+    {
+      name: "Custom emoji",
+      description: "A workspace's own emoji (emoji, a name to its picture): each :name: the map holds is drawn as its picture, one line tall.",
+      props: { children: "Release 2.4 is out :shipit: thanks for the reviews :lgtm: :party-parrot:\n\n- **Web** :shipit:\n- Phone, next week", emoji: customEmoji },
       width: 520,
     },
     {
@@ -199,6 +213,12 @@ const docs: ComponentDocs = {
       platforms: ["web", "desktop", "mobile"],
       handling: "Code, in a line or a block, is drawn exactly as written: no marks, links or mentions inside it, and an unclosed fence runs to the end.",
       example: { name: "Markdown in code", props: { children: "Write `**not bold**` and `@[Name](id)` as they are:\n\n```md\n# Not a heading\n- **not** a list item\n```" }, width: 520 },
+    },
+    {
+      title: "Custom emoji in code, and names the map does not hold",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "Only a :name: the emoji map holds is drawn as a picture: one it does not hold, and every :name: in code, stays as written. A colon that closes an unknown name may open the next, so 10:30:shipit: draws the picture after 10:30.",
+      example: { name: "Emoji, code and unknown names", props: { children: "Ship at 10:30:shipit: but `:shipit:` in code stays words, and so does :not-an-emoji:.", emoji: customEmoji }, width: 520 },
     },
     {
       title: "HTML and unsafe links",

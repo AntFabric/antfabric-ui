@@ -33,6 +33,11 @@ export interface EmojiItem {
   version?: number;
   /** Its glyph in each skin tone, as the data spells it (`light: "👍🏻"`). An emoji with `tones` and no `skins` is toned by `toneEmoji`. */
   skins?: Readonly<Partial<Record<Exclude<EmojiSkinTone, "default">, string>>>;
+  /**
+   * A custom emoji's picture (a URL): a workspace's own emoji, drawn as an image in the glyph's place, named by `name`. Its `emoji` is then its
+   * `:shortcode:` (`":shipit:"`), which is what the picker reports and what a reaction stores; it takes no skin tone.
+   */
+  image?: string;
 }
 
 /** A group of emoji in the list, with the button in the category bar that jumps to it. */
@@ -209,6 +214,14 @@ export function toneEmoji(emoji: string, tone: EmojiSkinTone = "default", takesT
 export function emojiInTone(item: EmojiItem, tone: EmojiSkinTone = "default"): string {
   if (tone === "default") return item.emoji;
   return item.skins?.[tone] ?? (item.skins ? item.emoji : toneEmoji(item.emoji, tone, !!item.tones));
+}
+
+/**
+ * Whether an emoji comes in skin tones (`tones`, or toned glyphs in `skins`): the picker marks it and opens its tones on a long press. A custom
+ * emoji (`image`) never does.
+ */
+export function emojiTakesTone(item: EmojiItem): boolean {
+  return !item.image && (item.tones === true || item.skins !== undefined);
 }
 
 /** The emoji a skin-tone chooser draws each tone with: raised hand, in emojibase's own glyphs. */

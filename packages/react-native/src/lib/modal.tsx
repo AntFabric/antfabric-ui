@@ -89,6 +89,7 @@ const frame = StyleSheet.create({
   drawer: { alignSelf: "flex-start", width: 375, maxWidth: "100%", justifyContent: "flex-end", paddingTop: 96 }, /* structural: stage: a 375pt phone frame and room above the drawer */
   drawerTall: { height: 740, paddingTop: 119 }, /* structural: stage: a tall drawer stops under the screen's header row (y 119 on an 852pt iPhone) */
   fill: { flex: 1 },
+  shrink: { flexShrink: 1 },
 });
 
 /**
@@ -215,6 +216,8 @@ export function SheetContent({ role, lift, dismissible, keyboard, tall = false, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   if (!open) return null;
+  // On a screen (the host), a drawer or sheet taller than it shrinks to what is left under the screen's top padding, and its body scrolls; the header and the footer stay. A picture drawn in place has no screen to fit.
+  const shrinks = d && !tall && !!hosted;
   const Lift = lift ? KeyboardAvoidingView : View;
   const lifted = d && (dragging || held);
   // iOS 26's Liquid Glass (1.2's BottomSheet): the drawer's panel floats in from the edges as a glass surface with all four corners rounded.
@@ -248,7 +251,7 @@ export function SheetContent({ role, lift, dismissible, keyboard, tall = false, 
       accessibilityLabel={naming.accessibilityLabel ?? accessibilityLabel ?? titleOf(children)}
       onAccessibilityEscape={() => dismissible && close()}
       className={sheetClass}
-      style={style}
+      style={shrinks ? [frame.shrink, style] : style}
     >
       {glassed ? (
         <GlassSurface testID={partId(testID, id, "panel")} slot={`${id}-content`} style={[glassPanel(t), tall && frame.fill]} glassStyle={glassFloat(t)}>
@@ -262,8 +265,8 @@ export function SheetContent({ role, lift, dismissible, keyboard, tall = false, 
   const drawn = (
     <Enter testID={partId(testID, id, "root")} {...slotProps(`${id}-overlay`)} motion="fade" className={cn(c.root, lifted && sheets.drawer.rootDragging)} style={[d ? [frame.drawer, tall && frame.drawerTall] : frame.scrim, hosted && frame.screen]}>
       {hosted ? <Pressable testID={partId(testID, id, "backdrop")} accessible={false} className={c.backdrop} onPress={() => dismissible && close()} /> : null}
-      <Lift {...(lift ? { behavior: Platform.OS === "ios" ? ("padding" as const) : undefined } : null)} style={d && tall ? frame.fill : undefined}>
-        {d ? <Animated.View style={[tall && frame.fill, { transform: [{ translateY: drop }] }]}>{sheet}</Animated.View> : sheet}
+      <Lift {...(lift ? { behavior: Platform.OS === "ios" ? ("padding" as const) : undefined } : null)} style={d ? (tall ? frame.fill : shrinks ? frame.shrink : undefined) : undefined}>
+        {d ? <Animated.View style={[tall ? frame.fill : shrinks && frame.shrink, { transform: [{ translateY: drop }] }]}>{sheet}</Animated.View> : sheet}
       </Lift>
       {keyboard ? (
         <View testID={partId(testID, id, "keyboard")} {...slotProps(`${id}-keyboard`)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className={c.keyboard} style={frame.keyboard}>

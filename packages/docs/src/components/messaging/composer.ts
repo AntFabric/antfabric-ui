@@ -14,7 +14,7 @@ const docs: ComponentDocs = {
   category: "messaging",
   level: "organism",
   status: "beta",
-  description: "Where a message is written. On web and desktop it is the rich input with a formatting toolbar, attach, emoji, @mention and send; on the phone it is the ComposerBar that rides the keyboard. It knows when it cannot send — empty, uploading, too long, offline, read-only, archived — and says why.",
+  description: "Where a message is written. On web and desktop it is a rich-text field that shows bold, italic, lists, code, links and mention pills as they are typed, over the same markdown a message is stored in, with a formatting toolbar, attach, emoji, @mention and send; on the phone it is the ComposerBar that rides the keyboard, with a plain text field. It knows when it cannot send — empty, uploading, a staged file that failed, too long, offline, read-only, archived — and says why.",
   kind: "pattern",
   props: {},
   parts: {
@@ -22,7 +22,7 @@ const docs: ComponentDocs = {
       slot: "composer",
       element: "div",
       required: true,
-      description: "The composer: a <div> with the editing and offline lines over a card (the toolbar, the staged files, the field, the tool row (Attach, then the other tools in one group, composer-tool-group) and Send, and the footer a product adds) and the line under it (\"Also send to\", the upload wait, the key hint); a notice in place of the card when the channel is read-only or archived. Drawn from the kit's parts (icon Button for every tool, Badge, AttachmentCard) in a card of its own: an InputGroup is 44px on a card fill with an inset ring and a Textarea draws its own edge, so every class of them would be overridden. Its parts are named by data-slot (composer-card, composer-input, composer-actions, composer-toolbar…) and styled through classNames.",
+      description: "The composer: a <div> with the editing and offline lines over a card (the toolbar, the staged files, the field, the tool row (Attach, then the other tools in one group, composer-tool-group) and Send, and the footer a product adds) and the line under it (\"Also send to\", the upload wait, the key hint); a notice in place of the card when the channel is read-only or archived. Drawn from the kit's parts (icon Button for every tool, Badge, AttachmentCard) in a card of its own: an InputGroup is 44px on a card fill with an inset ring and a Textarea draws its own edge, so every class of them would be overridden. On web and desktop the field (composer-input) holds a rich-text editor (composer-editable, a contenteditable textbox, on Tiptap) whose lines, marks, lists, quotes, code and mention pills draw parts of their own (composer-paragraph, composer-strong, composer-code-block, composer-mention…) in RichText's look. Its parts are named by data-slot (composer-card, composer-input, composer-actions, composer-toolbar…) and styled through classNames.",
       props: {
         placeholder: {
           type: "string",
@@ -33,7 +33,7 @@ const docs: ComponentDocs = {
         value: {
           type: "string",
           default: "",
-          description: "The draft. Kept per conversation, across channel switches and restarts.",
+          description: "The draft, as markdown in RichText's subset (parseRichText): **bold**, _italic_, ++underline++, ~~strike~~, `code`, fenced code, > quotes, - and 1. lists, [words](https://…) and bare addresses, @[Name](id) mentions and #[name](id) channels. Web and desktop draw it formatted in the field and write each change back as markdown (richTextFromDoc), so a store or a server sees the same string as before; the phone shows it as typed. Kept per conversation, across channel switches and restarts.",
         },
         mode: {
           type: "enum",
@@ -72,7 +72,7 @@ const docs: ComponentDocs = {
         attachments: {
           type: "array",
           default: [],
-          description: "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it.",
+          description: "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, error, retryable, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it. While one has status failed, Send holds as it does for an upload (the line under the box says to remove or retry it) until the app retries it or takes it out. `error` is a failed upload's own reason, shown on its chip in place of \"Didn't upload\"; `retryable: false` (retrying cannot help, such as a file type the server refuses) draws no Retry on its chip, even with onAttachmentRetry.",
         },
         lengthHint: {
           type: "string",
@@ -105,7 +105,7 @@ const docs: ComponentDocs = {
           type: "array",
           default: ["bold", "italic", "underline", "strikethrough", "separator", "link", "separator", "ordered-list", "bulleted-list", "separator", "code", "code-block"],
           platforms: ["web", "desktop"],
-          description: "The formatting toolbar's buttons, in order: ComposerFormat names (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block), with \"separator\" for a hairline between two groups. A format left out has no button; one listed twice is drawn once; a separator at either end or beside another is not drawn. The shortcuts (Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X, Mod+Shift+K) call onFormat for their format whether or not its button is shown, and whether or not `formatting` draws the toolbar.",
+          description: "The formatting toolbar's buttons, in order: ComposerFormat names (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block, and quote, which the default leaves out), with \"separator\" for a hairline between two groups. A format left out has no button; one listed twice is drawn once; a separator at either end or beside another is not drawn. Each button shows whether its format is on at the caret (aria-pressed). The shortcuts (Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X, Mod+Shift+K) format the selection and call onFormat whether or not its button is shown, and whether or not `formatting` draws the toolbar.",
         },
         formatIcons: {
           type: "object",
@@ -147,7 +147,7 @@ const docs: ComponentDocs = {
           type: "boolean",
           default: true,
           platforms: ["web", "desktop"],
-          description: "\"⇧↵ for a new line\" (or \"⌘↵ to send · ↵ for a new line\") under the field once something is typed; \"always\" shows it before anything is typed too. Off, only the upload wait and \"Also send to\" use that line. Never while editing, offline or waiting for an upload.",
+          description: "\"⇧↵ for a new line\" (or \"⌘↵ to send · ↵ for a new line\") under the field once something is typed; \"always\" shows it before anything is typed too. Off, only the upload wait (or a failed file's) and \"Also send to\" use that line. Never while editing, offline, waiting for an upload or held by a failed file.",
         },
         keyHintPlacement: {
           type: "enum",
@@ -177,7 +177,7 @@ const docs: ComponentDocs = {
         },
         maxLength: {
           type: "number",
-          description: "The most characters the field takes, enforced by the platform. Pair it with lengthHint to show how many are left.",
+          description: "The most characters the draft may hold. Web and desktop count the markdown `value` (what is stored and sent, its markers included, so bold words count four more) and refuse a change that would take it past, whole (a paste is not cut to fit); the phone's text field counts its characters. Pair it with lengthHint to show how many are left.",
         },
         autoFocus: {
           type: "boolean",
@@ -186,7 +186,12 @@ const docs: ComponentDocs = {
         },
         fieldRef: {
           type: "object",
-          description: "A ref to the text field: an HTMLTextAreaElement on web and desktop, a TextInput on the phone (ref is the root). The app can focus it, restore the caret after a format or picker button, or read the selection. It is merged with the composer's own ref, so its focus and autofocus keep working.",
+          description: "A ref to the text field (ref is the root). Web and desktop: the field's editable element, an HTMLElement (a contenteditable with role=\"textbox\"), set once the editor is made on the client, for focusing and measuring; it was the HTMLTextAreaElement before the field took formatting, so code that read selectionStart or called setSelectionRange moves to editorRef (getSelection, setSelection, insertText). The phone: its TextInput, as before. The composer's own focus and autofocus keep working.",
+        },
+        editorRef: {
+          type: "object",
+          platforms: ["web", "desktop"],
+          description: "The field's commands, as ComposerEditor, for an app's own shortcuts, buttons and pickers: focus(position?), toggleBold(), toggleItalic(), toggleUnderline(), toggleStrikethrough(), toggleCode(), toggleCodeBlock(), toggleBulletedList(), toggleOrderedList(), toggleQuote(), toggle(format), setLink(href) (http, https and mailto only; false when refused), unsetLink(), isActive(format), insertText(text) (an emoji picker's glyph), insertMarkdown(markdown) (@[Name](id) goes in as a pill), getSelection() and setSelection(start, end?). Each acts on the selection and focuses the field. Set once the editor is made on the client.",
         },
         avoidKeyboard: {
           type: "boolean",
@@ -250,12 +255,12 @@ const docs: ComponentDocs = {
         suggestions: {
           type: "array",
           default: [],
-          description: "The rows for what is typed after @ or / at the start of a word, or after : once two characters follow it with no space (so :) and :D stay text, and 10:30 or https://x never open it), as ComposerSuggestion { key, label, detail, args, tag, icon, emoji, person, insert }: people for a mention, commands for a slash command, emoji for :, filtered and ordered by the app. The composer holds no emoji data: an app answers onSuggestionQueryChange(\":\", query) with emojiSuggestions(searchEmoji(query, EMOJI_FULL)) from @antfabric/ui-core (EMOJI_FULL from @antfabric/ui-core/emoji-data, or its own set), which gives each row the glyph (`emoji` and `insert`), the name (`label`) and the :shortcode: (`detail`). A row with `person` (the kit's Person: name, identity, src, agent, presence) draws that person's face before its label, an extra-small decorative Avatar with their presence (composer-suggestion-avatar), in place of `icon`; a row with `emoji` draws its glyph there (composer-suggestion-emoji, decorative: the label names it). While there are rows and the word is being typed, the list is drawn over what is above the card on web and desktop (↑ and ↓ move, Enter or Tab picks, Escape closes it for that word; focus stays in the field) and above the bar on the phone (a tap picks; Android's back closes it). A closed list opens again once that word is gone (a new @, / or : typed in its place) or when the Mention or Commands button is pressed. Picking replaces the trigger and the typed words with the row's `insert`, or the trigger, its label and a space; an emoji row's glyph goes in with no space after it.",
+          description: "The rows for what is typed after @ or / at the start of a word, or after : once two characters follow it with no space (so :) and :D stay text, and 10:30 or https://x never open it), as ComposerSuggestion { key, label, detail, args, tag, icon, emoji, person, insert, group }: people for a mention, commands for a slash command, emoji for :, filtered and ordered by the app. The composer holds no emoji data: an app answers onSuggestionQueryChange(\":\", query) with emojiSuggestions(searchEmoji(query, EMOJI_FULL)) from @antfabric/ui-core (EMOJI_FULL from @antfabric/ui-core/emoji-data, or its own set), which gives each row the glyph (`emoji` and `insert`), the name (`label`) and the :shortcode: (`detail`). A row with `person` (the kit's Person: name, identity, src, agent, presence) draws that person's face before its label, an extra-small decorative Avatar with their presence (composer-suggestion-avatar), in place of `icon`; a row with `emoji` draws its glyph there (composer-suggestion-emoji, decorative: the label names it). While there are rows and the word is being typed, the list is drawn over what is above the card on web and desktop (↑ and ↓ move, Enter or Tab picks, Escape closes it for that word; focus stays in the field) and above the bar on the phone (a tap picks; Android's back closes it). A closed list opens again once that word is gone (a new @, / or : typed in its place) or when the Mention or Commands button is pressed. Picking replaces the trigger and the typed words with the row's `insert`, or the trigger, its label and a space; an emoji row's glyph goes in with no space after it.",
         },
         suggestionHeading: {
           type: "boolean",
           default: false,
-          description: "The suggestions list opens with a heading (composer-suggestions-heading): \"People\" for @, \"Commands\" for /, \"Emoji\" for : (strings mentionSuggestions, commandSuggestions and emojiSuggestions, which also name the list). It is drawn only (aria-hidden, hidden from VoiceOver and TalkBack), since the list already carries that name.",
+          description: "The suggestions list opens with a heading (composer-suggestions-heading): \"People\" for @, \"Commands\" for /, \"Emoji\" for : (strings mentionSuggestions, commandSuggestions and emojiSuggestions, which also name the list). It is drawn only (aria-hidden, hidden from VoiceOver and TalkBack), since the list already carries that name. When any row carries `group`, this heading is not drawn: each run of consecutive rows with the same group has its own heading instead, in the same part, and the run is a listbox group (web and desktop) or menu (phone) named by it.",
         },
         replaceShortcodes: {
           type: "boolean",
@@ -276,12 +281,13 @@ const docs: ComponentDocs = {
           type: "event",
           platforms: ["web", "desktop"],
           args: "format: ComposerFormat, selection: ComposerSelection",
-          description: "A formatting button was pressed (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block), with the part of the draft it acts on ({ start, end, text }, read from the field as the button is pressed): the app wraps the selection.",
+          description: "A formatting button or shortcut was pressed (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block, quote), after the field applied it, with the selection it acted on ({ start, end, text }: the editor's positions, which setSelection takes back, and the words). The app no longer wraps the selection or changes `value` itself: the field does, and onValueChange reports the markdown. A link needs an address: the field takes a link off, or links selected words that are an address; otherwise the app asks for one and calls editorRef's setLink(href).",
         },
         onFormatting: {
           type: "event",
           platforms: ["mobile"],
-          description: "The Formatting button was pressed: the app opens its formatting face.",
+          args: "selection: ComposerSelection",
+          description: "The Formatting button was pressed, with the field's selection ({ start, end, text }: offsets into `value`, which on the phone holds the markdown itself, and the words between; start equals end for a caret). The app wraps those words in the markdown it wants, sets `value`, and may put the selection back through fieldRef (setSelection). A handler that takes no argument still works.",
         },
         onAction: {
           type: "event",
@@ -301,7 +307,7 @@ const docs: ComponentDocs = {
         onAttachmentRetry: {
           type: "event",
           args: "attachment: Attachment",
-          description: "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
+          description: "A failed attachment's Retry was pressed: the app starts its upload again. Given this, a failed staged file offers Retry (not one that is `retryable: false`) and the card is controlled by the attachment's own `status`. Left out, no chip draws Retry: a failed file can only be removed.",
         },
         className: {
           type: "string",
@@ -313,7 +319,7 @@ const docs: ComponentDocs = {
         },
         classNames: {
           type: "object",
-          description: "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-actions, composer-action, composer-tool-group, composer-counter, composer-key-hint, composer-send, composer-footer, composer-below, composer-hint, composer-suggestions, composer-suggestions-heading, composer-suggestion, composer-suggestion-avatar, composer-suggestion-emoji, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root. composer-tool-group wraps the tools after Attach (emoji, mention, commands and `tools`; the phone's Formatting button too) and draws nothing of its own, so { \"composer-tool-group\": \"rounded-action bg-muted p-0.5\" } draws them as one pill with Attach outside it.",
+          description: "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-editable, composer-placeholder, composer-paragraph, composer-strong, composer-code, composer-code-block, composer-quote, composer-list, composer-link, composer-mention, composer-channel, composer-actions, composer-action, composer-tool-group, composer-counter, composer-key-hint, composer-send, composer-footer, composer-below, composer-hint, composer-suggestions, composer-suggestions-heading, composer-suggestion, composer-suggestion-avatar, composer-suggestion-emoji, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root. composer-tool-group wraps the tools after Attach (emoji, mention, commands and `tools`; the phone's Formatting button too) and draws nothing of its own, so { \"composer-tool-group\": \"rounded-action bg-muted p-0.5\" } draws them as one pill with Attach outside it.",
         },
       },
     },
@@ -321,7 +327,7 @@ const docs: ComponentDocs = {
   platforms: {
     web: {
       status: "partial",
-      base: "A plain <textarea data-af-input> (field-sizing: content, and a measured height as a fallback) in a card drawn with Tailwind classes from the shared spec (packages/core/src/variants/messaging/composer.ts); the toolbar and footer are the kit's icon Button, a count on a tool is the kit's Badge, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape on the textarea, IME-safe. The @, / and : suggestions are the kit's list over the rows the app passes (suggestions), and a closing : turns a :code: the rows know into its emoji (replaceShortcodes). Rich text, the emoji panel and the # picker are the app's: onEmoji, onMention and onFormat hand it the button or the selection to anchor them.",
+      base: "A rich-text field on Tiptap 3 (ProseMirror), reached through the kit's primitives/rich-text-editor: the draft's markdown is read into the editor's document (richTextToDoc, @antfabric/ui-core) and every change written back (richTextFromDoc), so formatting shows as it is typed and `value` stays the stored markdown. Each node and mark draws a part of the shared spec (packages/core/src/variants/messaging/composer.ts), in a card drawn with Tailwind classes; a server render draws the same parts from the value, and the editor takes over on the client. The toolbar and footer are the kit's icon Button, a count on a tool is the kit's Badge, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape in the field, IME-safe. The @, / and : suggestions are the kit's list over the rows the app passes (suggestions); a picked mention token goes in as a pill, and a closing : turns a :code: the rows know into its emoji (replaceShortcodes). The emoji panel and the # picker are the app's: onEmoji and onMention hand it the button, editorRef the commands to put the pick in.",
       import: "import { Composer } from \"@antfabric/ui-react/chat\"",
       notes: [
         "Centred at clamp(680px, 34vw, 880px) — the desktop's --content-w-composer — so a 2560px window does not stretch a line of text across the screen.",
@@ -329,8 +335,11 @@ const docs: ComponentDocs = {
         "Closing the tab with an unsent draft does not warn (it is saved); closing it mid-upload does (beforeunload).",
         "Shortcuts the browser owns are never used: link is Mod+Shift+K because Mod+K is the quick switcher, and nothing here uses ⌘W / ⌘T / ⌘N / ⌘L.",
         "Paste of an image or file stages it; dropping files anywhere on the conversation shows \"Drop files to attach to #platform-eng\".",
-        "The formatting shortcuts call onFormat with the selection, as the buttons do, for every format whatever `formats` and `formatting` show; with no onFormat they are left to the browser.",
-        "Not in the kit yet: the formatting marks themselves (onFormat hands the app the selection; a plain textarea draws no marks), the emoji panel and the # picker, ↑ to edit your last message, paste and drop staging, and the Aa collapse under 420px.",
+        "Formatting shows as it is typed: Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X and the toolbar format the selection, and markdown typed in the field becomes its format (**bold**, _italic_, ++underline++, ~~strike~~, `code`, - or 1. and a space for a list, > and a space for a quote, ``` for a code block, [words](https://…) for a link). The field handles these keys itself, with or without the toolbar and with or without onFormat, and calls onFormat after; an app that also binds them to editorRef formats twice and the change cancels out. Tiptap's own shortcuts work too (Mod+Shift+7 and 8 for lists, Mod+Shift+B for a quote, Mod+Alt+C for a code block), without onFormat.",
+        "The value is markdown both ways, losslessly for RichText's subset: one line of the field is one line of the message, an empty line the blank line between paragraphs. What markdown cannot hold is dropped, not drawn wrong: spaces at a line's ends, more than one empty line in a row, a mark that starts or ends inside a word (bo**ld**), a link around a mention. Words that would read as markup (*a* typed as words) are escaped with \\.",
+        "Paste is sanitized to the field's formats: HTML keeps its bold, italic, underline, strikethrough, code, links, lists, quotes and code blocks; anything else (headings, tables, images, styles) comes in as words. A pasted address is linked; a link to anything but http, https or mailto is dropped. Files are the app's (onPaste on the root).",
+        "Mentions and channels are pills: atoms that move and delete as one character, written back as @[Name](id) and #[name](id), in RichText's mention look.",
+        "Not in the kit yet: the emoji panel and the # picker, ↑ to edit your last message (↑ only moves through the suggestions), a field for a link's address (onFormat(\"link\") hands it to the app), paste and drop staging, and the Aa collapse under 420px.",
       ],
       keyboard: [
         {
@@ -339,7 +348,7 @@ const docs: ComponentDocs = {
         },
         {
           keys: "Shift+Enter",
-          action: "New line; inside a list, the next item — an empty item leaves the list",
+          action: "New line; inside a list, the next item — an empty item leaves the list; inside a code block, a line of code",
         },
         {
           keys: "Mod+Enter",
@@ -348,6 +357,10 @@ const docs: ComponentDocs = {
         {
           keys: "Mod+B / Mod+I / Mod+U",
           action: "Bold / italic / underline",
+        },
+        {
+          keys: "Tab / Shift+Tab",
+          action: "Inside a list: nests the item under the one above, or takes it out a level",
         },
         {
           keys: "Mod+Shift+X",
@@ -362,10 +375,6 @@ const docs: ComponentDocs = {
           action: "Add a link",
         },
         {
-          keys: "↑",
-          action: "In an empty box: edit your last message",
-        },
-        {
           keys: "Backspace / Mod+Z",
           action: "Right after a :code: became its emoji: puts the :code: back",
         },
@@ -377,7 +386,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "partial",
-      base: "The same file as web (one component): the textarea grows 22–220px, then scrolls; icon Button footer; ⌘ glyphs in the hints from usePlatform().os. The RichInput, EmojiPanel and MentionPicker are the app's.",
+      base: "The same file as web (one component): the rich-text field grows 22–220px, then scrolls; icon Button footer; ⌘ glyphs in the hints from usePlatform().os. The EmojiPanel and MentionPicker are the app's (editorRef puts their pick in).",
       import: "import { Composer } from \"@antfabric/ui-react/chat\"",
       notes: [
         "Footer: + Attach files, Insert emoji, Mention someone, Slash command, the silent-until-needed LengthCounter, and a Send that turns into a coral circle once there is something to send.",
@@ -404,12 +413,12 @@ const docs: ComponentDocs = {
           action: "Bold / italic / underline / code",
         },
         {
-          keys: "Mod+Shift+K",
-          action: "Add a link",
+          keys: "Mod+Shift+X",
+          action: "Strikethrough",
         },
         {
-          keys: "↑",
-          action: "In an empty box: edit your last message",
+          keys: "Mod+Shift+K",
+          action: "Add a link",
         },
         {
           keys: "Escape",
@@ -429,6 +438,7 @@ const docs: ComponentDocs = {
         "Idle Send is a bare faint glyph; only a sendable draft lights the coral circle. Editing swaps it for a check labelled Save.",
         "Offline the phone refuses the send (\"You're offline, so this hasn't been sent. It's still here.\") and keeps the text; the line above the composer says AntFabric is offline, after a 5 s grace so a blip never flashes.",
         "Typing : and two characters lists the emoji the app passes (suggestions) above the bar, and the closing : of a :code: the rows know puts its emoji in (replaceShortcodes). React Native reports no IME composition and no Backspace undo for it, so a :code: that should stay text is typed with replaceShortcodes off.",
+        "Rich formatting is web and desktop only: the phone keeps its plain text field, which holds the same markdown `value` as it is written (**bold**, a picked mention as @[Name](id)), and messages draw it formatted through RichText. The alternative to live marks is the Formatting button (onFormatting), where the app opens its formatting face and wraps the selection it is given in the markers itself; editorRef is web and desktop only.",
         "Not in the kit yet: the Aa formatting face, Enter-sends on an iPad hardware keyboard, and the mic's hold-to-record gesture (a tap calls onRecord; the recorder is the app's).",
       ],
       gestures: [
@@ -450,7 +460,7 @@ const docs: ComponentDocs = {
   a11y: {
     notes: [
       "The text box is labelled by its purpose (\"Message\", \"Thread reply\", \"Edit message\"); on the phone the placeholder is its hint, so the channel name is heard too.",
-      "Send exposes its disabled state. Pressing Send or Enter while a file uploads announces \"Waiting for the upload to finish\"; the hint under the box says the same.",
+      "Send exposes its disabled state. Pressing Send or Enter while a file uploads announces \"Waiting for the upload to finish\"; the hint under the box says the same. While a staged file has failed it announces \"Remove or retry the file that couldn't upload\" (\"Remove the file that couldn't upload\" when no failed file offers Retry), and the hint says the same.",
       "The length counter is drawn, not read on every keystroke: it is announced when the draft crosses 100, 50 and 10 characters left, and when it goes over.",
       "The formatting toolbar is one group: arrow keys, Home and End move between its buttons (web and desktop).",
       "Going offline (and the channel locking) is announced when it happens, so a screen-reader user hears why the send will not go; the line itself is plain text.",
@@ -477,6 +487,27 @@ const docs: ComponentDocs = {
       props: {
         value: "Notes from today's crit:\n1. Tighten the empty states",
         sendKey: "mod-enter",
+        focused: true,
+      },
+      platforms: ["web", "desktop"],
+      width: 640,
+    },
+    {
+      name: "Formatting as it is typed",
+      description: "The draft is markdown; the field draws it formatted (bold, italic, underline, strikethrough, a link, inline code, a list, a quote and a code block), and the toolbar shows which formats are on at the caret. Every change goes back to `value` as markdown (onValueChange), the same string RichText draws in the message.",
+      props: {
+        value: "**Release notes** for _4.12_: ++staging++ is ~~red~~ green, see [the changelog](https://example.com/changelog).\n- Merged `fix-sync`\n- Bumped the Android SDK\n> Ship it once CI is green.\n```\npnpm release --tag 4.12\n```",
+        formats: ["bold", "italic", "underline", "strikethrough", "separator", "link", "separator", "ordered-list", "bulleted-list", "quote", "separator", "code", "code-block"],
+        focused: true,
+      },
+      platforms: ["web", "desktop"],
+      width: 640,
+    },
+    {
+      name: "Mentions as pills",
+      description: "A picked person (a row whose `insert` is \"@[Aisha Bello](u-aisha) \") and a channel are pills in the field, in RichText's mention look, moved and deleted as one character and written back as @[Name](id) and #[name](id).",
+      props: {
+        value: "Thanks @[Aisha Bello](u-aisha), the fix is in #[platform-eng](c-platform-eng) now.",
         focused: true,
       },
       platforms: ["web", "desktop"],
@@ -578,6 +609,22 @@ const docs: ComponentDocs = {
           { key: "a-fabric", label: "Fabric", detail: "AI agent", person: { name: "Fabric", identity: "agent", agent: true } },
         ],
         style: { paddingTop: 180 },
+      },
+      width: 640,
+    },
+    {
+      name: "Mention suggestions in groups",
+      description: "Rows that carry `group` are drawn in runs: consecutive rows with the same group share one heading, drawn before the first (here \"Groups\" above \"People\"), and each run is a listbox group for assistive tech. The list's own heading is not drawn then. ↑ and ↓ still move across every row, and Enter or Tab picks.",
+      props: {
+        value: "Thanks @",
+        suggestions: [
+          { key: "g-everyone", label: "everyone", detail: "Notify everyone in the channel", icon: "users", group: "Groups" },
+          { key: "g-here", label: "here", detail: "Notify people who are active", icon: "users", group: "Groups" },
+          { key: "g-design", label: "design-team", detail: "6 people", icon: "users", group: "Groups" },
+          { key: "u-aisha", label: "Aisha Bello", detail: "Product design", person: { name: "Aisha Bello", identity: "ochre", presence: "active" }, group: "People" },
+          { key: "u-aiden", label: "Aiden Park", detail: "Platform engineering", person: { name: "Aiden Park", identity: "green", presence: "away" }, group: "People" },
+        ],
+        style: { paddingTop: 260 },
       },
       width: 640,
     },
@@ -698,9 +745,31 @@ const docs: ComponentDocs = {
       },
     },
     {
+      title: "Send pressed while a staged file has failed",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "A staged attachment with status failed holds Send as an upload does, so a message never goes without a file the person staged. Send stays reachable (aria-disabled on the web, not disabled), drawn quiet: a press, or Enter, sends nothing, keeps the draft and says \"Remove or retry the file that couldn't upload\", the same words as the line under the box, or \"Remove the file that couldn't upload\" when no failed file offers Retry (no onAttachmentRetry, or every failed file is `retryable: false`). A failed file outranks one still uploading beside it: its words are the ones shown. The chip keeps its × (onAttachmentCancel); once the app takes the file out of `attachments`, or retries it until it is ready, Send lights up.",
+      example: {
+        name: "A staged file that failed",
+        props: { value: "Here's the deck for Thursday", onAttachmentRetry: true, attachments: [{ key: "deck", name: "q3-roadmap.key", fileType: "deck", badge: "KEY", size: "18 MB", status: "failed", progress: 41 }] },
+      },
+    },
+    {
+      title: "A staged file the server refuses",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "When trying again cannot help (a file type or size the server refuses), the app marks the attachment `retryable: false` and gives its reason in `error`. Its chip shows that reason in place of \"Didn't upload\" (clamped to two lines, the whole of it in the line's tooltip or, on the phone, its label) and draws no Retry, even with onAttachmentRetry, only its ×; Send holds and the line under the box says \"Remove the file that couldn't upload\". Another failed file that can be retried brings back \"Remove or retry the file that couldn't upload\".",
+      example: {
+        name: "A file that can't be retried",
+        props: {
+          value: "Build for the beta testers",
+          onAttachmentRetry: true,
+          attachments: [{ key: "apk", name: "android-release-4.12.apk", fileType: "archive", badge: "APK", size: "86 MB", status: "failed", error: "This file type can't be shared here. Send a link to it instead.", retryable: false }],
+        },
+      },
+    },
+    {
       title: "Files with no text",
       platforms: ["web", "desktop", "mobile"],
-      handling: "A staged file is enough to send: with at least one attachment and nothing typed, Send lights up and Enter sends, and onSend gets \"\" so the app posts the files alone. It still waits while a file uploads, and is refused offline, disabled, streaming or too long. Editing still needs words (an emptied edit goes to onEmptySave).",
+      handling: "A staged file is enough to send: with at least one attachment and nothing typed, Send lights up and Enter sends, and onSend gets \"\" so the app posts the files alone. It still waits while a file uploads or a staged file has failed, and is refused offline, disabled, streaming or too long. Editing still needs words (an emptied edit goes to onEmptySave).",
       example: {
         name: "Files ready, nothing typed",
         props: {
@@ -773,7 +842,17 @@ const docs: ComponentDocs = {
     {
       title: "Opening a picker beside its button",
       platforms: ["web", "desktop"],
-      handling: "onAttach, onEmoji, onMention and onCommands are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. A button that opens a picker takes focus from the field: the app gives it back through fieldRef (focus it, then set its selection) once the pick is made. The phone's pickers are sheets, so its callbacks take nothing.",
+      handling: "onAttach, onEmoji, onMention and onCommands are called with the button that was pressed, and onFormat with the selection ({ start, end, text }) the format acted on, so the app can anchor a Popover on it. A button that opens a picker takes focus from the field, which keeps its selection: once the pick is made the app puts it in through editorRef (insertText for an emoji, insertMarkdown(\"@[Name](id) \") for a person, setLink(href) for a link's address), which focuses the field again. The phone's pickers are sheets, so its callbacks take nothing.",
+    },
+    {
+      title: "Words that look like markup",
+      platforms: ["web", "desktop"],
+      handling: "Typed in the field, *a*, [a](b) and @[a](b) stay words: the markdown escapes them (\\*a\\*), and a line that starts with - or 1. is a list only when the field made one. A mark that starts or ends inside a word (bo**ld**) cannot be written in markdown, so it is dropped when the draft is written back, and its words kept; spaces at either end of a line, and empty lines after the first, go too.",
+      example: {
+        name: "Escaped markers",
+        props: { value: "Pass \\*args and \\*\\*kwargs through, then run 1\\. again" },
+        platforms: ["web", "desktop"],
+      },
     },
     {
       title: "Right-to-left",
@@ -1390,6 +1469,46 @@ const docs: ComponentDocs = {
             ],
           },
         },
+      ],
+    },
+    {
+      id: "format-from-the-app",
+      title: "Format from the app's own controls",
+      description: "The field formats as it is typed, from its toolbar and from its own shortcuts (Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X, Mod+Shift+K). An app with its own buttons or pickers drives the same field through editorRef: each command acts on the selection and focuses the field, and the change comes back as markdown.",
+      platforms: ["web", "desktop"],
+      steps: [
+        {
+          kind: "data",
+          title: "The app holds the field's commands",
+          detail: "editorRef is set once the editor is made on the client (a server render has none). value stays the draft's markdown.",
+          code: "const editor = useRef<ComposerEditor>(null)  ·  <Composer editorRef={editor} value={draft} onValueChange={setDraft} />",
+        },
+        {
+          kind: "trigger",
+          title: "The app's own Bold is pressed, with \"Ship it\" selected",
+          detail: "Or a pick in its emoji or people picker, or a key of its own. The field already handles Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X and Mod+Shift+K and calls onFormat after, so the app binds only other keys, or skips events where event.defaultPrevented is true; binding Mod+B to toggleBold too would format twice and nothing would change.",
+        },
+        {
+          kind: "event",
+          title: "The app calls a command",
+          detail: "toggleBold, toggleItalic, toggleCodeBlock, toggleQuote and the rest; setLink and unsetLink; insertText for an emoji; insertMarkdown for a mention pill.",
+          code: "editor.current?.toggleBold()  ·  editor.current?.insertText(\"🎉\")  ·  editor.current?.insertMarkdown(\"@[Aisha Bello](u-aisha) \")",
+        },
+        {
+          kind: "state",
+          title: "The field formats the selection and reports the markdown",
+          detail: "The app keeps the draft as before; it never wraps the selection in markers itself.",
+          code: "onValueChange(\"**Ship it** after CI\")",
+        },
+        {
+          kind: "result",
+          title: "The words are bold in the field",
+          detail: "isActive(\"bold\") is true for the app's own button, and the toolbar's Bold shows pressed.",
+        },
+      ],
+      replay: [
+        { step: 1, hold: 1300, props: { value: "Ship it after CI", focused: true } },
+        { step: 3, hold: 1700, props: { value: "**Ship it** after CI", focused: true } },
       ],
     },
     {

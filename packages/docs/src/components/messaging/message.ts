@@ -1,3 +1,4 @@
+import { customEmoji } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -152,7 +153,7 @@ const docs: ComponentDocs = {
               reactors: "Kenji Watanabe reacted",
             },
           ],
-          description: "Reaction { emoji, count, mine, reactors } in first-reacted order. A reaction at 0 is removed, never drawn.",
+          description: "Reaction { emoji, count, mine, reactors, image } in first-reacted order. A reaction at 0 is removed, never drawn. A custom emoji's reaction carries its picture as image and its :shortcode: as emoji (what onReact reports).",
         },
         thread: {
           type: "object",
@@ -164,7 +165,7 @@ const docs: ComponentDocs = {
         attachments: {
           type: "array",
           default: [],
-          description: "Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration, downloadable } per item, drawn as an attachment card each. `downloadable` puts a Download button on a ready image (web and desktop): `onAttachmentDownload(attachment)` fires for images then too; the phone opens the picture in its viewer, which has Download.",
+          description: "Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, error, retryable, src, title, domain, description, url, duration, thumbnail, downloadable } per item, drawn as an attachment card each. `error` is a failed upload's own reason, shown in place of the card's generic one; `retryable: false` (retrying cannot help, such as a file type the server refuses) draws no Retry on it, even with onAttachmentRetry. `thumbnail` is a ready file's own picture (a PDF's first page, a video's poster), drawn in the image card's frame. `downloadable` puts a Download button on a ready image (web and desktop): `onAttachmentDownload(attachment)` fires for images then too; the phone opens the picture in its viewer, which has Download.",
         },
         addReaction: {
           type: "boolean",
@@ -286,7 +287,7 @@ const docs: ComponentDocs = {
         onAttachmentRetry: {
           type: "event",
           args: "attachment: Attachment",
-          description: "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
+          description: "A failed attachment's Retry was pressed: the app starts its upload again. Given this, a failed card draws Retry (not one that is `retryable: false`) and is controlled by the attachment's own `status`. Left out, no card draws Retry.",
         },
         onMenuOpenChange: {
           type: "event",
@@ -623,6 +624,21 @@ const docs: ComponentDocs = {
               children: "**Crit notes** for @[Mei Tanaka](u-mei), from #[design-crit](c-design-crit):\n\n- Keep the empty state, drop the ~~second~~ illustration\n- Tighten the `onboarding` copy\n\n> Ship the flow once the copy is in.",
             },
           },
+        ],
+      },
+      width: 600,
+    },
+    {
+      name: "Custom emoji reaction",
+      description: "A workspace's own emoji among the reactions: its picture (image) in the pill, its :shortcode: as emoji.",
+      props: {
+        author: "Ravi Iyer",
+        identity: "indigo",
+        time: "4:05 PM",
+        body: "Release 2.4 is out on every platform.",
+        reactions: [
+          { emoji: ":shipit:", image: customEmoji.shipit, count: 5, mine: true, reactors: "You, Daniel Okafor, Mei Tanaka, Lucía Romero and Kenji Watanabe reacted" },
+          { emoji: "🎉", count: 2, mine: false, reactors: "Priya Raman and Marcus Chen reacted" },
         ],
       },
       width: 600,

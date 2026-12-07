@@ -2036,7 +2036,7 @@
       "level": "molecule",
       "status": "beta",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "What a message carries besides words: a file with its type and size, an image thumbnail, a link preview, or a voice note. Uploading, paused and failed states live on the card itself, and compact is the staged chip inside the composer.",
+      "description": "What a message carries besides words: a file with its type and size (or a picture of it, such as a PDF's first page or a video's poster), an image thumbnail, a link preview, or a voice note. Uploading, paused and failed states live on the card itself, and compact is the staged chip inside the composer.",
       "files": {
         "react": "packages/react/src/components/messaging/attachment-card.tsx",
         "reactNative": "packages/react-native/src/components/messaging/attachment-card.tsx",
@@ -2050,7 +2050,7 @@
         "root": {
           "slot": "attachment-card",
           "element": "div",
-          "description": "The card's root: it holds one of the five cards (a file, an image, a link preview, a voice note, or the compact chip) at its own width. Composed from Button (download, cancel, retry, remove, play) and Icon; every other part is its own data-slot (attachment-card-file-card, -file-open, -badge, -file-name, -meta, -track, -fill, -image-card, -image, -scrim, -failed-overlay, -link-card, -link-open, -link-thumb, -voice-card, -wave, -bar, -chip, …).",
+          "description": "The card's root: it holds one of the five cards (a file, an image, a link preview, a voice note, or the compact chip) at its own width. Composed from Button (download, cancel, retry, remove, play) and Icon; every other part is its own data-slot (attachment-card-file-card, -file-open, -badge, -file-name, -meta, -track, -fill, -image-card, -image, -scrim, -failed-overlay, -thumbnail, -thumbnail-badge, -thumbnail-caption, -poster-scrim, -poster-play, -poster-duration, -link-card, -link-open, -link-thumb, -voice-card, -wave, -bar, -chip, …).",
           "required": true,
           "props": {
             "kind": { "type": "enum", "default": "file", "options": ["file", "image", "link", "voice"] },
@@ -2092,17 +2092,26 @@
             },
             "status": {
               "type": "enum",
-              "description": "uploading shows progress; paused is a stalled upload (offline or backgrounded) that resumes on its own; failed offers Retry.",
+              "description": "uploading shows progress; paused is a stalled upload (offline or backgrounded) that resumes on its own; failed shows the error and, when the card has a handler (onRetry or onStatusChange), Retry.",
               "default": "ready",
               "options": ["ready", "uploading", "paused", "failed"]
             },
             "progress": { "type": "number", "description": "Upload percent, 0–100.", "default": 0, "sample": 64 },
-            "error": { "type": "string", "description": "Shown when status is failed.", "default": "" },
+            "error": {
+              "type": "string",
+              "description": "Shown when status is failed: the upload's own reason, as the app words it (the file card's line, its name and the announcement). Empty reads strings `error`. The staged chip (compact) shows it in place of \"Didn't upload\", clamped to its two lines, with the whole reason as the line's tooltip (web) or label (mobile); without it the chip says \"Didn't upload\". Message and Composer pass an attachment's `error`.",
+              "default": ""
+            },
             "src": {
               "type": "string",
-              "description": "Image thumbnail, or the link preview's image. A server-rendered thumbnail, never the full file.",
+              "description": "Image thumbnail, or the link preview's image. A server-rendered thumbnail, never the full file. A file's own picture (a PDF's first page, a video's poster) is `thumbnail`.",
               "default": "",
               "sample": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'><rect width='640' height='400' fill='%23f3efe9'/><rect x='32' y='32' width='576' height='44' rx='10' fill='%23ffffff'/><rect x='48' y='48' width='120' height='12' rx='6' fill='%23fe4632'/><rect x='32' y='96' width='272' height='272' rx='14' fill='%23ffffff'/><rect x='336' y='96' width='272' height='128' rx='14' fill='%239fa6ff'/><rect x='336' y='240' width='272' height='128' rx='14' fill='%23ffffff'/><rect x='56' y='124' width='180' height='14' rx='7' fill='%230e1828'/><rect x='56' y='150' width='220' height='10' rx='5' fill='%23c9c4bd'/><rect x='56' y='170' width='200' height='10' rx='5' fill='%23c9c4bd'/></svg>"
+            },
+            "thumbnail": {
+              "type": "string",
+              "description": "A picture of a file that is not an image, as a server renders it: a PDF's or a document's first page, a video's poster frame. With it, a ready file card is drawn in the image card's frame (its attachment-card-image-card, -image-open and -image parts, so the classes that size an image card size it too): the picture, the file's badge on its top corner (attachment-card-thumbnail-badge), and the name with the type and size under it (attachment-card-thumbnail-caption). The whole card is one press that calls onOpen, named \"Preview <name>\" (desktop/web) or \"<name>, <size> · <badge>. Open\" (mobile). With fileType video it is a poster: a round play disc on a scrim in the middle (attachment-card-poster-scrim, -poster-play) and `duration` on the bottom corner (attachment-card-poster-duration), and the press is named \"Play <name>, <duration>\". A file still uploading, paused or failed, a picture that will not load, and the staged chip (compact) draw as they do without it. Pass PNG, JPEG or WebP: the phone's Image does not draw SVG.",
+              "default": ""
             },
             "title": {
               "type": "string",
@@ -2123,7 +2132,12 @@
               "sample": "Freeze on 12 November, staging soak for 48 hours, then the mobile and desktop builds ship together."
             },
             "url": { "type": "string", "default": "", "sample": "https://github.com/antfabric/platform/pull/4127" },
-            "duration": { "type": "string", "description": "Voice note length.", "default": "", "sample": "0:42" },
+            "duration": {
+              "type": "string",
+              "description": "Voice note length, or a video's: drawn on the corner of its `thumbnail` poster and added to the press's name.",
+              "default": "",
+              "sample": "0:42"
+            },
             "waveform": {
               "type": "array",
               "description": "Bar heights in px (4–28), sampled to fit the width. Drawn, never announced.",
@@ -2181,7 +2195,7 @@
             },
             "downloadable": {
               "type": "boolean",
-              "description": "Image card only, once it is ready: a Download Button (secondary, icon-sm) on the picture's top corner. On a mouse it shows when the card is hovered or the button has focus; on a touch screen it is always shown. Pressing it calls `onDownload` and does not open the picture. Not drawn on an uploading, paused or failed image, on the staged chip, or on a file, link or voice card (a file card always has its Download). Its name is \"Download <name>\".",
+              "description": "Image card only, once it is ready, and a file card drawn with its `thumbnail`: a Download Button (secondary, icon-sm) on the picture's top corner. On a mouse it shows when the card is hovered or the button has focus; on a touch screen it is always shown. Pressing it calls `onDownload` and does not open the picture. Not drawn on an uploading, paused or failed image, on the staged chip, or on a plain file, link or voice card (a plain file card always has its Download). Its name is \"Download <name>\".",
               "default": false,
               "platforms": ["web", "desktop"]
             },
@@ -2191,17 +2205,17 @@
             },
             "onDownload": {
               "type": "event",
-              "description": "Download was pressed: on a ready file card's button, or on a ready image card's when it is `downloadable`.",
+              "description": "Download was pressed: on a ready file card's button, or on a ready image card's or a file's `thumbnail` card's when it is `downloadable`.",
               "platforms": ["web", "desktop"]
             },
             "onStatusChange": {
               "type": "event",
-              "description": "Retry reports the request: called with uploading. The card never moves `status` itself: Retry spins until the app passes the new `status`, `error` or `progress` (or the promise onRetry returns settles), so a retry that fails again offers Retry again.",
+              "description": "Retry reports the request: called with uploading. The card never moves `status` itself: Retry spins until the app passes the new `status`, `error` or `progress` (or the promise onRetry returns settles), so a retry that fails again offers Retry again. Given this or onRetry, a failed card draws Retry.",
               "args": "status: AttachmentCardStatus"
             },
             "onRetry": {
               "type": "event",
-              "description": "Retry was pressed on a failed upload: the app starts it again and answers with `status`. Retry spins until it does, or until the promise the handler returns settles."
+              "description": "Retry was pressed on a failed upload: the app starts it again and answers with `status`. Retry spins until it does, or until the promise the handler returns settles. Retry is drawn only when this or onStatusChange is given: with neither, a failed card shows its error and no Retry, since a press would do nothing. Message and Composer pass one only with onAttachmentRetry, and not for an attachment that is `retryable: false`."
             },
             "onPlayingChange": {
               "type": "event",
@@ -2219,7 +2233,7 @@
             },
             "classNames": {
               "type": "object",
-              "description": "Classes per part, by data-slot, merged over each part's own: { attachment-card-file-card, attachment-card-file-open, attachment-card-badge, attachment-card-meta, attachment-card-track, attachment-card-fill, attachment-card-image-card, attachment-card-image-open, attachment-card-image, … }. `attachment-card-image-download` is merged onto the image card's Download Button (when `downloadable`), which keeps its own `data-slot=\"button\"`. `attachment-card-image` sizes the picture: the image card's height is a class on it (`h-25` for a 100pt preview), 1.2 fixed it at 225."
+              "description": "Classes per part, by data-slot, merged over each part's own: { attachment-card-file-card, attachment-card-file-open, attachment-card-badge, attachment-card-meta, attachment-card-track, attachment-card-fill, attachment-card-image-card, attachment-card-image-open, attachment-card-image, attachment-card-thumbnail, attachment-card-thumbnail-badge, attachment-card-thumbnail-caption, attachment-card-poster-scrim, attachment-card-poster-play, attachment-card-poster-play-icon, attachment-card-poster-duration, … }. `attachment-card-image-download` is merged onto the image card's Download Button (when `downloadable`), which keeps its own `data-slot=\"button\"`. `attachment-card-image` sizes the picture: the image card's height is a class on it (`h-25` for a 100pt preview), 1.2 fixed it at 225. A file drawn with its `thumbnail` uses the image card's parts, so the same classes size it."
             }
           }
         }
@@ -2229,7 +2243,8 @@
           "File: \"Preview Q4-release-checklist.pdf\" (desktop/web) or \"Q4-release-checklist.pdf, 2.4 MB · PDF. Open\" (mobile): the action is part of the name.",
           "While it is not ready the file card's name carries the state, since a button's children are not read: \"Q4-release-checklist.pdf, uploading, 64%\", \"…upload paused at 64%\", \"…. Upload failed. Check your connection and try again.\" A progressbar sibling (web) or the stop's value (phone) exposes the percent.",
           "A stall or a failure is announced when it happens (assertive for a failure); the percent is not read on every change.",
-          "Image: \"Photo, <name>, <size>. Open\". Thumbnails are decorative because the label already names them. A waveform is hidden and the play button carries the duration."
+          "Image: \"Photo, <name>, <size>. Open\". Thumbnails are decorative because the label already names them. A waveform is hidden and the play button carries the duration.",
+          "A file drawn with its `thumbnail` keeps its file card's name (\"Preview Q4-release-checklist.pdf\" on desktop/web, \"Q4-release-checklist.pdf, 2.4 MB · PDF. Open\" on the phone); the picture, its badge, the play disc and the length are decorative. A video's poster is one button named for playing it, with its length when `duration` is given: \"Play design-crit-recording.mp4, 12:40\" (the `playName` string, then `duration` as a detail)."
         ]
       },
       "examples": [
@@ -2264,7 +2279,8 @@
             "badge": "KEY",
             "typeLabel": "Keynote",
             "size": "48 MB",
-            "status": "failed"
+            "status": "failed",
+            "onRetry": true
           }
         },
         { "name": "Image", "props": { "kind": "image", "name": "onboarding-flow.png", "size": "1.1 MB" } },
@@ -2280,7 +2296,13 @@
         },
         {
           "name": "Image upload failed",
-          "props": { "kind": "image", "name": "crash-report-screen.png", "size": "3.8 MB", "status": "failed" }
+          "props": {
+            "kind": "image",
+            "name": "crash-report-screen.png",
+            "size": "3.8 MB",
+            "status": "failed",
+            "onRetry": true
+          }
         },
         { "name": "Link preview", "props": { "kind": "link", "removable": true } },
         {
@@ -2331,6 +2353,26 @@
           "description": "downloadable draws a Download button on a ready image's corner, shown on hover or focus with a mouse and always on a touch screen. It calls onDownload and does not open the picture.",
           "props": { "kind": "image", "name": "crash-screenshot.png", "size": "640 KB", "downloadable": true },
           "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "File with a thumbnail",
+          "description": "thumbnail draws a ready file's own picture in the image card's frame, here a PDF's first page: the badge sits on its corner, the name, type and size under it, and the whole card opens the preview.",
+          "props": {
+            "thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NDAgNDAwJz48cmVjdCB3aWR0aD0nNjQwJyBoZWlnaHQ9JzQwMCcgZmlsbD0nI2U5ZTZlMScvPjxyZWN0IHg9JzE1MCcgeT0nMjgnIHdpZHRoPSczNDAnIGhlaWdodD0nNDAwJyByeD0nNicgZmlsbD0nI2ZmZmZmZicvPjxyZWN0IHg9JzE4MicgeT0nNjAnIHdpZHRoPSc1NicgaGVpZ2h0PScxMCcgcng9JzUnIGZpbGw9JyNmZTQ2MzInLz48cmVjdCB4PScxODInIHk9Jzg0JyB3aWR0aD0nMjIwJyBoZWlnaHQ9JzE4JyByeD0nNicgZmlsbD0nIzBlMTgyOCcvPjxyZWN0IHg9JzE4MicgeT0nMTE0JyB3aWR0aD0nMTgwJyBoZWlnaHQ9JzgnIHJ4PSc0JyBmaWxsPScjYzljNGJkJy8+PHJlY3QgeD0nMTgyJyB5PScxNTAnIHdpZHRoPScyNzYnIGhlaWdodD0nMScgZmlsbD0nI2U3ZTdlNycvPjxyZWN0IHg9JzE4MicgeT0nMTc0JyB3aWR0aD0nMTQnIGhlaWdodD0nMTQnIHJ4PSczJyBmaWxsPScjMjJhMDZiJyBzdHJva2U9JyMyMmEwNmInIHN0cm9rZS13aWR0aD0nMS41Jy8+PHJlY3QgeD0nMjA4JyB5PScxNzcnIHdpZHRoPScyMDAnIGhlaWdodD0nOCcgcng9JzQnIGZpbGw9JyNjOWM0YmQnLz48cmVjdCB4PScxODInIHk9JzIxNCcgd2lkdGg9JzE0JyBoZWlnaHQ9JzE0JyByeD0nMycgZmlsbD0nIzIyYTA2Yicgc3Ryb2tlPScjMjJhMDZiJyBzdHJva2Utd2lkdGg9JzEuNScvPjxyZWN0IHg9JzIwOCcgeT0nMjE3JyB3aWR0aD0nMTY4JyBoZWlnaHQ9JzgnIHJ4PSc0JyBmaWxsPScjYzljNGJkJy8+PHJlY3QgeD0nMTgyJyB5PScyNTQnIHdpZHRoPScxNCcgaGVpZ2h0PScxNCcgcng9JzMnIGZpbGw9JyMyMmEwNmInIHN0cm9rZT0nIzIyYTA2Yicgc3Ryb2tlLXdpZHRoPScxLjUnLz48cmVjdCB4PScyMDgnIHk9JzI1Nycgd2lkdGg9JzIzNicgaGVpZ2h0PSc4JyByeD0nNCcgZmlsbD0nI2M5YzRiZCcvPjxyZWN0IHg9JzE4MicgeT0nMjk0JyB3aWR0aD0nMTQnIGhlaWdodD0nMTQnIHJ4PSczJyBmaWxsPScjZmZmZmZmJyBzdHJva2U9JyNjOWM0YmQnIHN0cm9rZS13aWR0aD0nMS41Jy8+PHJlY3QgeD0nMjA4JyB5PScyOTcnIHdpZHRoPScxNTAnIGhlaWdodD0nOCcgcng9JzQnIGZpbGw9JyM2YjcyODAnLz48cmVjdCB4PScxODInIHk9JzMzNCcgd2lkdGg9JzE0JyBoZWlnaHQ9JzE0JyByeD0nMycgZmlsbD0nI2ZmZmZmZicgc3Ryb2tlPScjYzljNGJkJyBzdHJva2Utd2lkdGg9JzEuNScvPjxyZWN0IHg9JzIwOCcgeT0nMzM3JyB3aWR0aD0nMTkwJyBoZWlnaHQ9JzgnIHJ4PSc0JyBmaWxsPScjNmI3MjgwJy8+PC9zdmc+"
+          }
+        },
+        {
+          "name": "Video poster",
+          "description": "With fileType video the thumbnail is a poster: a play disc on a scrim in the middle and duration on its corner. The card is one press, named \"Play design-crit-recording.mp4, 12:40\".",
+          "props": {
+            "name": "design-crit-recording.mp4",
+            "fileType": "video",
+            "badge": "MP4",
+            "typeLabel": "Video",
+            "size": "184 MB",
+            "duration": "12:40",
+            "thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NDAgNDAwJz48cmVjdCB3aWR0aD0nNjQwJyBoZWlnaHQ9JzQwMCcgZmlsbD0nIzBlMTgyOCcvPjxyZWN0IHg9JzQwJyB5PSczMicgd2lkdGg9JzU2MCcgaGVpZ2h0PSczMzYnIHJ4PScxMCcgZmlsbD0nIzFkMjczOCcvPjxyZWN0IHg9JzQwJyB5PSczMicgd2lkdGg9JzU2MCcgaGVpZ2h0PScyOCcgcng9JzEwJyBmaWxsPScjMjczMjQ2Jy8+PGNpcmNsZSBjeD0nNjAnIGN5PSc0Nicgcj0nNScgZmlsbD0nI2ZlNDYzMicvPjxjaXJjbGUgY3g9Jzc2JyBjeT0nNDYnIHI9JzUnIGZpbGw9JyNmZmIwMjAnLz48Y2lyY2xlIGN4PSc5MicgY3k9JzQ2JyByPSc1JyBmaWxsPScjMjJhMDZiJy8+PHJlY3QgeD0nNTYnIHk9Jzc2JyB3aWR0aD0nMTIwJyBoZWlnaHQ9JzI3Nicgcng9JzgnIGZpbGw9JyMyNzMyNDYnLz48cmVjdCB4PScxOTInIHk9Jzc2JyB3aWR0aD0nMzkyJyBoZWlnaHQ9JzE2MCcgcng9JzgnIGZpbGw9JyM5ZmE2ZmYnLz48cmVjdCB4PScxOTInIHk9JzI1Micgd2lkdGg9JzE4OCcgaGVpZ2h0PScxMDAnIHJ4PSc4JyBmaWxsPScjZjNlZmU5Jy8+PHJlY3QgeD0nMzk2JyB5PScyNTInIHdpZHRoPScxODgnIGhlaWdodD0nMTAwJyByeD0nOCcgZmlsbD0nI2ZlNDYzMicvPjxyZWN0IHg9JzcyJyB5PSc5Nicgd2lkdGg9Jzg4JyBoZWlnaHQ9JzEwJyByeD0nNScgZmlsbD0nIzViNjU3NycvPjxyZWN0IHg9JzcyJyB5PScxMTgnIHdpZHRoPSc2NCcgaGVpZ2h0PScxMCcgcng9JzUnIGZpbGw9JyM1YjY1NzcnLz48cmVjdCB4PSc3MicgeT0nMTQwJyB3aWR0aD0nNzYnIGhlaWdodD0nMTAnIHJ4PSc1JyBmaWxsPScjNWI2NTc3Jy8+PC9zdmc+"
+          }
         }
       ],
       "edgeCases": [
@@ -2360,6 +2402,11 @@
           "handling": "Retry resumes from the last confirmed chunk and turns the card back to uploading in the same place; it cannot create a second copy because the upload id is reused. Pressing Retry twice is ignored while the first attempt is starting."
         },
         {
+          "title": "A failure that retrying cannot fix",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Retry is drawn only when the card has a handler (onRetry or onStatusChange): a button that did nothing is never shown. Message and Composer pass one only when the app gives onAttachmentRetry and the attachment is not `retryable: false`, which the app sets when trying again cannot help (a file type the server refuses). The failed state is otherwise the same: the file card shows the app's `error` and carries it in its name, the image's overlay its title, and the staged chip the app's `error` in place of \"Didn't upload\" (here, as the composer's tray draws it), with its ×, so the file can still be removed and the sender sees why."
+        },
+        {
           "title": "File refused before it starts",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "Over the workspace's size limit, or a blocked type: the file is refused at pick time with a toast that names the limit, and no card is created. Nothing is half-uploaded."
@@ -2367,12 +2414,17 @@
         {
           "title": "Image will not load",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "A thumbnail that 404s or fails to decode falls back to the file card with the image badge, so the file can still be downloaded. A deleted or no-longer-shared file shows \"This file is no longer available\" with no actions."
+          "handling": "A thumbnail that 404s or fails to decode falls back to the file card with the image badge, so the file can still be downloaded. A file's own `thumbnail` that will not load draws its file card, as it would without one. A deleted or no-longer-shared file shows \"This file is no longer available\" with no actions."
+        },
+        {
+          "title": "A file with a thumbnail that is still uploading",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The picture is drawn only once the file is ready. While it uploads, is paused or failed, the card is the file card with its bar, Cancel and Retry, as without a thumbnail; the staged chip in the composer never draws it."
         },
         {
           "title": "A staged file is pressed",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "Once a staged chip is ready, its thumbnail or badge and name are one button that calls onOpen, so the sender can check the file before sending. While it uploads, is paused or failed, the body is not a button: Cancel and Retry are the chip's controls."
+          "handling": "Once a staged chip is ready, its thumbnail or badge and name are one button that calls onOpen, so the sender can check the file before sending. While it uploads, is paused or failed, the body is not a button: Cancel (Remove once it has failed) and, with a retry handler, Retry are the chip's controls."
         },
         {
           "title": "A link that is not a web or mail link",
@@ -2434,6 +2486,7 @@
           "notes": [
             "Files: a 40pt recessed squircle with the family glyph tinted (PDF red, sheet green), \"2.4 MB · PDF\" faint.",
             "Images: a 220 × 165 tile. Tap opens MediaViewer with swipe between this message's images and videos, pinch to zoom, swipe down to close.",
+            "A ready file's `thumbnail` draws in the same 220-wide frame: the picture with the family glyph on its corner and the name and \"2.4 MB · PDF\" under it; a video's poster adds the play disc and its length. Pass PNG, JPEG or WebP: Image does not draw SVG.",
             "`downloadable` is not applicable on the phone: the image tile draws no button, and pressing the picture opens the viewer, which has Download (Save image).",
             "A file the phone can preview opens in MediaViewer; anything else is Share on iOS and Save to device on Android, and the label says which.",
             "The composer tray chip shows the picture during the upload, not after, so you can still change your mind about the right file."
@@ -2606,7 +2659,7 @@
           "import": "import { Avatar } from \"@antfabric/ui-react\"",
           "notes": [
             "Images are lazy-loaded with an explicit width and height so the row never reflows when the photo arrives.",
-            "The initials (and the person glyph of a name with no letters) are drawn in color.text.onIdentity (`text-identity-foreground`), one ink for every identity fill: white, as color.text.onDanger, unless the theme sets it. A theme with light pastel fills sets the fills (color.background.identity.*) and a dark ink together, per scheme, in `defineTheme({ tokens: { themes: { light: { color: { background: { identity: { … } }, text: { onIdentity: \"…\" } } } } } })`; check the ink against every fill it sets."
+            "The initials (and the person glyph of a name with no letters) are drawn in color.text.onIdentity (`text-identity-foreground`), one ink for every identity fill: white, as color.text.onDanger, unless the theme sets it. A theme with light pastel fills sets the fills (color.background.identity.*) and a dark ink together, per scheme, in `defineTheme({ tokens: { schemes: { light: { color: { background: { identity: { … } }, text: { onIdentity: \"…\" } } } } } })`; check the ink against every fill it sets."
           ]
         },
         "desktop": {
@@ -7428,7 +7481,7 @@
       "level": "organism",
       "status": "beta",
       "support": { "web": "partial", "desktop": "partial", "mobile": "partial" },
-      "description": "Where a message is written. On web and desktop it is the rich input with a formatting toolbar, attach, emoji, @mention and send; on the phone it is the ComposerBar that rides the keyboard. It knows when it cannot send — empty, uploading, too long, offline, read-only, archived — and says why.",
+      "description": "Where a message is written. On web and desktop it is a rich-text field that shows bold, italic, lists, code, links and mention pills as they are typed, over the same markdown a message is stored in, with a formatting toolbar, attach, emoji, @mention and send; on the phone it is the ComposerBar that rides the keyboard, with a plain text field. It knows when it cannot send — empty, uploading, a staged file that failed, too long, offline, read-only, archived — and says why.",
       "files": {
         "react": "packages/react/src/components/messaging/composer.tsx",
         "reactNative": "packages/react-native/src/components/messaging/composer.tsx",
@@ -7442,7 +7495,7 @@
         "root": {
           "slot": "composer",
           "element": "div",
-          "description": "The composer: a <div> with the editing and offline lines over a card (the toolbar, the staged files, the field, the tool row (Attach, then the other tools in one group, composer-tool-group) and Send, and the footer a product adds) and the line under it (\"Also send to\", the upload wait, the key hint); a notice in place of the card when the channel is read-only or archived. Drawn from the kit's parts (icon Button for every tool, Badge, AttachmentCard) in a card of its own: an InputGroup is 44px on a card fill with an inset ring and a Textarea draws its own edge, so every class of them would be overridden. Its parts are named by data-slot (composer-card, composer-input, composer-actions, composer-toolbar…) and styled through classNames.",
+          "description": "The composer: a <div> with the editing and offline lines over a card (the toolbar, the staged files, the field, the tool row (Attach, then the other tools in one group, composer-tool-group) and Send, and the footer a product adds) and the line under it (\"Also send to\", the upload wait, the key hint); a notice in place of the card when the channel is read-only or archived. Drawn from the kit's parts (icon Button for every tool, Badge, AttachmentCard) in a card of its own: an InputGroup is 44px on a card fill with an inset ring and a Textarea draws its own edge, so every class of them would be overridden. On web and desktop the field (composer-input) holds a rich-text editor (composer-editable, a contenteditable textbox, on Tiptap) whose lines, marks, lists, quotes, code and mention pills draw parts of their own (composer-paragraph, composer-strong, composer-code-block, composer-mention…) in RichText's look. Its parts are named by data-slot (composer-card, composer-input, composer-actions, composer-toolbar…) and styled through classNames.",
           "required": true,
           "props": {
             "placeholder": {
@@ -7453,7 +7506,7 @@
             },
             "value": {
               "type": "string",
-              "description": "The draft. Kept per conversation, across channel switches and restarts.",
+              "description": "The draft, as markdown in RichText's subset (parseRichText): **bold**, _italic_, ++underline++, ~~strike~~, `code`, fenced code, > quotes, - and 1. lists, [words](https://…) and bare addresses, @[Name](id) mentions and #[name](id) channels. Web and desktop draw it formatted in the field and write each change back as markdown (richTextFromDoc), so a store or a server sees the same string as before; the phone shows it as typed. Kept per conversation, across channel switches and restarts.",
               "default": ""
             },
             "mode": {
@@ -7492,7 +7545,7 @@
             },
             "attachments": {
               "type": "array",
-              "description": "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it.",
+              "description": "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, error, retryable, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it. While one has status failed, Send holds as it does for an upload (the line under the box says to remove or retry it) until the app retries it or takes it out. `error` is a failed upload's own reason, shown on its chip in place of \"Didn't upload\"; `retryable: false` (retrying cannot help, such as a file type the server refuses) draws no Retry on its chip, even with onAttachmentRetry.",
               "default": []
             },
             "lengthHint": {
@@ -7524,7 +7577,7 @@
             },
             "formats": {
               "type": "array",
-              "description": "The formatting toolbar's buttons, in order: ComposerFormat names (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block), with \"separator\" for a hairline between two groups. A format left out has no button; one listed twice is drawn once; a separator at either end or beside another is not drawn. The shortcuts (Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X, Mod+Shift+K) call onFormat for their format whether or not its button is shown, and whether or not `formatting` draws the toolbar.",
+              "description": "The formatting toolbar's buttons, in order: ComposerFormat names (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block, and quote, which the default leaves out), with \"separator\" for a hairline between two groups. A format left out has no button; one listed twice is drawn once; a separator at either end or beside another is not drawn. Each button shows whether its format is on at the caret (aria-pressed). The shortcuts (Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X, Mod+Shift+K) format the selection and call onFormat whether or not its button is shown, and whether or not `formatting` draws the toolbar.",
               "default": [
                 "bold",
                 "italic",
@@ -7574,7 +7627,7 @@
             },
             "keyHint": {
               "type": "boolean",
-              "description": "\"⇧↵ for a new line\" (or \"⌘↵ to send · ↵ for a new line\") under the field once something is typed; \"always\" shows it before anything is typed too. Off, only the upload wait and \"Also send to\" use that line. Never while editing, offline or waiting for an upload.",
+              "description": "\"⇧↵ for a new line\" (or \"⌘↵ to send · ↵ for a new line\") under the field once something is typed; \"always\" shows it before anything is typed too. Off, only the upload wait (or a failed file's) and \"Also send to\" use that line. Never while editing, offline, waiting for an upload or held by a failed file.",
               "default": true,
               "platforms": ["web", "desktop"]
             },
@@ -7606,7 +7659,7 @@
             },
             "maxLength": {
               "type": "number",
-              "description": "The most characters the field takes, enforced by the platform. Pair it with lengthHint to show how many are left."
+              "description": "The most characters the draft may hold. Web and desktop count the markdown `value` (what is stored and sent, its markers included, so bold words count four more) and refuse a change that would take it past, whole (a paste is not cut to fit); the phone's text field counts its characters. Pair it with lengthHint to show how many are left."
             },
             "autoFocus": {
               "type": "boolean",
@@ -7615,7 +7668,12 @@
             },
             "fieldRef": {
               "type": "object",
-              "description": "A ref to the text field: an HTMLTextAreaElement on web and desktop, a TextInput on the phone (ref is the root). The app can focus it, restore the caret after a format or picker button, or read the selection. It is merged with the composer's own ref, so its focus and autofocus keep working."
+              "description": "A ref to the text field (ref is the root). Web and desktop: the field's editable element, an HTMLElement (a contenteditable with role=\"textbox\"), set once the editor is made on the client, for focusing and measuring; it was the HTMLTextAreaElement before the field took formatting, so code that read selectionStart or called setSelectionRange moves to editorRef (getSelection, setSelection, insertText). The phone: its TextInput, as before. The composer's own focus and autofocus keep working."
+            },
+            "editorRef": {
+              "type": "object",
+              "description": "The field's commands, as ComposerEditor, for an app's own shortcuts, buttons and pickers: focus(position?), toggleBold(), toggleItalic(), toggleUnderline(), toggleStrikethrough(), toggleCode(), toggleCodeBlock(), toggleBulletedList(), toggleOrderedList(), toggleQuote(), toggle(format), setLink(href) (http, https and mailto only; false when refused), unsetLink(), isActive(format), insertText(text) (an emoji picker's glyph), insertMarkdown(markdown) (@[Name](id) goes in as a pill), getSelection() and setSelection(start, end?). Each acts on the selection and focuses the field. Set once the editor is made on the client.",
+              "platforms": ["web", "desktop"]
             },
             "avoidKeyboard": {
               "type": "boolean",
@@ -7673,12 +7731,12 @@
             },
             "suggestions": {
               "type": "array",
-              "description": "The rows for what is typed after @ or / at the start of a word, or after : once two characters follow it with no space (so :) and :D stay text, and 10:30 or https://x never open it), as ComposerSuggestion { key, label, detail, args, tag, icon, emoji, person, insert }: people for a mention, commands for a slash command, emoji for :, filtered and ordered by the app. The composer holds no emoji data: an app answers onSuggestionQueryChange(\":\", query) with emojiSuggestions(searchEmoji(query, EMOJI_FULL)) from @antfabric/ui-core (EMOJI_FULL from @antfabric/ui-core/emoji-data, or its own set), which gives each row the glyph (`emoji` and `insert`), the name (`label`) and the :shortcode: (`detail`). A row with `person` (the kit's Person: name, identity, src, agent, presence) draws that person's face before its label, an extra-small decorative Avatar with their presence (composer-suggestion-avatar), in place of `icon`; a row with `emoji` draws its glyph there (composer-suggestion-emoji, decorative: the label names it). While there are rows and the word is being typed, the list is drawn over what is above the card on web and desktop (↑ and ↓ move, Enter or Tab picks, Escape closes it for that word; focus stays in the field) and above the bar on the phone (a tap picks; Android's back closes it). A closed list opens again once that word is gone (a new @, / or : typed in its place) or when the Mention or Commands button is pressed. Picking replaces the trigger and the typed words with the row's `insert`, or the trigger, its label and a space; an emoji row's glyph goes in with no space after it.",
+              "description": "The rows for what is typed after @ or / at the start of a word, or after : once two characters follow it with no space (so :) and :D stay text, and 10:30 or https://x never open it), as ComposerSuggestion { key, label, detail, args, tag, icon, emoji, person, insert, group }: people for a mention, commands for a slash command, emoji for :, filtered and ordered by the app. The composer holds no emoji data: an app answers onSuggestionQueryChange(\":\", query) with emojiSuggestions(searchEmoji(query, EMOJI_FULL)) from @antfabric/ui-core (EMOJI_FULL from @antfabric/ui-core/emoji-data, or its own set), which gives each row the glyph (`emoji` and `insert`), the name (`label`) and the :shortcode: (`detail`). A row with `person` (the kit's Person: name, identity, src, agent, presence) draws that person's face before its label, an extra-small decorative Avatar with their presence (composer-suggestion-avatar), in place of `icon`; a row with `emoji` draws its glyph there (composer-suggestion-emoji, decorative: the label names it). While there are rows and the word is being typed, the list is drawn over what is above the card on web and desktop (↑ and ↓ move, Enter or Tab picks, Escape closes it for that word; focus stays in the field) and above the bar on the phone (a tap picks; Android's back closes it). A closed list opens again once that word is gone (a new @, / or : typed in its place) or when the Mention or Commands button is pressed. Picking replaces the trigger and the typed words with the row's `insert`, or the trigger, its label and a space; an emoji row's glyph goes in with no space after it.",
               "default": []
             },
             "suggestionHeading": {
               "type": "boolean",
-              "description": "The suggestions list opens with a heading (composer-suggestions-heading): \"People\" for @, \"Commands\" for /, \"Emoji\" for : (strings mentionSuggestions, commandSuggestions and emojiSuggestions, which also name the list). It is drawn only (aria-hidden, hidden from VoiceOver and TalkBack), since the list already carries that name.",
+              "description": "The suggestions list opens with a heading (composer-suggestions-heading): \"People\" for @, \"Commands\" for /, \"Emoji\" for : (strings mentionSuggestions, commandSuggestions and emojiSuggestions, which also name the list). It is drawn only (aria-hidden, hidden from VoiceOver and TalkBack), since the list already carries that name. When any row carries `group`, this heading is not drawn: each run of consecutive rows with the same group has its own heading instead, in the same part, and the run is a listbox group (web and desktop) or menu (phone) named by it.",
               "default": false
             },
             "replaceShortcodes": {
@@ -7698,14 +7756,15 @@
             },
             "onFormat": {
               "type": "event",
-              "description": "A formatting button was pressed (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block), with the part of the draft it acts on ({ start, end, text }, read from the field as the button is pressed): the app wraps the selection.",
+              "description": "A formatting button or shortcut was pressed (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block, quote), after the field applied it, with the selection it acted on ({ start, end, text }: the editor's positions, which setSelection takes back, and the words). The app no longer wraps the selection or changes `value` itself: the field does, and onValueChange reports the markdown. A link needs an address: the field takes a link off, or links selected words that are an address; otherwise the app asks for one and calls editorRef's setLink(href).",
               "platforms": ["web", "desktop"],
               "args": "format: ComposerFormat, selection: ComposerSelection"
             },
             "onFormatting": {
               "type": "event",
-              "description": "The Formatting button was pressed: the app opens its formatting face.",
-              "platforms": ["mobile"]
+              "description": "The Formatting button was pressed, with the field's selection ({ start, end, text }: offsets into `value`, which on the phone holds the markdown itself, and the words between; start equals end for a caret). The app wraps those words in the markdown it wants, sets `value`, and may put the selection back through fieldRef (setSelection). A handler that takes no argument still works.",
+              "platforms": ["mobile"],
+              "args": "selection: ComposerSelection"
             },
             "onAction": {
               "type": "event",
@@ -7724,7 +7783,7 @@
             },
             "onAttachmentRetry": {
               "type": "event",
-              "description": "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
+              "description": "A failed attachment's Retry was pressed: the app starts its upload again. Given this, a failed staged file offers Retry (not one that is `retryable: false`) and the card is controlled by the attachment's own `status`. Left out, no chip draws Retry: a failed file can only be removed.",
               "args": "attachment: Attachment"
             },
             "className": {
@@ -7737,7 +7796,7 @@
             },
             "classNames": {
               "type": "object",
-              "description": "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-actions, composer-action, composer-tool-group, composer-counter, composer-key-hint, composer-send, composer-footer, composer-below, composer-hint, composer-suggestions, composer-suggestions-heading, composer-suggestion, composer-suggestion-avatar, composer-suggestion-emoji, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root. composer-tool-group wraps the tools after Attach (emoji, mention, commands and `tools`; the phone's Formatting button too) and draws nothing of its own, so { \"composer-tool-group\": \"rounded-action bg-muted p-0.5\" } draws them as one pill with Attach outside it."
+              "description": "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-editable, composer-placeholder, composer-paragraph, composer-strong, composer-code, composer-code-block, composer-quote, composer-list, composer-link, composer-mention, composer-channel, composer-actions, composer-action, composer-tool-group, composer-counter, composer-key-hint, composer-send, composer-footer, composer-below, composer-hint, composer-suggestions, composer-suggestions-heading, composer-suggestion, composer-suggestion-avatar, composer-suggestion-emoji, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root. composer-tool-group wraps the tools after Attach (emoji, mention, commands and `tools`; the phone's Formatting button too) and draws nothing of its own, so { \"composer-tool-group\": \"rounded-action bg-muted p-0.5\" } draws them as one pill with Attach outside it."
             }
           }
         }
@@ -7745,7 +7804,7 @@
       "a11y": {
         "notes": [
           "The text box is labelled by its purpose (\"Message\", \"Thread reply\", \"Edit message\"); on the phone the placeholder is its hint, so the channel name is heard too.",
-          "Send exposes its disabled state. Pressing Send or Enter while a file uploads announces \"Waiting for the upload to finish\"; the hint under the box says the same.",
+          "Send exposes its disabled state. Pressing Send or Enter while a file uploads announces \"Waiting for the upload to finish\"; the hint under the box says the same. While a staged file has failed it announces \"Remove or retry the file that couldn't upload\" (\"Remove the file that couldn't upload\" when no failed file offers Retry), and the hint says the same.",
           "The length counter is drawn, not read on every keystroke: it is announced when the draft crosses 100, 50 and 10 characters left, and when it goes over.",
           "The formatting toolbar is one group: arrow keys, Home and End move between its buttons (web and desktop).",
           "Going offline (and the channel locking) is announced when it happens, so a screen-reader user hears why the send will not go; the line itself is plain text.",
@@ -7764,6 +7823,39 @@
           "props": {
             "value": "Notes from today's crit:\n1. Tighten the empty states",
             "sendKey": "mod-enter",
+            "focused": true
+          },
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "Formatting as it is typed",
+          "description": "The draft is markdown; the field draws it formatted (bold, italic, underline, strikethrough, a link, inline code, a list, a quote and a code block), and the toolbar shows which formats are on at the caret. Every change goes back to `value` as markdown (onValueChange), the same string RichText draws in the message.",
+          "props": {
+            "value": "**Release notes** for _4.12_: ++staging++ is ~~red~~ green, see [the changelog](https://example.com/changelog).\n- Merged `fix-sync`\n- Bumped the Android SDK\n> Ship it once CI is green.\n```\npnpm release --tag 4.12\n```",
+            "formats": [
+              "bold",
+              "italic",
+              "underline",
+              "strikethrough",
+              "separator",
+              "link",
+              "separator",
+              "ordered-list",
+              "bulleted-list",
+              "quote",
+              "separator",
+              "code",
+              "code-block"
+            ],
+            "focused": true
+          },
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "Mentions as pills",
+          "description": "A picked person (a row whose `insert` is \"@[Aisha Bello](u-aisha) \") and a channel are pills in the field, in RichText's mention look, moved and deleted as one character and written back as @[Name](id) and #[name](id).",
+          "props": {
+            "value": "Thanks @[Aisha Bello](u-aisha), the fix is in #[platform-eng](c-platform-eng) now.",
             "focused": true
           },
           "platforms": ["web", "desktop"]
@@ -7881,6 +7973,51 @@
               }
             ],
             "style": { "paddingTop": 180 }
+          }
+        },
+        {
+          "name": "Mention suggestions in groups",
+          "description": "Rows that carry `group` are drawn in runs: consecutive rows with the same group share one heading, drawn before the first (here \"Groups\" above \"People\"), and each run is a listbox group for assistive tech. The list's own heading is not drawn then. ↑ and ↓ still move across every row, and Enter or Tab picks.",
+          "props": {
+            "value": "Thanks @",
+            "suggestions": [
+              {
+                "key": "g-everyone",
+                "label": "everyone",
+                "detail": "Notify everyone in the channel",
+                "icon": "users",
+                "group": "Groups"
+              },
+              {
+                "key": "g-here",
+                "label": "here",
+                "detail": "Notify people who are active",
+                "icon": "users",
+                "group": "Groups"
+              },
+              {
+                "key": "g-design",
+                "label": "design-team",
+                "detail": "6 people",
+                "icon": "users",
+                "group": "Groups"
+              },
+              {
+                "key": "u-aisha",
+                "label": "Aisha Bello",
+                "detail": "Product design",
+                "person": { "name": "Aisha Bello", "identity": "ochre", "presence": "active" },
+                "group": "People"
+              },
+              {
+                "key": "u-aiden",
+                "label": "Aiden Park",
+                "detail": "Platform engineering",
+                "person": { "name": "Aiden Park", "identity": "green", "presence": "away" },
+                "group": "People"
+              }
+            ],
+            "style": { "paddingTop": 260 }
           }
         },
         {
@@ -8022,9 +8159,19 @@
           "handling": "Send stays reachable (aria-disabled on the web, not disabled), drawn quiet: a press, or Enter, sends nothing and says \"Waiting for the upload to finish\", the same words as the line under the box. Once the upload is done Send lights up."
         },
         {
+          "title": "Send pressed while a staged file has failed",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A staged attachment with status failed holds Send as an upload does, so a message never goes without a file the person staged. Send stays reachable (aria-disabled on the web, not disabled), drawn quiet: a press, or Enter, sends nothing, keeps the draft and says \"Remove or retry the file that couldn't upload\", the same words as the line under the box, or \"Remove the file that couldn't upload\" when no failed file offers Retry (no onAttachmentRetry, or every failed file is `retryable: false`). A failed file outranks one still uploading beside it: its words are the ones shown. The chip keeps its × (onAttachmentCancel); once the app takes the file out of `attachments`, or retries it until it is ready, Send lights up."
+        },
+        {
+          "title": "A staged file the server refuses",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "When trying again cannot help (a file type or size the server refuses), the app marks the attachment `retryable: false` and gives its reason in `error`. Its chip shows that reason in place of \"Didn't upload\" (clamped to two lines, the whole of it in the line's tooltip or, on the phone, its label) and draws no Retry, even with onAttachmentRetry, only its ×; Send holds and the line under the box says \"Remove the file that couldn't upload\". Another failed file that can be retried brings back \"Remove or retry the file that couldn't upload\"."
+        },
+        {
           "title": "Files with no text",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "A staged file is enough to send: with at least one attachment and nothing typed, Send lights up and Enter sends, and onSend gets \"\" so the app posts the files alone. It still waits while a file uploads, and is refused offline, disabled, streaming or too long. Editing still needs words (an emptied edit goes to onEmptySave)."
+          "handling": "A staged file is enough to send: with at least one attachment and nothing typed, Send lights up and Enter sends, and onSend gets \"\" so the app posts the files alone. It still waits while a file uploads or a staged file has failed, and is refused offline, disabled, streaming or too long. Editing still needs words (an emptied edit goes to onEmptySave)."
         },
         {
           "title": "Editing with Mod+Enter to send",
@@ -8074,7 +8221,12 @@
         {
           "title": "Opening a picker beside its button",
           "platforms": ["web", "desktop"],
-          "handling": "onAttach, onEmoji, onMention and onCommands are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. A button that opens a picker takes focus from the field: the app gives it back through fieldRef (focus it, then set its selection) once the pick is made. The phone's pickers are sheets, so its callbacks take nothing."
+          "handling": "onAttach, onEmoji, onMention and onCommands are called with the button that was pressed, and onFormat with the selection ({ start, end, text }) the format acted on, so the app can anchor a Popover on it. A button that opens a picker takes focus from the field, which keeps its selection: once the pick is made the app puts it in through editorRef (insertText for an emoji, insertMarkdown(\"@[Name](id) \") for a person, setLink(href) for a link's address), which focuses the field again. The phone's pickers are sheets, so its callbacks take nothing."
+        },
+        {
+          "title": "Words that look like markup",
+          "platforms": ["web", "desktop"],
+          "handling": "Typed in the field, *a*, [a](b) and @[a](b) stay words: the markdown escapes them (\\*a\\*), and a line that starts with - or 1. is a list only when the field made one. A mark that starts or ends inside a word (bo**ld**) cannot be written in markdown, so it is dropped when the draft is written back, and its words kept; spaces at either end of a line, and empty lines after the first, go too."
         },
         {
           "title": "Right-to-left",
@@ -8085,7 +8237,7 @@
       "platforms": {
         "web": {
           "status": "partial",
-          "base": "A plain <textarea data-af-input> (field-sizing: content, and a measured height as a fallback) in a card drawn with Tailwind classes from the shared spec (packages/core/src/variants/messaging/composer.ts); the toolbar and footer are the kit's icon Button, a count on a tool is the kit's Badge, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape on the textarea, IME-safe. The @, / and : suggestions are the kit's list over the rows the app passes (suggestions), and a closing : turns a :code: the rows know into its emoji (replaceShortcodes). Rich text, the emoji panel and the # picker are the app's: onEmoji, onMention and onFormat hand it the button or the selection to anchor them.",
+          "base": "A rich-text field on Tiptap 3 (ProseMirror), reached through the kit's primitives/rich-text-editor: the draft's markdown is read into the editor's document (richTextToDoc, @antfabric/ui-core) and every change written back (richTextFromDoc), so formatting shows as it is typed and `value` stays the stored markdown. Each node and mark draws a part of the shared spec (packages/core/src/variants/messaging/composer.ts), in a card drawn with Tailwind classes; a server render draws the same parts from the value, and the editor takes over on the client. The toolbar and footer are the kit's icon Button, a count on a tool is the kit's Badge, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape in the field, IME-safe. The @, / and : suggestions are the kit's list over the rows the app passes (suggestions); a picked mention token goes in as a pill, and a closing : turns a :code: the rows know into its emoji (replaceShortcodes). The emoji panel and the # picker are the app's: onEmoji and onMention hand it the button, editorRef the commands to put the pick in.",
           "import": "import { Composer } from \"@antfabric/ui-react/chat\"",
           "notes": [
             "Centred at clamp(680px, 34vw, 880px) — the desktop's --content-w-composer — so a 2560px window does not stretch a line of text across the screen.",
@@ -8093,8 +8245,11 @@
             "Closing the tab with an unsent draft does not warn (it is saved); closing it mid-upload does (beforeunload).",
             "Shortcuts the browser owns are never used: link is Mod+Shift+K because Mod+K is the quick switcher, and nothing here uses ⌘W / ⌘T / ⌘N / ⌘L.",
             "Paste of an image or file stages it; dropping files anywhere on the conversation shows \"Drop files to attach to #platform-eng\".",
-            "The formatting shortcuts call onFormat with the selection, as the buttons do, for every format whatever `formats` and `formatting` show; with no onFormat they are left to the browser.",
-            "Not in the kit yet: the formatting marks themselves (onFormat hands the app the selection; a plain textarea draws no marks), the emoji panel and the # picker, ↑ to edit your last message, paste and drop staging, and the Aa collapse under 420px."
+            "Formatting shows as it is typed: Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X and the toolbar format the selection, and markdown typed in the field becomes its format (**bold**, _italic_, ++underline++, ~~strike~~, `code`, - or 1. and a space for a list, > and a space for a quote, ``` for a code block, [words](https://…) for a link). The field handles these keys itself, with or without the toolbar and with or without onFormat, and calls onFormat after; an app that also binds them to editorRef formats twice and the change cancels out. Tiptap's own shortcuts work too (Mod+Shift+7 and 8 for lists, Mod+Shift+B for a quote, Mod+Alt+C for a code block), without onFormat.",
+            "The value is markdown both ways, losslessly for RichText's subset: one line of the field is one line of the message, an empty line the blank line between paragraphs. What markdown cannot hold is dropped, not drawn wrong: spaces at a line's ends, more than one empty line in a row, a mark that starts or ends inside a word (bo**ld**), a link around a mention. Words that would read as markup (*a* typed as words) are escaped with \\.",
+            "Paste is sanitized to the field's formats: HTML keeps its bold, italic, underline, strikethrough, code, links, lists, quotes and code blocks; anything else (headings, tables, images, styles) comes in as words. A pasted address is linked; a link to anything but http, https or mailto is dropped. Files are the app's (onPaste on the root).",
+            "Mentions and channels are pills: atoms that move and delete as one character, written back as @[Name](id) and #[name](id), in RichText's mention look.",
+            "Not in the kit yet: the emoji panel and the # picker, ↑ to edit your last message (↑ only moves through the suggestions), a field for a link's address (onFormat(\"link\") hands it to the app), paste and drop staging, and the Aa collapse under 420px."
           ],
           "keyboard": [
             {
@@ -8103,14 +8258,17 @@
             },
             {
               "keys": "Shift+Enter",
-              "action": "New line; inside a list, the next item — an empty item leaves the list"
+              "action": "New line; inside a list, the next item — an empty item leaves the list; inside a code block, a line of code"
             },
             { "keys": "Mod+Enter", "action": "Always sends" },
             { "keys": "Mod+B / Mod+I / Mod+U", "action": "Bold / italic / underline" },
+            {
+              "keys": "Tab / Shift+Tab",
+              "action": "Inside a list: nests the item under the one above, or takes it out a level"
+            },
             { "keys": "Mod+Shift+X", "action": "Strikethrough" },
             { "keys": "Mod+E", "action": "Inline code" },
             { "keys": "Mod+Shift+K", "action": "Add a link" },
-            { "keys": "↑", "action": "In an empty box: edit your last message" },
             {
               "keys": "Backspace / Mod+Z",
               "action": "Right after a :code: became its emoji: puts the :code: back"
@@ -8120,7 +8278,7 @@
         },
         "desktop": {
           "status": "partial",
-          "base": "The same file as web (one component): the textarea grows 22–220px, then scrolls; icon Button footer; ⌘ glyphs in the hints from usePlatform().os. The RichInput, EmojiPanel and MentionPicker are the app's.",
+          "base": "The same file as web (one component): the rich-text field grows 22–220px, then scrolls; icon Button footer; ⌘ glyphs in the hints from usePlatform().os. The EmojiPanel and MentionPicker are the app's (editorRef puts their pick in).",
           "import": "import { Composer } from \"@antfabric/ui-react/chat\"",
           "notes": [
             "Footer: + Attach files, Insert emoji, Mention someone, Slash command, the silent-until-needed LengthCounter, and a Send that turns into a coral circle once there is something to send.",
@@ -8134,8 +8292,8 @@
             { "keys": "Shift+Enter", "action": "New line, list-aware" },
             { "keys": "Mod+Enter", "action": "Always sends" },
             { "keys": "Mod+B / Mod+I / Mod+U / Mod+E", "action": "Bold / italic / underline / code" },
+            { "keys": "Mod+Shift+X", "action": "Strikethrough" },
             { "keys": "Mod+Shift+K", "action": "Add a link" },
-            { "keys": "↑", "action": "In an empty box: edit your last message" },
             { "keys": "Escape", "action": "Closes a picker, then cancels an edit" }
           ]
         },
@@ -8151,6 +8309,7 @@
             "Idle Send is a bare faint glyph; only a sendable draft lights the coral circle. Editing swaps it for a check labelled Save.",
             "Offline the phone refuses the send (\"You're offline, so this hasn't been sent. It's still here.\") and keeps the text; the line above the composer says AntFabric is offline, after a 5 s grace so a blip never flashes.",
             "Typing : and two characters lists the emoji the app passes (suggestions) above the bar, and the closing : of a :code: the rows know puts its emoji in (replaceShortcodes). React Native reports no IME composition and no Backspace undo for it, so a :code: that should stay text is typed with replaceShortcodes off.",
+            "Rich formatting is web and desktop only: the phone keeps its plain text field, which holds the same markdown `value` as it is written (**bold**, a picked mention as @[Name](id)), and messages draw it formatted through RichText. The alternative to live marks is the Formatting button (onFormatting), where the app opens its formatting face and wraps the selection it is given in the markers itself; editorRef is web and desktop only.",
             "Not in the kit yet: the Aa formatting face, Enter-sends on an iPad hardware keyboard, and the mic's hold-to-record gesture (a tap calls onRecord; the recorder is the app's)."
           ],
           "gestures": [
@@ -8173,6 +8332,11 @@
           "id": "offline-keeps-the-draft",
           "title": "Offline: the send is refused and the draft stays",
           "platforms": ["web", "desktop", "mobile"]
+        },
+        {
+          "id": "format-from-the-app",
+          "title": "Format from the app's own controls",
+          "platforms": ["web", "desktop"]
         },
         {
           "id": "typing-colon-to-insert-an-emoji",
@@ -12568,7 +12732,7 @@
       "level": "molecule",
       "status": "beta",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "Pick an emoji: a reaction on a message, the emoji of a status. A search field narrows the list to the emoji whose name, keywords or shortcodes hold what is typed (:+1 finds thumbs up), a bar of categories jumps to a section, and the list is the sections under their headings in a grid. The kit ships a small set (about seventy faces, hands and marks, in two categories: Smileys & people and Symbols); the full Unicode set (about 1,900 emoji in nine groups, with skin tones and shortcodes) is the opt-in entry @antfabric/ui-core/emoji-data, passed whole or as a loader (emojis, categories), and an app can pass its own. Recents come from the app (recent, listed first as Frequently used); the kit stores nothing, never closes itself and reports the glyph, in the person's skin tone, through onEmojiSelect. Composed from EmojiPickerSearch, EmojiPickerCategories, EmojiPickerSkinTone, EmojiPickerList, EmojiPickerPreview, EmojiPickerLoading and EmojiPickerEmpty. On the web it is the panel an app puts in a Popover (bare); on the phone it is a panel too, or with open a bottom sheet in the host over a scrim. A ContextMenu's + (ContextMenuReactionMore) opens one.",
+      "description": "Pick an emoji: a reaction on a message, the emoji of a status. A search field narrows the list to the emoji whose name, keywords or shortcodes hold what is typed (:+1 finds thumbs up), a bar of categories jumps to a section, and the list is the sections under their headings in a grid. The kit ships a small set (about seventy faces, hands and marks, in two categories: Smileys & people and Symbols); the full Unicode set (about 1,900 emoji in nine groups, with skin tones and shortcodes) is the opt-in entry @antfabric/ui-core/emoji-data, passed whole or as a loader (emojis, categories), and an app can pass its own. A workspace's own emoji are items with a picture (image), drawn in the glyph's place. Recents come from the app (recent, listed first as Frequently used); the kit stores nothing, never closes itself and reports the glyph, in the person's skin tone (a custom emoji's :shortcode:), through onEmojiSelect. Skin tones work as phone keyboards do them: an emoji that comes in tones carries a small mark in its corner, and a long press on it (press and hold or right-click with a mouse, Shift+F10 or the context-menu key on the focused emoji) opens a strip of it in each of the six tones; the one picked is reported and becomes the tone of every emoji that takes one (onSkinToneChange). That is the recommended way; EmojiPickerSkinTone, a separate row of tones, stays for an app that wants one. Composed from EmojiPickerSearch, EmojiPickerCategories, EmojiPickerSkinTone, EmojiPickerList, EmojiPickerPreview, EmojiPickerLoading and EmojiPickerEmpty. On the web it is the panel an app puts in a Popover (bare); on the phone it is a panel too, or with open a bottom sheet in the host over a scrim. A ContextMenu's + (ContextMenuReactionMore) opens one.",
       "files": {
         "react": "packages/react/src/components/overlays/emoji-picker.tsx",
         "reactNative": "packages/react-native/src/components/overlays/emoji-picker.tsx",
@@ -12591,23 +12755,23 @@
             },
             "onEmojiSelect": {
               "type": "event",
-              "description": "An emoji was picked (a press, Enter or Space on it): the glyph, in the picker's skin tone where the emoji takes one. The picker does not close itself, add it to a recents list or toggle a reaction: the app does.",
+              "description": "An emoji was picked (a press, Enter or Space on it): the glyph, in the picker's skin tone where the emoji takes one, or a custom emoji's :shortcode: (its emoji). The picker does not close itself, add it to a recents list or toggle a reaction: the app does.",
               "args": "emoji: string"
             },
             "recent": {
               "type": "array",
-              "description": "The emoji to list first, under Frequently used: the app's recents, as glyphs, most recent first. An emoji the set does not hold is listed with its glyph as its name. Left out or empty, there is no such section, and no bar button for it. Hidden while a search is typed.",
+              "description": "The emoji to list first, under Frequently used: the app's recents, as glyphs (a custom emoji as its :shortcode:), most recent first. An emoji the set does not hold is listed with its glyph as its name. Left out or empty, there is no such section, and no bar button for it. Hidden while a search is typed.",
               "sample": ["👍️", "🎉", "👀"]
             },
             "skinTone": {
               "type": "enum",
-              "description": "The tone the emoji that take one (hands: thumbs up, clapping hands) are drawn in and reported with. Left out, the picker keeps its own, chosen in EmojiPickerSkinTone (the default yellow to start); an app that remembers the person's choice passes it with onSkinToneChange.",
+              "description": "The tone the emoji that take one (hands: thumbs up, clapping hands) are drawn in and reported with: one tone for all of them, as on a phone keyboard. Left out, the picker keeps its own, chosen in an emoji's tones (a long press on an emoji marked in its corner) or in EmojiPickerSkinTone (the default yellow to start); an app that remembers the person's choice passes it with onSkinToneChange.",
               "default": "default",
               "options": ["default", "light", "medium-light", "medium", "medium-dark", "dark"]
             },
             "onSkinToneChange": {
               "type": "event",
-              "description": "The person chose a tone in EmojiPickerSkinTone. With skinTone the app holds the choice; with neither, the picker does.",
+              "description": "The person chose a tone: picked one in an emoji's tones (called before onEmojiSelect reports that emoji in it), or chose one in EmojiPickerSkinTone. With skinTone the app holds the choice; with neither, the picker does.",
               "args": "skinTone: EmojiSkinTone",
               "changes": "skinTone"
             },
@@ -12618,7 +12782,7 @@
             },
             "emojis": {
               "type": "array",
-              "description": "The emoji to pick from, as { emoji, name, category, keywords?, tones?, shortcodes?, version?, skins? }: the name is what a screen reader reads and the search matches, with the keywords and shortcodes. Or a loader, () => import(\"@antfabric/ui-core/emoji-data\").then((m) => m.EMOJI_FULL), called once after the first render, with EmojiPickerLoading drawn until it settles (a server render draws the loading line). Left out, the built-in set."
+              "description": "The emoji to pick from, as { emoji, name, category, keywords?, tones?, shortcodes?, version?, skins?, image? }: the name is what a screen reader reads and the search matches, with the keywords and shortcodes. A workspace's own emoji has image, its picture's URL, drawn in the glyph's place (the glyph's size, its alt the name), and its :shortcode: as emoji, which is what onEmojiSelect reports and a reaction stores; give it its name as a shortcode too, so the search and the footer show :shortcode:. Or a loader, () => import(\"@antfabric/ui-core/emoji-data\").then((m) => m.EMOJI_FULL), called once after the first render, with EmojiPickerLoading drawn until it settles (a server render draws the loading line). Left out, the built-in set."
             },
             "categories": {
               "type": "array",
@@ -12650,9 +12814,13 @@
               "platforms": ["mobile"]
             },
             "className": { "type": "string", "description": "Classes over the panel, merged over its own." },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part the picker draws inside its parts, merged over each one's own: an object keyed by slot (emoji-picker-group, emoji-picker-heading, emoji-picker-grid, emoji-picker-emoji, emoji-picker-emoji-image, emoji-picker-tone-mark, emoji-picker-tones, emoji-picker-tones-option). The parts the app places (search, categories, list…) take their own className. On the phone, through Uniwind."
+            },
             "strings": {
               "type": "object",
-              "description": "This picker's built-in text (the search's name, the headings, the empty and loading lines, the tone names, how many matched) over the tree's and the English defaults."
+              "description": "This picker's built-in text (the search's name, the headings, the empty and loading lines, the tone names, an emoji's tones and its name when it has them, how many matched) over the tree's and the English defaults."
             }
           }
         },
@@ -12677,13 +12845,13 @@
         "list": {
           "slot": "emoji-picker-list",
           "element": "div",
-          "description": "The scrolling area: each section is a group named by its heading, over a grid of eight emoji to a row. Each emoji is a button named by its name (\"thumbs up\"). On the web the grid is one tab stop with the arrow keys over it, and the first twelve rows are drawn at once: a section past them keeps its rows' height and draws its emoji when the list scrolls near it, a category jumps to it or the keys reach it. On the phone it is a virtualised list of headings and rows. Draws nothing while nothing matches the search.",
+          "description": "The scrolling area: each section is a group named by its heading, over a grid of eight emoji to a row. Each emoji is a button named by its name (\"thumbs up\"). An emoji that comes in skin tones carries a small triangle in its bottom end corner (emoji-picker-tone-mark, hidden from screen readers) and says so in its name (\"thumbs up, has skin tones\"); a long press on it, a right-click, or Shift+F10 or the context-menu key opens its tones: a strip (emoji-picker-tones) above it, below where there is no room, inside the panel, of the emoji in the six tones (emoji-picker-tones-option), the current tone lit. Picking one reports it (onEmojiSelect) and makes its tone the picker's (onSkinToneChange); Esc, Tab, a press outside or scrolling the list closes it. A plain click, Enter or Space still picks the emoji in the current tone. On the web the grid is one tab stop with the arrow keys over it, and the first twelve rows are drawn at once: a section past them keeps its rows' height and draws its emoji when the list scrolls near it, a category jumps to it or the keys reach it. On the phone it is a virtualised list of headings and rows. Draws nothing while nothing matches the search.",
           "props": { "className": { "type": "string", "description": "Classes over the list, merged over its own." } }
         },
         "skinTone": {
           "slot": "emoji-picker-skin-tone",
           "element": "div",
-          "description": "The tone chooser: a radio group of six buttons, a raised hand in each tone (the default yellow, then light to dark), named by its tone. The chosen one is lit. On the web it is one tab stop and the arrow keys move and choose. Choosing sets the picker's skinTone and calls onSkinToneChange.",
+          "description": "A separate tone chooser, for an app that wants one beside the grid's own (a long press on a marked emoji opens its tones, which is the recommended way): a radio group of six buttons, a raised hand in each tone (the default yellow, then light to dark), named by its tone. The chosen one is lit. On the web it is one tab stop and the arrow keys move and choose. Choosing sets the picker's skinTone and calls onSkinToneChange.",
           "props": { "className": { "type": "string", "description": "Classes over the row, merged over its own." } }
         },
         "preview": {
@@ -12720,6 +12888,7 @@
           "The panel is a labelled group; each section is a group named by its heading, and each emoji is a button named by its name (\"thumbs up\"), never by the glyph alone.",
           "The search field is a searchbox named \"Search emoji\"; how many emoji matched (or that none did) is said once, politely, through the page's announcer when the typing pauses.",
           "On the web the grid is one tab stop (roving tabindex): Tab goes search, bar, grid, and the arrow keys move inside the grid. The bar's buttons are named by their section's heading and the lit one is aria-current.",
+          "An emoji that comes in skin tones is named for it (\"thumbs up, has skin tones\"); its corner mark is hidden. On the web its tones are a menu named \"Skin tones for thumbs up\" (aria-orientation horizontal) of six menuitemradio buttons named by tone, the current one checked: focus moves to it when the strip opens, the arrow keys move, Enter or Space picks, Escape and Tab close it and focus goes back to the emoji. On the phone the strip is a radio group with the same names, modal to VoiceOver (the escape gesture closes it), reached by the emoji's \"Skin tone\" action.",
           "The tone chooser is a radio group named \"Skin tone\", each option named by its tone (\"Medium skin tone\"); the footer (EmojiPickerPreview) is hidden from screen readers, which hear the same name on each emoji. While a lazy set loads the panel is aria-busy and says \"Loading emoji…\".",
           "The phone's sheet is modal to a screen reader (accessibilityViewIsModal), starts the reader at its title, and can be dismissed by the escape gesture, Back and the grabber, so it is never a trap."
         ]
@@ -12727,7 +12896,7 @@
       "examples": [
         {
           "name": "Reacting to a message",
-          "description": "Kenji's release-train message in #platform-eng: the picker an app opens from the + after its quick reactions. The person's three latest reactions (👍️ 🎉 👀) are the recents, listed first.",
+          "description": "Kenji's release-train message in #platform-eng: the picker an app opens from the + after its quick reactions. The person's three latest reactions (👍️ 🎉 👀) are the recents, listed first. The emoji that come in skin tones (👍️ and the hands) carry a small mark in their corner: a long press, a right-click or Shift+F10 on one opens it in each tone, and the tone picked becomes the picker's.",
           "props": {}
         },
         {
@@ -12760,7 +12929,7 @@
         },
         {
           "name": "Skin tone",
-          "description": "The person set a medium-dark tone: the hands (👋 👍️ 👎️ 👏 🙌 🙏 💪) are drawn and reported in it.",
+          "description": "The person picked medium-dark in an emoji's tones: the hands (👋 👍️ 👎️ 👏 🙌 🙏 💪) are drawn, marked and reported in it.",
           "props": { "skinTone": "medium-dark", "recent": ["👍️", "🙏", "👏"] }
         },
         {
@@ -12804,8 +12973,245 @@
         },
         {
           "name": "Skin tone chooser",
-          "description": "EmojiPickerSkinTone under the search: the person chose medium, and the hands (👋 👍️ 👏 🙏) are drawn and reported in it. The picker keeps the choice; an app that remembers it passes skinTone and onSkinToneChange.",
+          "description": "EmojiPickerSkinTone under the search, for an app that wants a separate row of tones besides the grid's own: the person chose medium, and the hands (👋 👍️ 👏 🙏) are drawn and reported in it. The picker keeps the choice; an app that remembers it passes skinTone and onSkinToneChange.",
           "props": { "skinTone": "medium", "recent": ["👍️", "🙏", "👏"] },
+          "slots": ["children"]
+        },
+        {
+          "name": "Custom emoji",
+          "description": "A workspace's own emoji, each a picture with a name, in a Custom section ahead of the built-in two: the app adds them to emojis with image and their :shortcode: as emoji, which is what a pick reports. :shipit: is the latest recent, and the footer names it.",
+          "props": {
+            "emojis": [
+              {
+                "emoji": ":shipit:",
+                "name": "shipit",
+                "category": "custom",
+                "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3Qgd2lkdGg9JzMyJyBoZWlnaHQ9JzMyJyByeD0nOCcgZmlsbD0nI2ZlNDYzMicvPjxwYXRoIGQ9J00xNiA1bDkgMTBoLTZ2MTJoLTZWMTVIN3onIGZpbGw9JyNmZmZmZmYnLz48L3N2Zz4=",
+                "shortcodes": ["shipit"]
+              },
+              {
+                "emoji": ":lgtm:",
+                "name": "lgtm",
+                "category": "custom",
+                "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PGNpcmNsZSBjeD0nMTYnIGN5PScxNicgcj0nMTUnIGZpbGw9JyMyMmEwNmInLz48cGF0aCBkPSdNOSAxNi41bDQuNSA0LjVMMjMgMTEuNScgZmlsbD0nbm9uZScgc3Ryb2tlPScjZmZmZmZmJyBzdHJva2Utd2lkdGg9JzMuNScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PC9zdmc+",
+                "shortcodes": ["lgtm"]
+              },
+              {
+                "emoji": ":party-parrot:",
+                "name": "party-parrot",
+                "category": "custom",
+                "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PGNpcmNsZSBjeD0nMTUnIGN5PScxOCcgcj0nMTEnIGZpbGw9JyMzM2I2NzknLz48Y2lyY2xlIGN4PScxOScgY3k9JzE0JyByPSczJyBmaWxsPScjZmZmZmZmJy8+PGNpcmNsZSBjeD0nMTkuNScgY3k9JzE0JyByPScxLjQnIGZpbGw9JyMxMTExMTEnLz48cGF0aCBkPSdNMjUgMTVsNiAzLTYgM3onIGZpbGw9JyNmZmIwMjAnLz48cGF0aCBkPSdNNiAyOWw0LTkgNSA4eicgZmlsbD0nI2U4NDgzZicvPjxwYXRoIGQ9J005IDZsMyA1IDMtNiAyIDYgNC00JyBmaWxsPSdub25lJyBzdHJva2U9JyM5ZmE2ZmYnIHN0cm9rZS13aWR0aD0nMicgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PC9zdmc+",
+                "shortcodes": ["party-parrot"]
+              },
+              { "emoji": "😀", "name": "grinning face", "category": "smileys" },
+              { "emoji": "😃", "name": "grinning face with big eyes", "category": "smileys" },
+              { "emoji": "😄", "name": "grinning face with smiling eyes", "category": "smileys" },
+              { "emoji": "😁", "name": "beaming face with smiling eyes", "category": "smileys" },
+              { "emoji": "😆", "name": "grinning squinting face", "category": "smileys" },
+              {
+                "emoji": "🥹",
+                "name": "face holding back tears",
+                "category": "smileys",
+                "keywords": ["touched", "grateful"]
+              },
+              {
+                "emoji": "😅",
+                "name": "grinning face with sweat",
+                "category": "smileys",
+                "keywords": ["relief", "phew"]
+              },
+              {
+                "emoji": "🤣",
+                "name": "rolling on the floor laughing",
+                "category": "smileys",
+                "keywords": ["lol", "haha"]
+              },
+              {
+                "emoji": "😂",
+                "name": "face with tears of joy",
+                "category": "smileys",
+                "keywords": ["lol", "haha"]
+              },
+              { "emoji": "🙂", "name": "slightly smiling face", "category": "smileys" },
+              { "emoji": "🙃", "name": "upside-down face", "category": "smileys" },
+              { "emoji": "😉", "name": "winking face", "category": "smileys" },
+              { "emoji": "😊", "name": "smiling face with smiling eyes", "category": "smileys" },
+              { "emoji": "😇", "name": "smiling face with halo", "category": "smileys" },
+              { "emoji": "🥰", "name": "smiling face with hearts", "category": "smileys" },
+              { "emoji": "😍", "name": "smiling face with heart-eyes", "category": "smileys" },
+              { "emoji": "🤩", "name": "star-struck", "category": "smileys", "keywords": ["wow"] },
+              { "emoji": "😘", "name": "face blowing a kiss", "category": "smileys" },
+              { "emoji": "😋", "name": "face savoring food", "category": "smileys", "keywords": ["yum"] },
+              { "emoji": "😜", "name": "winking face with tongue", "category": "smileys" },
+              {
+                "emoji": "🤗",
+                "name": "smiling face with open hands",
+                "category": "smileys",
+                "keywords": ["hug"]
+              },
+              { "emoji": "🤔", "name": "thinking face", "category": "smileys", "keywords": ["hmm", "unsure"] },
+              { "emoji": "😐️", "name": "neutral face", "category": "smileys" },
+              {
+                "emoji": "🙄",
+                "name": "face with rolling eyes",
+                "category": "smileys",
+                "keywords": ["eyeroll"]
+              },
+              { "emoji": "😏", "name": "smirking face", "category": "smileys" },
+              { "emoji": "😌", "name": "relieved face", "category": "smileys" },
+              { "emoji": "😴", "name": "sleeping face", "category": "smileys", "keywords": ["tired", "zzz"] },
+              {
+                "emoji": "😎",
+                "name": "smiling face with sunglasses",
+                "category": "smileys",
+                "keywords": ["cool"]
+              },
+              { "emoji": "🤓", "name": "nerd face", "category": "smileys" },
+              {
+                "emoji": "🥳",
+                "name": "partying face",
+                "category": "smileys",
+                "keywords": ["celebrate", "birthday"]
+              },
+              { "emoji": "😕", "name": "confused face", "category": "smileys" },
+              {
+                "emoji": "😮",
+                "name": "face with open mouth",
+                "category": "smileys",
+                "keywords": ["surprised"]
+              },
+              { "emoji": "🥺", "name": "pleading face", "category": "smileys", "keywords": ["please"] },
+              { "emoji": "😢", "name": "crying face", "category": "smileys", "keywords": ["sad"] },
+              { "emoji": "😭", "name": "loudly crying face", "category": "smileys", "keywords": ["sob"] },
+              { "emoji": "😤", "name": "face with steam from nose", "category": "smileys" },
+              { "emoji": "😡", "name": "enraged face", "category": "smileys", "keywords": ["angry"] },
+              { "emoji": "🤯", "name": "exploding head", "category": "smileys", "keywords": ["mind blown"] },
+              { "emoji": "😳", "name": "flushed face", "category": "smileys" },
+              {
+                "emoji": "😱",
+                "name": "face screaming in fear",
+                "category": "smileys",
+                "keywords": ["shock"]
+              },
+              {
+                "emoji": "🤒",
+                "name": "face with thermometer",
+                "category": "smileys",
+                "keywords": ["sick", "ill"]
+              },
+              {
+                "emoji": "👋",
+                "name": "waving hand",
+                "category": "smileys",
+                "tones": true,
+                "keywords": ["hello", "bye"]
+              },
+              {
+                "emoji": "👍️",
+                "name": "thumbs up",
+                "category": "smileys",
+                "tones": true,
+                "keywords": ["lgtm", "yes", "approve"]
+              },
+              {
+                "emoji": "👎️",
+                "name": "thumbs down",
+                "category": "smileys",
+                "tones": true,
+                "keywords": ["no", "disapprove"]
+              },
+              {
+                "emoji": "👏",
+                "name": "clapping hands",
+                "category": "smileys",
+                "tones": true,
+                "keywords": ["applause", "bravo"]
+              },
+              {
+                "emoji": "🙌",
+                "name": "raising hands",
+                "category": "smileys",
+                "tones": true,
+                "keywords": ["hooray", "praise"]
+              },
+              {
+                "emoji": "🙏",
+                "name": "folded hands",
+                "category": "smileys",
+                "tones": true,
+                "keywords": ["thanks", "please", "pray"]
+              },
+              {
+                "emoji": "💪",
+                "name": "flexed biceps",
+                "category": "smileys",
+                "tones": true,
+                "keywords": ["strong"]
+              },
+              { "emoji": "❤️", "name": "red heart", "category": "symbols", "keywords": ["love"] },
+              { "emoji": "🧡", "name": "orange heart", "category": "symbols" },
+              { "emoji": "💛", "name": "yellow heart", "category": "symbols" },
+              { "emoji": "💚", "name": "green heart", "category": "symbols" },
+              { "emoji": "💙", "name": "blue heart", "category": "symbols" },
+              { "emoji": "💜", "name": "purple heart", "category": "symbols" },
+              { "emoji": "🔥", "name": "fire", "category": "symbols", "keywords": ["hot", "lit"] },
+              { "emoji": "✨️", "name": "sparkles", "category": "symbols", "keywords": ["new", "shiny"] },
+              {
+                "emoji": "🎉",
+                "name": "party popper",
+                "category": "symbols",
+                "keywords": ["celebrate", "congrats", "tada"]
+              },
+              {
+                "emoji": "✅️",
+                "name": "check mark button",
+                "category": "symbols",
+                "keywords": ["done", "complete", "yes"]
+              },
+              { "emoji": "❌️", "name": "cross mark", "category": "symbols", "keywords": ["no", "wrong"] },
+              { "emoji": "⚠️", "name": "warning", "category": "symbols", "keywords": ["careful", "caution"] },
+              { "emoji": "💯", "name": "hundred points", "category": "symbols", "keywords": ["perfect"] },
+              { "emoji": "🚀", "name": "rocket", "category": "symbols", "keywords": ["ship", "launch"] },
+              {
+                "emoji": "👀",
+                "name": "eyes",
+                "category": "symbols",
+                "keywords": ["looking", "seen", "watching"]
+              },
+              { "emoji": "💡", "name": "light bulb", "category": "symbols", "keywords": ["idea"] },
+              { "emoji": "🐛", "name": "bug", "category": "symbols", "keywords": ["defect"] },
+              { "emoji": "⭐️", "name": "star", "category": "symbols" },
+              { "emoji": "📌", "name": "pushpin", "category": "symbols", "keywords": ["pin"] },
+              { "emoji": "🔒️", "name": "locked", "category": "symbols", "keywords": ["secure", "private"] },
+              {
+                "emoji": "☕️",
+                "name": "hot beverage",
+                "category": "symbols",
+                "keywords": ["coffee", "tea", "break"]
+              },
+              {
+                "emoji": "🗓️",
+                "name": "calendar",
+                "category": "symbols",
+                "keywords": ["meeting", "schedule"]
+              },
+              { "emoji": "🎧️", "name": "headphone", "category": "symbols", "keywords": ["focus", "music"] },
+              { "emoji": "🏠️", "name": "house", "category": "symbols", "keywords": ["home", "remote"] },
+              {
+                "emoji": "🌴",
+                "name": "palm tree",
+                "category": "symbols",
+                "keywords": ["vacation", "holiday", "away"]
+              },
+              { "emoji": "🚌", "name": "bus", "category": "symbols", "keywords": ["commute", "travel"] }
+            ],
+            "categories": [
+              { "key": "custom", "label": "Custom", "icon": "smile-plus" },
+              { "key": "smileys", "icon": "smile" },
+              { "key": "symbols", "icon": "sparkles" }
+            ],
+            "recent": [":shipit:", "👍️"]
+          },
           "slots": ["children"]
         },
         {
@@ -12847,6 +13253,16 @@
           "handling": "emojis as a loader (() => import(\"@antfabric/ui-core/emoji-data\").then((m) => m.EMOJI_FULL)) is called once, after the first render: until it settles EmojiPickerLoading says \"Loading emoji…\", the panel is aria-busy, and the list, the bar and the empty line draw nothing. A server render draws that loading state. A loader that fails leaves the set empty, so the empty line shows. A new function on a later render (an inline arrow) is not called again."
         },
         {
+          "title": "Skin tones on the emoji",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Only an emoji that comes in tones (EmojiItem.tones or skins) is marked and opens them; a long press, a right-click or Shift+F10 on any other does nothing of its own (the browser's menu stays for a right-click), and a custom emoji (image) never takes a tone. The release that ends a long press does not also pick the emoji. One tone holds for every emoji, as on a phone keyboard: picking a tone for one draws every emoji that takes one in it. A recent stored in a tone (👍🏽) is listed as the app passed it, unmarked."
+        },
+        {
+          "title": "Tones inside a Popover",
+          "platforms": ["web", "desktop"],
+          "handling": "An emoji's tones are a popover of their own, over the picker's: Escape closes only the tones (the top layer first), and a press elsewhere in the picker closes the tones and leaves the picker open. They open above the emoji, inside the panel's bounds, and below it where the panel has no room above; scrolling the list closes them."
+        },
+        {
           "title": "Inside a Popover",
           "platforms": ["web", "desktop"],
           "handling": "Radix moves focus to the first tabbable inside the panel, the search field, when the Popover opens, and Esc closes the Popover whatever is typed. The panel is its own card: use a bare PopoverContent."
@@ -12860,7 +13276,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "The kit's own parts (no library): a labelled group holding a search input, a bar of buttons, a tone chooser, a scrolling list of sections whose emoji are buttons in a roving tab stop (the first twelve rows drawn at once, the rest as they come near) and a footer, drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/emoji-picker.ts). The emoji set, the search, the sections and the grid's key steps are core's (packages/core/src/emoji.ts); the full set is core's opt-in entry (packages/core/src/emoji-data.ts, from emojibase-data)",
+          "base": "The kit's own parts (no library): a labelled group holding a search input, a bar of buttons, a tone chooser, a scrolling list of sections whose emoji are buttons in a roving tab stop (the first twelve rows drawn at once, the rest as they come near) and a footer; an emoji's tones are the kit's Popover (bare, hung from the emoji, its collision boundary the panel) holding a menu of radio items, drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/emoji-picker.ts). The emoji set, the search, the sections and the grid's key steps are core's (packages/core/src/emoji.ts); the full set is core's opt-in entry (packages/core/src/emoji-data.ts, from emojibase-data)",
           "import": "import { EmojiPicker, EmojiPickerSearch, EmojiPickerCategories, EmojiPickerSkinTone, EmojiPickerList, EmojiPickerPreview, EmojiPickerLoading, EmojiPickerEmpty } from \"@antfabric/ui-react\"",
           "notes": [
             "Put the panel in a Popover with a bare PopoverContent (the panel is its own card): <PopoverContent bare><EmojiPicker onEmojiSelect={…} /></PopoverContent>. Radix moves focus to the search field when the panel opens; close the popover from onEmojiSelect.",
@@ -12868,7 +13284,9 @@
             "ContextMenuReactionMore (the + after a ContextMenu's quick reactions) opens the picker: the app handles its onSelect by opening a Popover that holds an EmojiPicker, and reacts through onEmojiSelect.",
             "The search matches an emoji's name, keywords and shortcodes, case ignored, with a leading or trailing : left off (:+1 and thumbs both find 👍️); the names are Unicode's short names (\"thumbs up\"), the full set's shortcodes iamcal's (Slack's). The count of matches is said once, politely, when the typing pauses.",
             "The full set: emojis={() => import(\"@antfabric/ui-core/emoji-data\").then((m) => m.EMOJI_FULL)} with categories={EMOJI_GROUPS}, imported from the root of @antfabric/ui-core (a static import of the data entry would bundle the data). The loader keeps the data (about 190 KB of source) out of the app's first bundle; EmojiPickerLoading shows until it is in. The data is bundled, never fetched: the kit makes no network request.",
-            "Skin tone: EmojiPickerSkinTone lets the person choose; the picker keeps the choice unless the app passes skinTone and onSkinToneChange to remember it. The emoji that take a tone are drawn and reported in it, each glyph the data's own (emojibase's skins).",
+            "Skin tone, as phone keyboards do it: an emoji that comes in tones (EmojiItem.tones or skins; never a custom emoji) is marked in its corner, and a long press on it (450 ms, with a finger or the mouse's main button), a right-click, or Shift+F10 or the context-menu key on the focused emoji opens a strip of it in each tone. With the mouse, holding and letting go over a tone picks it too. The pick is reported through onEmojiSelect in that tone, and the tone becomes the picker's for every emoji (onSkinToneChange first). The picker keeps the choice unless the app passes skinTone and onSkinToneChange to remember it. Each glyph is the data's own (emojibase's skins).",
+            "EmojiPickerSkinTone, a row of six raised hands, is still there for an app that wants a separate chooser; it and the emoji's tones set the same skinTone.",
+            "An emoji's tones open in the root's overlay host (a Popover, portalled, at the popover layer; in place under portal={false}), above the emoji or below it where the panel has no room above, and fade in as a popover does (none under reduced motion).",
             "emojiVersion leaves out emoji newer than a Unicode version. The web filters nothing unless it is given: a browser's emoji font is the system's, and only the app can judge it."
           ],
           "keyboard": [
@@ -12884,6 +13302,22 @@
             { "keys": "Home / End", "action": "The first / last emoji of the row" },
             { "keys": "Ctrl+Home / Ctrl+End", "action": "The first / last emoji of the grid" },
             { "keys": "Enter / Space", "action": "Picks the focused emoji" },
+            {
+              "keys": "Shift+F10 / ContextMenu",
+              "action": "Opens the focused emoji's tones, when it comes in skin tones (marked in its corner); focus moves to the current tone"
+            },
+            {
+              "keys": "ArrowLeft / ArrowRight (in an emoji's tones)",
+              "action": "Moves to the previous / next tone (ArrowUp and ArrowDown too; Home and End the first and last)"
+            },
+            {
+              "keys": "Enter / Space (in an emoji's tones)",
+              "action": "Picks the emoji in that tone, makes it the picker's tone and closes the strip"
+            },
+            {
+              "keys": "Escape / Tab (in an emoji's tones)",
+              "action": "Closes the strip, focus back on the emoji"
+            },
             {
               "keys": "ArrowLeft / ArrowRight (in the tone chooser)",
               "action": "Moves to and chooses the previous / next tone"
@@ -12904,17 +13338,35 @@
             "The scrim, the grabber, the close button, the screen reader's escape gesture and Android's back button dismiss the sheet (onOpenChange(false)); the app sets open. Without open the panel is drawn where the app puts it, as 1.2 drew it under the reactions.",
             "Each emoji is a button named by its name; the grid is eight to a row, each cell a 44pt tall touch target (1.2's were bare text), and the list scrolls inside the panel. The list is a FlatList of headings and rows, so the full set mounts only the rows near the view; a category scrolls to its heading's row.",
             "emojiVersion defaults to a conservative guess from the ThemeProvider's os and osVersion (osEmojiVersion: iOS 18 lists up to Emoji 15.1, iOS 26 up to 16.0, Android and an unknown version up to 13.0), so the full set shows no box for an emoji the OS cannot draw. Pass it to override.",
-            "The glyph is the h1 type role (26 on the web and desktop, 28 here): 1.2 drew 26 on the phone and no role is 26 there."
+            "The glyph is the h1 type role (26 on the web and desktop, 28 here): 1.2 drew 26 on the phone and no role is 26 there.",
+            "Skin tones: an emoji that comes in them is marked in its corner, and a long press on it (React Native's, 500 ms) opens a strip of it in each tone over the panel, above the emoji or below it where there is no room, popping in (none under Reduce Motion). A tap on a tone picks it; a tap outside the strip, Android's back and the screen reader's escape gesture close it. Screen readers get the long press as the emoji's \"Skin tone\" action, and move into the strip and back to the emoji. Holding and sliding onto a tone is not offered: the list scrolls under a moving finger, so a tone is picked with a second tap.",
+            "A custom emoji's picture is an Image the glyph's size (28pt), contained; React Native draws PNG, JPEG, GIF and WebP pictures, not SVG."
           ],
           "gestures": [
-            { "gesture": "Tap an emoji", "action": "Picks it (onEmojiSelect)" },
+            { "gesture": "Tap an emoji", "action": "Picks it (onEmojiSelect), in the current tone" },
+            {
+              "gesture": "Long press an emoji marked in its corner",
+              "action": "Opens its tones: the emoji in each of the six tones"
+            },
+            {
+              "gesture": "Tap a tone in an emoji's tones",
+              "action": "Picks the emoji in that tone and makes it the picker's (onSkinToneChange, then onEmojiSelect)"
+            },
+            { "gesture": "Tap outside an emoji's tones", "action": "Closes them" },
             { "gesture": "Tap a category", "action": "Scrolls the list to its section" },
             { "gesture": "Tap a tone", "action": "Chooses it (onSkinToneChange)" },
             { "gesture": "Tap the scrim, or the grabber", "action": "Dismisses the sheet" }
           ]
         }
       },
-      "related": ["popover", "context-menu", "reaction-pill", "command"]
+      "related": ["popover", "context-menu", "reaction-pill", "command"],
+      "flows": [
+        {
+          "id": "skin-tone-on-emoji",
+          "title": "Choosing a skin tone on the emoji",
+          "platforms": ["web", "desktop", "mobile"]
+        }
+      ]
     },
     "empty": {
       "id": "empty",
@@ -13857,7 +14309,7 @@
       "level": "organism",
       "status": "draft",
       "support": { "web": "ready", "desktop": "ready", "mobile": "partial" },
-      "description": "One file opened over the page: an image or a PDF previewed, anything else the no-preview state with Download. Its header names the file with its type and size, and holds Download and Close; with several files it steps between them. Built on the kit's Dialog, so it has the Dialog's scrim, focus and Esc. On a phone it is the Dialog's bottom sheet, previewing images only.",
+      "description": "One file opened over the page: an image or a PDF previewed, a video played with the browser's own controls, anything else the no-preview state with Download. Its header names the file with its type and size, and holds Download and Close; with several files it steps between them, and with `zoomable` an image zooms and pans. Built on the kit's Dialog, so it has the Dialog's scrim, focus and Esc. On a phone it is the Dialog's bottom sheet, previewing images only (pinched to zoom on iOS).",
       "files": {
         "react": "packages/react/src/components/messaging/file-viewer.tsx",
         "reactNative": "packages/react-native/src/components/messaging/file-viewer.tsx",
@@ -13871,7 +14323,7 @@
         "root": {
           "slot": "file-viewer",
           "element": "div",
-          "description": "The Dialog's panel (dialog-content), on the Dialog's scrim (dialog-overlay), wider than a form dialog; on the phone the viewer inside the Dialog's sheet. Composed from the Dialog's parts (the name is its DialogTitle, the meta its DialogDescription), the kit's ghost icon Button (Previous, Next, Download and Close, which keep their own data-slot=\"button\" and take their classes through `classNames`) and Icon; every other part is its own data-slot (file-viewer-header, -titles, -name, -meta, -stepper, -counter, -body, -image, -frame, -empty, -empty-icon, -empty-text), and with `detailed` -icon, -icon-glyph, -divider (a decorative vertical Separator, which takes the key) and -empty-hint.",
+          "description": "The Dialog's panel (dialog-content), on the Dialog's scrim (dialog-overlay), wider than a form dialog; on the phone the viewer inside the Dialog's sheet. Composed from the Dialog's parts (the name is its DialogTitle, the meta its DialogDescription), the kit's ghost icon Button (Previous, Next, Download and Close, which keep their own data-slot=\"button\" and take their classes through `classNames`) and Icon; every other part is its own data-slot (file-viewer-header, -titles, -name, -meta, -stepper, -counter, -body, -image, -frame, -video, -empty, -empty-icon, -empty-text), with `detailed` -icon, -icon-glyph, -divider (a decorative vertical Separator, which takes the key) and -empty-hint, and with `zoomable` -zoom (the group of zoom controls) and -zoom-level; its Zoom out, Zoom in and Fit are ghost icon Buttons too.",
           "required": true,
           "props": {
             "open": {
@@ -13887,7 +14339,7 @@
             },
             "file": {
               "type": "object",
-              "description": "The file shown, as FileViewerFile { name, url, type, size? }: `type` is its content type, which picks the preview (image/* an image; application/pdf an iframe on web and desktop), and `size` is in bytes, written in the reader's locale (\"2.4 MB\"). With `items`, the file the viewer opens at.",
+              "description": "The file shown, as FileViewerFile { name, url, type, size?, fileType?, poster? }: `type` is its content type, which picks the preview (image/* an image; application/pdf an iframe and video/* a video with the browser's controls, on web and desktop), and `size` is in bytes, written in the reader's locale (\"2.4 MB\"). `poster` is a video's still, shown before it plays (an image URL, checked as an image's is). With `items`, the file the viewer opens at.",
               "sample": {
                 "name": "release-dashboard.png",
                 "url": "data:image/png;base64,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",
@@ -13916,6 +14368,11 @@
               "args": "index: number",
               "changes": "index"
             },
+            "zoomable": {
+              "type": "boolean",
+              "description": "An image can be zoomed (web and desktop): in the header, before Download, Zoom out (−), the level (file-viewer-zoom-level, \"100%\", said when it changes), Zoom in (+) and Fit (pressed while the image is fitted), the stepper's ghost icon Buttons (the `classNames` keys file-viewer-zoom-out, -zoom-in and -fit). Levels are a share of the fitted size, from 25% to 400%: the buttons and `+` / `=`, `-` and `0` step by 25% or fit, a button at its limit is aria-disabled, and ⌘ or Ctrl with the wheel, or a trackpad's or a touch screen's pinch, zoom about the pointer. Zoomed, the image is dragged to pan (the grab hand), scrolled, or moved with the arrow keys, which step between files only while it is fitted. Another file, or closing, starts at fit. A PDF or a video shows no zoom controls. On the phone: the system's pinch on iOS (fitted to 400%), none on Android. Default: the image is drawn fitted.",
+              "default": false
+            },
             "detailed": {
               "type": "boolean",
               "description": "The fuller header. An icon tile (file-viewer-icon, 36, muted, the control radius) holds the file family's icon (file-viewer-icon-glyph, 18) before the name: the family is `file.fileType` (pdf, doc, sheet, deck, image, video, audio, archive, code, other, as Attachment's), or read from `file.type` when left out, the generic file icon when unknown. Download becomes a secondary Button with its icon and the `download` word as its label (web and desktop), followed by a divider (file-viewer-divider) before Close. The no-preview state adds a hint line (file-viewer-empty-hint, `noPreviewHint`) under its text when a Download is drawn. The phone draws the tile and the hint only. Default: the plain header, the icon-only Download, no hint.",
@@ -13927,7 +14384,7 @@
             },
             "classNames": {
               "type": "object",
-              "description": "Classes per part, by data-slot, merged over each part's own: { file-viewer-header, file-viewer-icon, file-viewer-icon-glyph, file-viewer-divider, file-viewer-empty-hint, file-viewer-name, file-viewer-meta, file-viewer-stepper, file-viewer-counter, file-viewer-body, file-viewer-image, file-viewer-frame, file-viewer-empty, … }, and the header's Buttons by `file-viewer-prev`, `file-viewer-next`, `file-viewer-download` and `file-viewer-close`, merged onto each Button (which keeps `data-slot=\"button\"`), as Composer's buttons take theirs. `file-viewer-body` sizes the stage (`h-140`, 560; the phone's `h-90`)."
+              "description": "Classes per part, by data-slot, merged over each part's own: { file-viewer-header, file-viewer-icon, file-viewer-icon-glyph, file-viewer-divider, file-viewer-empty-hint, file-viewer-name, file-viewer-meta, file-viewer-stepper, file-viewer-counter, file-viewer-zoom, file-viewer-zoom-level, file-viewer-body, file-viewer-image, file-viewer-frame, file-viewer-video, file-viewer-empty, … }, and the header's Buttons by `file-viewer-prev`, `file-viewer-next`, `file-viewer-zoom-out`, `file-viewer-zoom-in`, `file-viewer-fit`, `file-viewer-download` and `file-viewer-close`, merged onto each Button (which keeps `data-slot=\"button\"`), as Composer's buttons take theirs. `file-viewer-body` sizes the stage (`h-140`, 560; the phone's `h-90`)."
             },
             "style": { "type": "object", "description": "Inline style on the panel (the phone: the viewer)." }
           }
@@ -13940,6 +14397,8 @@
           "Previous, Next, Download and Close are icon buttons named by their strings. At either end a step is aria-disabled, not disabled, so focus never drops to the page.",
           "A step is announced with where it lands (\"Q4-release-checklist.pdf, 2 of 4\"), through the page's announcer; opening is not, as focus moving in reads the name.",
           "`detailed`: the icon tile is decorative (aria-hidden), the labelled Download is named by its visible word, and the divider is decorative, so a screen reader hears no more than before apart from the hint line.",
+          "A video is named by the file name (aria-label) and keeps the browser's own controls, keyboard included: while focus is on it, ← and → seek the video rather than step between files.",
+          "`zoomable`: Zoom out, Zoom in and Fit are icon buttons named by their strings (`zoomOut`, `zoomIn`, `fit`); Fit is a toggle (aria-pressed) that reads as pressed while the image is fitted, and a button at its limit (25%, 400%) is aria-disabled, not disabled. The level (`zoomLevel`, \"125%\") is said through the page's announcer once it rests, not on every step of a pinch, and not when a file opens.",
           "Phone: the sheet's accessible name is the file name, and the screen reader starts at it when the sheet opens."
         ]
       },
@@ -14013,6 +14472,25 @@
           }
         },
         {
+          "name": "Video",
+          "description": "A short screen recording with its poster, played with the browser's own controls in the stage (web and desktop). The phone shows the no-preview state for it, with Download.",
+          "props": {
+            "file": {
+              "name": "release-dashboard-walkthrough.mp4",
+              "url": "data:video/mp4;base64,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",
+              "type": "video/mp4",
+              "size": 14600000,
+              "poster": "data:image/png;base64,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"
+            }
+          },
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "Zoomable image",
+          "description": "With `zoomable`: Zoom out, \"100%\", Zoom in and Fit (pressed, as the image is fitted) in the header before Download. On iOS the image pinches to zoom instead.",
+          "props": { "zoomable": true }
+        },
+        {
           "name": "Detailed header",
           "description": "With `detailed`: the file's icon tile before the name, Download as a labelled button with a divider before Close (web and desktop), and a hint under the no-preview text. The phone draws the tile and the hint; its Download stays in the empty state.",
           "props": {
@@ -14030,7 +14508,12 @@
         {
           "title": "A broken URL",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "An image that will not load (a 404, an expired signed URL, offline) turns to the no-preview state, so the file can still be downloaded; the next file starts afresh. A URL with a scheme the viewer refuses (javascript:, file:, an app's own) is never drawn: it shows the no-preview state at once, and Download is drawn only when onDownload is given."
+          "handling": "An image or a video that will not load (a 404, an expired signed URL, offline, a format the browser does not play) turns to the no-preview state, so the file can still be downloaded; the next file starts afresh. A URL with a scheme the viewer refuses (javascript:, file:, an app's own; a data: URL that is not the file's kind) is never drawn: it shows the no-preview state at once, and Download is drawn only when onDownload is given."
+        },
+        {
+          "title": "Zoom on a file that is not an image",
+          "platforms": ["web", "desktop"],
+          "handling": "`zoomable` zooms images only: a PDF keeps the browser's own viewer (which has its own zoom), and a video, a file with no preview or an image that would not load shows no zoom controls. Stepping from a zoomed image to another file starts that file fitted, and stepping back starts the image fitted again."
         },
         {
           "title": "A very long name",
@@ -14046,23 +14529,39 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "The kit's Dialog (Radix Dialog): its root, its portalled scrim and its panel, with DialogTitle as the name and DialogDescription as the meta; the image is an <img>, the PDF an <iframe> (the browser's own PDF viewer), Download and Close the kit's icon Button. Classes from its spec.",
+          "base": "The kit's Dialog (Radix Dialog): its root, its portalled scrim and its panel, with DialogTitle as the name and DialogDescription as the meta; the image is an <img> (zoomed with a CSS transform, by pointer, wheel and gesture events), the PDF an <iframe> (the browser's own PDF viewer), the video a <video> with the browser's own controls, Download, Close and the zoom buttons the kit's icon Button. Classes from its spec.",
           "import": "import { FileViewer } from \"@antfabric/ui-react/chat\"",
           "notes": [
             "Only the given URL is drawn, in an img or an iframe; nothing is fetched or run by the viewer. A URL whose scheme is not http, https, blob or relative (an image's or a PDF's data: URL aside) is not drawn at all: the no-preview state shows instead.",
             "Without onDownload, Download is a link with the download attribute: a browser honours the file name only for a same-origin, blob or data URL, and opens a cross-origin one instead. An app whose files are on another origin passes onDownload (or a URL that answers with Content-Disposition: attachment).",
-            "An image that fails to load turns to the no-preview state. An iframe reports no error, so a PDF URL that fails shows the browser's own error page inside the stage."
+            "An image or a video that fails to load turns to the no-preview state. An iframe reports no error, so a PDF URL that fails shows the browser's own error page inside the stage.",
+            "A video plays only in a format the browser decodes (MP4 with H.264 plays everywhere; WebM not in every Safari): one it cannot play turns to the no-preview state with Download. Stepping to another file, or closing, stops it. `preload=\"metadata\"`: nothing more is loaded until it plays.",
+            "`zoomable`: the image is drawn at its fitted size and scaled with a transform, so a picture larger than the stage is as sharp as the browser's own zoom of it. The level glides to a button's or a key's step (not under reduced motion) and follows the wheel, a drag or a pinch at once. Safari's trackpad pinch arrives as its gesture events, Chrome's and Firefox's as ⌘ or Ctrl with the wheel; both are taken, so the page itself does not zoom."
           ],
           "keyboard": [
             {
               "keys": "← / →",
-              "action": "The previous or next file, with several (turned round right to left)"
+              "action": "The previous or next file, with several (turned round right to left); while a zoomed image is shown, pan it instead"
             },
-            { "keys": "Tab", "action": "Moves through Previous, Next, Download and Close, inside the viewer" },
+            { "keys": "↑ / ↓", "action": "Pan a zoomed image" },
+            { "keys": "+ / =", "action": "Zoom in, with `zoomable`" },
+            { "keys": "-", "action": "Zoom out, with `zoomable`" },
+            { "keys": "0", "action": "Fit the image to the stage, with `zoomable`" },
+            {
+              "keys": "Tab",
+              "action": "Moves through Previous, Next, the zoom buttons, Download and Close, inside the viewer (and a video's own controls)"
+            },
             {
               "keys": "Escape",
               "action": "Closes the viewer and gives focus back to the control that opened it"
             }
+          ],
+          "gestures": [
+            {
+              "gesture": "⌘ or Ctrl with the wheel, or pinch",
+              "action": "Zoom about the pointer, with `zoomable`"
+            },
+            { "gesture": "Drag, or scroll", "action": "Pan a zoomed image" }
           ]
         },
         "desktop": {
@@ -14070,11 +14569,19 @@
           "base": "The same file as web: the kit's Dialog with the image or the webview's PDF viewer in its body.",
           "import": "import { FileViewer } from \"@antfabric/ui-react/chat\"",
           "notes": [
-            "A desktop app that saves files to a folder of the person's choosing passes onDownload and opens its own save dialog."
+            "A desktop app that saves files to a folder of the person's choosing passes onDownload and opens its own save dialog.",
+            "A video plays in the webview's own player, so its formats are the webview's: WebKit on macOS and Linux, WebView2 (Chromium) on Windows."
           ],
           "keyboard": [
-            { "keys": "← / →", "action": "The previous or next file, with several" },
+            { "keys": "← / →", "action": "The previous or next file, with several; pan a zoomed image" },
+            { "keys": "+ / = / - / 0", "action": "Zoom in, zoom out and fit, with `zoomable`" },
             { "keys": "Escape", "action": "Closes the viewer" }
+          ],
+          "gestures": [
+            {
+              "gesture": "⌘ or Ctrl with the wheel, or a trackpad pinch",
+              "action": "Zoom about the pointer, with `zoomable`"
+            }
           ]
         },
         "mobile": {
@@ -14083,11 +14590,17 @@
           "import": "import { FileViewer } from \"@antfabric/ui-react-native/chat\"",
           "notes": [
             "`detailed` draws the icon tile and the empty-state hint; the labelled Download and the divider are not applicable here (the sheet's header is narrow, and the no-preview state already has a labelled Download).",
-            "Images only: a PDF, like any other type, shows the no-preview state with Download. Zoom and swipe between files are not drawn yet; the header's Previous and Next step.",
+            "Images only: a PDF, like any other type, shows the no-preview state with Download. Swipe between files is not drawn yet; the header's Previous and Next step.",
+            "Video is not applicable: React Native has no video view, and the kit adds no native player. A video shows the no-preview state, and Download is the alternative (the OS plays it). `poster` is not drawn.",
+            "`zoomable` on iOS is the system's pinch (React Native's ScrollView zoom, no added dependency): from fitted to 400%, dragged while zoomed, springing back to fitted. Android's ScrollView has no zoom, so there zoom is not applicable and the image stays fitted; Download is the alternative. No zoom buttons are drawn on the phone.",
             "Drawn full screen over the scrim when the app's ThemeProvider sets portalHost, in place otherwise (the Dialog's rule)."
           ],
           "gestures": [
             { "gesture": "Tap Previous / Next", "action": "The previous or next file, with several" },
+            {
+              "gesture": "Pinch, then drag (iOS)",
+              "action": "Zoom an image and move about it, with `zoomable`"
+            },
             { "gesture": "Drag the handle down, or tap the scrim", "action": "Closes the viewer" }
           ]
         }
@@ -18517,7 +19030,7 @@
             },
             "reactions": {
               "type": "array",
-              "description": "Reaction { emoji, count, mine, reactors } in first-reacted order. A reaction at 0 is removed, never drawn.",
+              "description": "Reaction { emoji, count, mine, reactors, image } in first-reacted order. A reaction at 0 is removed, never drawn. A custom emoji's reaction carries its picture as image and its :shortcode: as emoji (what onReact reports).",
               "default": [],
               "sample": [
                 {
@@ -18536,7 +19049,7 @@
             },
             "attachments": {
               "type": "array",
-              "description": "Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration, downloadable } per item, drawn as an attachment card each. `downloadable` puts a Download button on a ready image (web and desktop): `onAttachmentDownload(attachment)` fires for images then too; the phone opens the picture in its viewer, which has Download.",
+              "description": "Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, error, retryable, src, title, domain, description, url, duration, thumbnail, downloadable } per item, drawn as an attachment card each. `error` is a failed upload's own reason, shown in place of the card's generic one; `retryable: false` (retrying cannot help, such as a file type the server refuses) draws no Retry on it, even with onAttachmentRetry. `thumbnail` is a ready file's own picture (a PDF's first page, a video's poster), drawn in the image card's frame. `downloadable` puts a Download button on a ready image (web and desktop): `onAttachmentDownload(attachment)` fires for images then too; the phone opens the picture in its viewer, which has Download.",
               "default": []
             },
             "addReaction": {
@@ -18658,7 +19171,7 @@
             },
             "onAttachmentRetry": {
               "type": "event",
-              "description": "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
+              "description": "A failed attachment's Retry was pressed: the app starts its upload again. Given this, a failed card draws Retry (not one that is `retryable: false`) and is controlled by the attachment's own `status`. Left out, no card draws Retry.",
               "args": "attachment: Attachment"
             },
             "onMenuOpenChange": {
@@ -18858,6 +19371,26 @@
           "name": "Markdown body (RichText)",
           "props": { "author": "Kenji Watanabe", "identity": "ink", "time": "11:20 AM", "body": "", "reactions": [] },
           "slots": ["children"]
+        },
+        {
+          "name": "Custom emoji reaction",
+          "description": "A workspace's own emoji among the reactions: its picture (image) in the pill, its :shortcode: as emoji.",
+          "props": {
+            "author": "Ravi Iyer",
+            "identity": "indigo",
+            "time": "4:05 PM",
+            "body": "Release 2.4 is out on every platform.",
+            "reactions": [
+              {
+                "emoji": ":shipit:",
+                "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3Qgd2lkdGg9JzMyJyBoZWlnaHQ9JzMyJyByeD0nOCcgZmlsbD0nI2ZlNDYzMicvPjxwYXRoIGQ9J00xNiA1bDkgMTBoLTZ2MTJoLTZWMTVIN3onIGZpbGw9JyNmZmZmZmYnLz48L3N2Zz4=",
+                "count": 5,
+                "mine": true,
+                "reactors": "You, Daniel Okafor, Mei Tanaka, Lucía Romero and Kenji Watanabe reacted"
+              },
+              { "emoji": "🎉", "count": 2, "mine": false, "reactors": "Priya Raman and Marcus Chen reacted" }
+            ]
+          }
         },
         { "name": "Highlighted (jumped to)", "props": { "highlighted": true, "reactions": [] } },
         {
@@ -21326,7 +21859,10 @@
             },
             "onOpen": { "type": "event" },
             "onMarkRead": { "type": "event" },
-            "onClear": { "type": "event" },
+            "onClear": {
+              "type": "event",
+              "description": "Clears the row. Clear appears in the row's actions (the hover bar, the phone's swipe and accessibility actions) only when this is passed; without it a read row has no actions at all."
+            },
             "onApprove": {
               "type": "event",
               "description": "Reports the request; Approve spins and Decline locks until the app answers with `approval` (approving, approved, declined, expired) or the promise the handler returns settles. A failure that leaves `approval` at pending brings both buttons back."
@@ -21437,8 +21973,8 @@
             "time": "just now"
           }
         },
-        { "name": "Hovered", "props": { "revealed": true }, "platforms": ["web", "desktop"] },
-        { "name": "Swiped", "props": { "revealed": true }, "platforms": ["mobile"] },
+        { "name": "Hovered", "props": { "revealed": true, "onClear": true }, "platforms": ["web", "desktop"] },
+        { "name": "Swiped", "props": { "revealed": true, "onClear": true }, "platforms": ["mobile"] },
         { "name": "Glyph tile", "props": { "leading": "tile" } }
       ],
       "edgeCases": [
@@ -21489,6 +22025,7 @@
           "base": "<div role=\"listitem\"> holding one full-width <button> that opens it (one accessible name for the row), Avatar with a kind badge or the glyph tile, and Mark as read / Clear buttons positioned over the row's end that fade in while `revealed`, hovered or focused within; Approve / Decline are Button. Inline styles over `t`, states from useInteraction; `read` and `revealed` kept in local state that follows the props; `approval` is the app's, and Approve / Decline spin (usePending) until it answers",
           "import": "import { NotificationItem } from \"@antfabric/ui-react\"",
           "notes": [
+            "Clear shows only when the app passes `onClear`; a read row with no `onClear` draws no actions bar.",
             "The row's actions mount on :hover AND :focus-within — mounting on hover alone puts nothing in the tab order for a keyboard user, and leaving them always mounted puts two buttons per row in it.",
             "Opening a row marks it read on the server and navigates with the router (a real <a href> for ⌘-click into a new tab)."
           ],
@@ -21520,7 +22057,7 @@
           "base": "View (role listitem) with a Pressable row on an Animated.View: a PanResponder swipe left slides it open (Animated.timing on translateX, native driver; a full swipe clears) and Mark read / Clear slide in behind it with <Enter motion=\"slide-left\">; both are also accessibilityActions. Avatar or the glyph tile, Button for Approve / Decline, StyleSheet over useTheme()",
           "import": "import { NotificationItem } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "No hover on a phone: the same two actions are a left swipe (Mark read, Clear — Clear is destructive and calls DELETE, not dismiss) and the accessibility actions menu.",
+            "No hover on a phone: the same two actions are a left swipe (Mark read, Clear, which shows only with `onClear` — Clear is destructive and calls DELETE, not dismiss) and the accessibility actions menu.",
             "Opening one swipe closes any other row that is open.",
             "The unread tint runs edge to edge and fills the strip behind the swipe actions too, so the band stays one colour while the row is open.",
             "A critical notification (priority=critical) swaps the coral tile and dot for the danger colour.",
@@ -24847,7 +25384,16 @@
           "description": "The box that holds the reaction pill and, above it, the who-reacted card.",
           "required": true,
           "props": {
-            "emoji": { "type": "string", "sample": "👍️", "required": true },
+            "emoji": {
+              "type": "string",
+              "description": "The glyph, or a custom emoji's :shortcode: (with image): what the pill draws and its accessible name says.",
+              "sample": "👍️",
+              "required": true
+            },
+            "image": {
+              "type": "string",
+              "description": "A custom emoji's picture (a URL): drawn in the glyph's place, 16 square in the pill and 26 in the who-reacted card, contained, with emoji as its :shortcode:. A picture that fails to load falls back to emoji."
+            },
             "count": {
               "type": "number",
               "description": "How many people reacted with this emoji. Server-owned; a pill at 0 is removed, never drawn.",
@@ -24905,7 +25451,7 @@
             },
             "classNames": {
               "type": "object",
-              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (reaction-pill-pill, reaction-pill-emoji, reaction-pill-count, reaction-pill-icon, reaction-pill-card, reaction-pill-card-emoji)."
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (reaction-pill-pill, reaction-pill-emoji, reaction-pill-image, reaction-pill-count, reaction-pill-icon, reaction-pill-card, reaction-pill-card-emoji, reaction-pill-card-image)."
             },
             "onLongPress": {
               "type": "event",
@@ -24953,6 +25499,28 @@
         },
         { "name": "Add reaction", "props": { "variant": "add" } },
         {
+          "name": "Custom emoji",
+          "description": "A workspace's own emoji: its picture (image) in the glyph's place, and its :shortcode: as emoji, which the accessible name reads.",
+          "props": {
+            "emoji": ":shipit:",
+            "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3Qgd2lkdGg9JzMyJyBoZWlnaHQ9JzMyJyByeD0nOCcgZmlsbD0nI2ZlNDYzMicvPjxwYXRoIGQ9J00xNiA1bDkgMTBoLTZ2MTJoLTZWMTVIN3onIGZpbGw9JyNmZmZmZmYnLz48L3N2Zz4=",
+            "count": 4,
+            "mine": true,
+            "reactors": "You, Daniel Okafor, Mei Tanaka and Ravi Iyer reacted"
+          }
+        },
+        {
+          "name": "Custom emoji, who reacted",
+          "props": {
+            "emoji": ":party-parrot:",
+            "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PGNpcmNsZSBjeD0nMTUnIGN5PScxOCcgcj0nMTEnIGZpbGw9JyMzM2I2NzknLz48Y2lyY2xlIGN4PScxOScgY3k9JzE0JyByPSczJyBmaWxsPScjZmZmZmZmJy8+PGNpcmNsZSBjeD0nMTkuNScgY3k9JzE0JyByPScxLjQnIGZpbGw9JyMxMTExMTEnLz48cGF0aCBkPSdNMjUgMTVsNiAzLTYgM3onIGZpbGw9JyNmZmIwMjAnLz48cGF0aCBkPSdNNiAyOWw0LTkgNSA4eicgZmlsbD0nI2U4NDgzZicvPjxwYXRoIGQ9J005IDZsMyA1IDMtNiAyIDYgNC00JyBmaWxsPSdub25lJyBzdHJva2U9JyM5ZmE2ZmYnIHN0cm9rZS13aWR0aD0nMicgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PC9zdmc+",
+            "count": 2,
+            "reactors": "Lucía Romero and Kenji Watanabe reacted",
+            "showReactors": true
+          },
+          "platforms": ["web", "desktop"]
+        },
+        {
           "name": "On a sending message",
           "props": { "emoji": "👍️", "count": 1, "mine": true, "reactors": "You reacted", "disabled": true }
         }
@@ -24991,7 +25559,7 @@
         {
           "title": "An emoji this device cannot draw",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "A newer Unicode emoji on an older OS, or a custom workspace emoji whose image failed, shows its :shortcode: in the pill instead of a tofu box. The accessible name uses the emoji's name either way."
+          "handling": "A newer Unicode emoji on an older OS, or a custom workspace emoji whose image failed, shows its :shortcode: in the pill instead of a tofu box: pass the :shortcode: as emoji, and a picture (image) that fails to load falls back to it. The accessible name uses the emoji's name either way."
         },
         {
           "title": "Text scaled to 130%",
@@ -25262,13 +25830,17 @@
             },
             "highlight": {
               "type": "string",
-              "description": "Words to mark, as a find in the conversation found them (FindBar): every match, case-insensitive, in the text of paragraphs, links, inline code and code blocks is drawn on the find colour (`color.background.find.default`, `bg-find`: the warning's pale wash unless the theme sets it). A mention's or a channel's name is not searched, and a match is found within one run of words (not across a mark's edge). `richTextMatchCount(children, highlight)` from ui-core counts the matches in the same order, for FindBar's `total`.",
+              "description": "Words to mark, as a find in the conversation found them (FindBar): every match, case-insensitive, in the text of paragraphs, links, inline code and code blocks is drawn on the find colour (`color.background.find.default`, `bg-find`: the warning's pale wash unless the theme sets it). A mention's or a channel's name is not searched, nor a custom emoji drawn as its picture, and a match is found within one run of words (not across a mark's edge). `richTextMatchCount(children, highlight, emoji)` from ui-core counts the matches in the same order, for FindBar's `total`.",
               "default": ""
             },
             "highlightCurrent": {
               "type": "number",
               "description": "Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none): the current-match colour (`color.background.find.selected`, `bg-find-selected`: the warning tag's amber unless the theme sets it) in the warning tag's ink, with the warning's edge on web and desktop, and `aria-current`.",
               "default": -1
+            },
+            "emoji": {
+              "type": "object",
+              "description": "A workspace's own emoji: each name, without its colons, to its picture's URL ({ shipit: \"https://…/shipit.png\" }). A :shipit: in the words (in paragraphs, marks, links and quotes) is drawn as its picture: on web and desktop one line tall and square, on the line's bottom so the line keeps its height, with :shipit: as its accessible name; on the phone an Image the body's size inside the paragraph. A name the map does not hold stays words, code is never touched, and a picture that fails to load is drawn as its :name:."
             },
             "onLinkPress": {
               "type": "event",
@@ -25291,7 +25863,7 @@
             },
             "classNames": {
               "type": "object",
-              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (rich-text-paragraph, rich-text-strong, rich-text-code, rich-text-code-block, rich-text-quote, rich-text-list, rich-text-list-item, rich-text-link, rich-text-mention, rich-text-channel, …)."
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (rich-text-paragraph, rich-text-strong, rich-text-code, rich-text-code-block, rich-text-quote, rich-text-list, rich-text-list-item, rich-text-link, rich-text-mention, rich-text-channel, rich-text-emoji, …)."
             }
           }
         }
@@ -25302,7 +25874,8 @@
           "A link is an <a href> (a link on the phone); a mention or a channel the app handles is a button, reached by Tab and pressed with Enter or Space. One it does not handle is words.",
           "A code block takes focus on web and desktop, so a long line can be scrolled from the keyboard, and draws the focus ring when it has it.",
           "A mention of the current reader is never only its colour: on web and desktop it is heard as \"@Name, you\".",
-          "Each paragraph is dir=\"auto\", so a right-to-left sentence among left-to-right ones reads in its own direction; a code block is always left to right."
+          "Each paragraph is dir=\"auto\", so a right-to-left sentence among left-to-right ones reads in its own direction; a code block is always left to right.",
+          "A custom emoji's picture is named by its :name: (alt on web and desktop), so it is read as it was written."
         ]
       },
       "examples": [
@@ -25339,6 +25912,18 @@
           }
         },
         {
+          "name": "Custom emoji",
+          "description": "A workspace's own emoji (emoji, a name to its picture): each :name: the map holds is drawn as its picture, one line tall.",
+          "props": {
+            "children": "Release 2.4 is out :shipit: thanks for the reviews :lgtm: :party-parrot:\n\n- **Web** :shipit:\n- Phone, next week",
+            "emoji": {
+              "shipit": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3Qgd2lkdGg9JzMyJyBoZWlnaHQ9JzMyJyByeD0nOCcgZmlsbD0nI2ZlNDYzMicvPjxwYXRoIGQ9J00xNiA1bDkgMTBoLTZ2MTJoLTZWMTVIN3onIGZpbGw9JyNmZmZmZmYnLz48L3N2Zz4=",
+              "lgtm": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PGNpcmNsZSBjeD0nMTYnIGN5PScxNicgcj0nMTUnIGZpbGw9JyMyMmEwNmInLz48cGF0aCBkPSdNOSAxNi41bDQuNSA0LjVMMjMgMTEuNScgZmlsbD0nbm9uZScgc3Ryb2tlPScjZmZmZmZmJyBzdHJva2Utd2lkdGg9JzMuNScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PC9zdmc+",
+              "party-parrot": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PGNpcmNsZSBjeD0nMTUnIGN5PScxOCcgcj0nMTEnIGZpbGw9JyMzM2I2NzknLz48Y2lyY2xlIGN4PScxOScgY3k9JzE0JyByPSczJyBmaWxsPScjZmZmZmZmJy8+PGNpcmNsZSBjeD0nMTkuNScgY3k9JzE0JyByPScxLjQnIGZpbGw9JyMxMTExMTEnLz48cGF0aCBkPSdNMjUgMTVsNiAzLTYgM3onIGZpbGw9JyNmZmIwMjAnLz48cGF0aCBkPSdNNiAyOWw0LTkgNSA4eicgZmlsbD0nI2U4NDgzZicvPjxwYXRoIGQ9J005IDZsMyA1IDMtNiAyIDYgNC00JyBmaWxsPSdub25lJyBzdHJva2U9JyM5ZmE2ZmYnIHN0cm9rZS13aWR0aD0nMicgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PC9zdmc+"
+            }
+          }
+        },
+        {
           "name": "Find matches",
           "description": "A find for \"release\" (FindBar): every match on the find colour (`bg-find`), the second the current one (`bg-find-selected`).",
           "props": { "highlight": "release", "highlightCurrent": 1 }
@@ -25369,6 +25954,11 @@
           "title": "Code that looks like markdown",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "Code, in a line or a block, is drawn exactly as written: no marks, links or mentions inside it, and an unclosed fence runs to the end."
+        },
+        {
+          "title": "Custom emoji in code, and names the map does not hold",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Only a :name: the emoji map holds is drawn as a picture: one it does not hold, and every :name: in code, stays as written. A colon that closes an unknown name may open the next, so 10:30:shipit: draws the picture after 10:30."
         },
         {
           "title": "HTML and unsafe links",
@@ -25410,7 +26000,7 @@
             "Give Message its words as children, `<Message author=… time=…><RichText>{text}</RichText></Message>`, and leave `body` empty: `body` stays the plain-text shortcut.",
             "The mention and channel syntax is the app's to write: a composer that picks a person writes @[Name](id), so the name is the one the person had when it was sent and the id is what `onMentionPress` reports. An app that stores mentions apart from the text writes them into it before drawing.",
             "Underline is ++words++, not CommonMark's __words__ (which stays bold, so markdown pasted from elsewhere means what it meant there); a CommonMark reader shows ++words++ as written.",
-            "Find matches read two colour roles a theme sets: `color.background.find.default` (`bg-find`, every match) and `color.background.find.selected` (`bg-find-selected`, the current one), per scheme in `defineTheme({ tokens: { themes: { light: { color: { background: { find: { default, selected } } } } } } })`. Left alone they are the warning's pale wash and the warning tag's amber, which is what RichText drew before the roles existed. The current match keeps the warning tag's ink and the warning's edge, so a theme that moves it far from amber checks that ink against it."
+            "Find matches read two colour roles a theme sets: `color.background.find.default` (`bg-find`, every match) and `color.background.find.selected` (`bg-find-selected`, the current one), per scheme in `defineTheme({ tokens: { schemes: { light: { color: { background: { find: { default, selected } } } } } } })`. Left alone they are the warning's pale wash and the warning tag's amber, which is what RichText drew before the roles existed. The current match keeps the warning tag's ink and the warning's edge, so a theme that moves it far from amber checks that ink against it."
           ],
           "keyboard": [
             {
@@ -25444,6 +26034,7 @@
             "A nested Text draws no padding or corners on a device, so a mention and inline code are their fill alone.",
             "A link opens with Linking.openURL unless the app passes `onLinkPress`.",
             "Inside Message, the words are one screen-reader stop (its accessible View): links and mentions in it are reached through the rotor's Links on iOS, not as stops of their own.",
+            "A custom emoji is an Image inside the paragraph's Text: a device sets it on the text's baseline, so it is the body's size (16), not its 22 line, and a paragraph that draws one is labelled with its words (:shipit: included), as a screen reader skips a picture inside a Text. React Native draws PNG, JPEG, GIF and WebP pictures, not SVG.",
             "Find matches read the same two roles as web and desktop, `bg-find` and `bg-find-selected` (through Uniwind, from the theme's tokens); the current match has no edge on a device, as a nested Text draws none."
           ],
           "gestures": [
@@ -26890,13 +27481,19 @@
           "props": {},
           "slots": ["children"],
           "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "Taller than the window",
+          "description": "A long list in SheetBody: the header and the footer stay, the body scrolls.",
+          "props": {},
+          "slots": ["children"]
         }
       ],
       "edgeCases": [
         {
           "title": "Taller than the window",
           "platforms": ["web", "desktop"],
-          "handling": "Only the body scrolls; the header and the footer stay in view."
+          "handling": "Only the body scrolls; the header and the footer stay in view. Long content goes inside SheetBody: put it straight into SheetContent and nothing scrolls. An element between SheetContent and SheetBody (a form, a wrapper) must be `flex flex-1 flex-col min-h-0` so it can shrink and the body can scroll."
         },
         {
           "title": "A window narrower than the sheet",
@@ -30737,7 +31334,7 @@
         "head": {
           "slot": "table-head",
           "element": "th",
-          "description": "A header cell (<th scope=\"col\">), a step recessed, sticky to the top of the region. Given a `sort` it is sortable: its label becomes a button with an arrow after it (before it for a column aligned to the end), and aria-sort is set.",
+          "description": "A header cell (<th scope=\"col\">), a step recessed, sticky to the top of the region. Given a `sort` it is sortable: its label becomes a button with an arrow after it (before it for a column aligned to the end), and aria-sort is set. With scope=\"row\" it is a row header: a <th scope=\"row\"> drawn as a body cell, with no sort.",
           "props": {
             "children": {
               "type": "node",
@@ -30754,6 +31351,13 @@
               "description": "The selection column's header: a fixed 40 wide, to hold a tick box.",
               "default": false,
               "platforms": ["web", "desktop"]
+            },
+            "scope": {
+              "type": "enum",
+              "description": "What the header names, and the attribute it sets. col, colgroup and rowgroup draw the column header: recessed, sticky, in the muted caption. row is a row header, the label that starts a row of a comparison or spec table: drawn as a body cell (not sticky, no fill, body type, the row's hover and selected fills; 36 tall in a dense table) and read as that row's header. A row header draws no sort control and sets no aria-sort: sort is ignored for it.",
+              "default": "col",
+              "sample": "row",
+              "options": ["col", "row", "colgroup", "rowgroup"]
             },
             "sort": {
               "type": "enum",
@@ -30808,10 +31412,18 @@
         "notes": [
           "A sortable TableHead carries aria-sort (ascending, descending or none) and holds a button with a visible focus ring. Announce the change yourself (DataTable says \"Sorted by ARR, descending\").",
           "A ticked row is told by its Checkbox, which is named for the row; the row itself carries no aria-selected, which a plain table does not support.",
-          "Colour is never the only signal: a sorted column has an arrow, a ticked row a ticked box."
+          "Colour is never the only signal: a sorted column has an arrow, a ticked row a ticked box.",
+          "A comparison or spec table starts each row with a TableHead scope=\"row\": it is the <th scope=\"row\"> a screen reader reads as the row's header when it reads each cell, so a figure is heard with its label. Keep the column headers (scope=\"col\") in the header row, with an empty or visually hidden label over the row-header column.",
+          "scope can be col, row, colgroup or rowgroup. Only row changes the look; the others set the attribute for a header that spans columns or rows."
         ]
       },
       "examples": [
+        {
+          "name": "Row headers",
+          "description": "A comparison table: each row starts with a row header (scope row), drawn as a body cell, and the columns are headed in the header row.",
+          "props": { "label": "Plans" },
+          "slots": ["children"]
+        },
         {
           "name": "Accounts",
           "description": "A header with a sortable name and a figure column sorted biggest first, and four rows.",
@@ -30839,6 +31451,13 @@
           "platforms": ["web", "desktop"]
         }
       ],
+      "edgeCases": [
+        {
+          "title": "A row header given `sort`",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "sort belongs to column headers: a row header draws no sort button and sets no aria-sort, whatever sort says. Sort a column from its own header."
+        }
+      ],
       "platforms": {
         "web": {
           "status": "ready",
@@ -30846,6 +31465,7 @@
           "import": "import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from \"@antfabric/ui-react/data\"",
           "notes": [
             "Shipped from the data subpath, with DataTable.",
+            "A row header is <TableHead scope=\"row\"> as the first cell of a body row: it follows the table's dense, the row's selected and last, and align and check, as a TableCell does.",
             "The header sticks to the top of the scroll region. A table that is as tall as its rows never scrolls the region, so it has nothing to stick to: pass maxHeight (or give the table a parent with a height) and the rows scroll under the header.",
             "A column is as wide as its widest cell. Wider than the region, the table scrolls sideways; the region is a keyboard stop, so the arrow keys scroll it.",
             "A ticked row is <TableRow selected> with a Checkbox in a check TableCell; the header's box is a check TableHead."
@@ -30882,7 +31502,8 @@
           "base": "Plain Views in a column and a row, with Uniwind classes from the phone's sheet; a sortable header is a Pressable. A table of data on the phone is DataTable's cards",
           "import": "import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from \"@antfabric/ui-react-native/data\"",
           "notes": [
-            "React Native has no table: a row is a flex row, a cell takes its share of it and a header cell is the muted caption. The web's sticky header, scroll region and `dense` have no meaning here and are not props."
+            "React Native has no table: a row is a flex row, a cell takes its share of it and a header cell is the muted caption. The web's sticky header, scroll region and `dense` have no meaning here and are not props.",
+            "A row header (scope=\"row\") draws as a body cell and takes the role rowheader. The other scopes keep the column header's look and set no role: React Native has no scope attribute, so the phone cannot tell colgroup or rowgroup from col."
           ],
           "gestures": [
             {

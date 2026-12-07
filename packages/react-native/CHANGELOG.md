@@ -1,5 +1,37 @@
 # @antfabric/ui-react-native
 
+## 2.11.0
+
+A minor release: suggestion lists in groups with a heading each, a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, a file's own picture on AttachmentCard, pinch to zoom in FileViewer on iOS, skin tones chosen on the emoji itself in the EmojiPicker, and a row header for Table, as on the web; the Formatting button passes the selection. A staged file that failed to upload now holds Send, and a Sheet or Drawer taller than the screen keeps its header on screen. The Composer keeps its text field on the phone (rich formatting is web and desktop only; the Formatting button is the phone's way).
+
+### Added
+
+- **`ComposerSuggestion.group`**: consecutive rows with the same `group` share one heading, each run announced as a group; with any `group`, the single heading is not drawn.
+- **Custom emoji pictures**: `EmojiItem.image` in the EmojiPicker (`emoji-picker-emoji-image`), a reaction's `image` in `ReactionPill`, and `RichText` `emoji` drawing a known `:name:` as its picture inside the paragraph (the body's size, so it sits on the line). Pass PNG, GIF or WebP: React Native's `Image` does not draw SVG.
+- **`FileViewer` `zoomable`** (default `false`, which draws exactly what it drew): on iOS the image pinches to zoom, from fitted to 400%, and is dragged while zoomed (React Native's ScrollView zoom; no new dependency); another file, or closing, starts fitted. Android's ScrollView has no zoom, so there the image stays fitted. The phone draws no zoom buttons, and **`FileViewerSlot`** is unchanged. A video still shows the no-preview state with Download on the phone: React Native has no video view and the kit adds no native player, so `FileViewerFile.poster` is not drawn there.
+- **`AttachmentCard` `thumbnail`** (default `""`, which draws exactly what it drew), as on the web: a ready file's own picture in the image card's frame, with the family's glyph on its corner and the size and type under the name ("184 MB · MP4"). The press keeps the file card's name (`fileOpenPhone`). A video's poster adds the play disc on a scrim and `duration` on its corner, and its press is named "Play {name}, {duration}" (`playName`). A file still uploading, paused or failed, a picture that will not load, and the staged chip draw as before; `downloadable` stays web and desktop only. **`Message`** forwards `Attachment.thumbnail`. Pass PNG, JPEG or WebP: `Image` does not draw SVG.
+- **Skin tones on the emoji** (`EmojiPicker`), as on the web: an emoji that comes in tones carries the corner mark (`emoji-picker-tone-mark`, hidden from VoiceOver and TalkBack) and is named for it ("thumbs up, has skin tones"). A long press on it, or its "Skin tone" accessibility action, opens its tones over the panel: a strip of the emoji in each tone, above it or below it where there is no room, the current one chosen (`emoji-picker-tones`, `emoji-picker-tones-option`; a radio group named by `skinTonesFor`, modal to VoiceOver). A tap on a tone calls `onSkinToneChange`, then `onEmojiSelect` with the emoji in it; a tap outside, Android's back or the escape gesture closes it. It pops in, and appears without motion under Reduce Motion. Holding and sliding onto a tone is not offered on the phone (the list scrolls under a moving finger): a tone is a second tap.
+- **`EmojiPicker` `classNames`** (with the type **`EmojiPickerSlot`**), as on the web.
+- **`Composer` `onFormatting(selection)`**: the Formatting button passes the field's selection, a **`ComposerSelection`** (`start` and `end` as offsets into `value`, and `text`, the words between), so an app can format the words the person selected and put the selection back through `fieldRef` (`setSelection`). A handler that takes no argument still works.
+- **`TableHead` `scope`** (the type **`TableHeadScope`**), as on the web: `scope="row"` draws the body cell's look and has the `rowheader` role. React Native has no scope attribute, so `colgroup` and `rowgroup` draw and read as a column header.
+- **`Attachment.error` and `Attachment.retryable`**, as on the web: the Composer and `Message` pass a file's own reason to its card (the staged chip shows it in place of "Didn't upload"), and offer Retry only when the app retries and the file is not `retryable: false`.
+
+### Changed (look)
+
+- **`EmojiPicker`**: each emoji that comes in skin tones now draws its corner mark. Nothing else moves.
+
+### Deprecated
+
+- **`useTheme().t.<key>`** for each theme key nothing reads since 2.0 (core's 2.11.0 notes) is `@deprecated`, naming what replaces it.
+
+### Fixed
+
+- **`FileViewer`**: its Buttons now centre on the cross axis: the header's buttons sit on the row's centre line, and the no-preview Download sits under the centred words.
+- **`NotificationItem`**: Clear (the swipe action and the accessibility action) is offered only when `onClear` is passed, a full swipe clears only with it, and a row with nothing to offer (read, no `onClear`) no longer swipes open. Mark read is unchanged.
+- **`Composer`**: a staged file with `status: "failed"` holds Send, as an upload does: a tap sends nothing, keeps the draft and says why, and the line under the box reads "Remove or retry the file that couldn't upload" ("Remove the file that couldn't upload" when none can be retried). Before, the message went without the file.
+- **`AttachmentCard`**: Retry is drawn only with a handler (`onRetry` or `onStatusChange`); it was drawn on every failed card and did nothing without one.
+- **`Sheet` and `Drawer` with content taller than the screen**: the panel now shrinks to the room under the screen's top padding and its body scrolls, so the header and footer stay on screen; before, the header was pushed above the top. A `tall` drawer and a short sheet draw as before.
+
 ## 2.10.0
 
 A minor release: the full emoji set in the EmojiPicker and the Composer's `:` suggestions, as on the web, named spacing classes and gaps, and FileViewer's detailed header. One type change may need a line in an app: `ComposerTrigger` gains `":"` (below).

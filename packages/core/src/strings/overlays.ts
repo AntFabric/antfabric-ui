@@ -57,15 +57,19 @@ export const overlays = {
     flags: "Flags",
     /** What EmojiPickerLoading says (without children) while a lazy set loads. */
     loading: "Loading emoji…",
-    /** The skin-tone chooser's accessible name (EmojiPickerSkinTone). */
+    /** The skin-tone chooser's accessible name (EmojiPickerSkinTone), and the phone's accessibility action that opens an emoji's tones. */
     skinTone: "Skin tone",
-    /** Each option of the skin-tone chooser, by name. */
+    /** Each tone by name: the options of the skin-tone chooser and of an emoji's tones. */
     skinToneDefault: "Default skin tone",
     skinToneLight: "Light skin tone",
     skinToneMediumLight: "Medium-light skin tone",
     skinToneMedium: "Medium skin tone",
     skinToneMediumDark: "Medium-dark skin tone",
     skinToneDark: "Dark skin tone",
+    /** An emoji's accessible name when it comes in skin tones: the grid marks it, and a long press, a right-click or Shift+F10 opens its tones. */
+    hasSkinTones: "{name}, has skin tones",
+    /** The name of the strip an emoji that comes in skin tones opens: the emoji in each tone. */
+    skinTonesFor: "Skin tones for {name}",
     /** What the list says when no emoji matches the search (EmojiPickerEmpty without children), and the announcement. */
     empty: "No emoji found",
     /** Said politely when the typing pauses and there are matches: how many (the empty state says its own words). */
