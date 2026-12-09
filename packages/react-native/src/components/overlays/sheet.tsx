@@ -7,6 +7,7 @@ import { Enter } from "../../lib/motion";
 import {
   SheetBody as BodyPart,
   SheetContent as ContentPart,
+  SideSheetContent as SidePart,
   SheetDescription as DescriptionPart,
   SheetFooter as FooterPart,
   SheetHeader as HeaderPart,
@@ -38,7 +39,7 @@ export interface SheetProps extends SheetNaming {
 
 /**
  * The phone's Sheet is the bottom sheet: the same job (a record's details, a short form) in the phone's idiom, rising from the bottom
- * and dragged down to dismiss. The app presents it (a `ThemeProvider portalHost`) or it is drawn where it is mounted.
+ * and dragged down to dismiss. A SheetContent at `side="left"` or `"right"` is a panel from that edge instead (a navigation drawer). The app presents it (a `ThemeProvider portalHost`) or it is drawn where it is mounted.
  */
 export function Sheet({ open, defaultOpen, onOpenChange, modal: _modal, children, strings, nativeID, accessibilityLabel }: SheetProps) {
   const s = useStrings("sheet", strings);
@@ -96,7 +97,10 @@ export function SheetOverlay({ children, style }: SheetOverlayProps) {
 }
 
 export interface SheetContentProps {
-  /** The web's edge; the phone's sheet always rises from the bottom. */
+  /**
+   * The edge it comes from. Left out, `bottom` or `top`: the bottom sheet. `left` or `right`: a panel the screen's height that slides in from
+   * that edge (left for a navigation drawer), closed by its backdrop, a drag towards its edge, Android's back and the ✕ in its SheetHeader.
+   */
   side?: SheetSide;
   /** The handle, the backdrop, a drag down, Android's back and the screen reader's escape close it. Off while something must be finished first. */
   dismissible?: boolean;
@@ -110,8 +114,9 @@ export interface SheetContentProps {
   testID?: string;
 }
 
-/** The bottom sheet, rising above the keyboard. */
-export function SheetContent({ side: _side, dismissible = true, showCloseButton: _close, ...rest }: SheetContentProps) {
+/** The bottom sheet, rising above the keyboard; at `side="left"` or `"right"`, the panel that slides in from that edge. */
+export function SheetContent({ side, dismissible = true, showCloseButton: _close, ...rest }: SheetContentProps) {
+  if (side === "left" || side === "right") return <SidePart side={side} dismissible={dismissible} {...rest} />;
   return <ContentPart role="dialog" lift dismissible={dismissible} keyboard={false} {...rest} />;
 }
 

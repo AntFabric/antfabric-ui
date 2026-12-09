@@ -1,5 +1,14 @@
 # @antfabric/ui-core
 
+## 2.12.0
+
+A minor release for the phone kit's navigation drawer.
+
+### Added
+
+- **`sheetSide`**: the classes of the phone's Sheet at `side="left"` or `"right"` (the scrim's row, the backdrop, the panel and its two insets).
+- **`mobileHeaderSpec`** has the slot `mobile-header-leading`: a main header's leading action and its large title.
+
 ## 2.11.0
 
 A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses; suggestion groups, custom emoji pictures and a file's own picture in the shared types; what FileViewer needs to play video and zoom images; what the EmojiPicker needs to offer skin tones on the emoji; a failed upload's own reason; the Table's row header; and the theme keys nothing reads since 2.0, deprecated with what replaces each.

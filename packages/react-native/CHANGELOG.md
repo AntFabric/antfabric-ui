@@ -1,5 +1,18 @@
 # @antfabric/ui-react-native
 
+## 2.12.0
+
+A minor release: a menu button at the start of `MobileHeader`, and a `Sheet` that slides in from the left or the right edge, so a phone app can have a navigation drawer.
+
+### Added
+
+- **`MobileHeader` `leadingAction`**: one `IconActionItem` drawn as a 40pt ghost button before the large title of a `main` header, at the start edge (`mobile-header-leading` holds it and the title). A press calls `onAction` with it, as an action's does. Left out, the header draws exactly what it drew. A `pushed` header's start stays its back control. Register the icon you pass (`registerIcons({ Menu })`): the kit's registry holds only the icons it draws itself.
+- **`SheetContent` `side="left"` and `side="right"`**: a panel the screen's height that slides in from that edge over the scrim, 320 wide and never more than five sixths of the screen (another width through `className`). The backdrop beside it, a drag towards its edge, Android's back, the screen reader's escape and the ✕ in its `SheetHeader` close it; it has no handle, its `SheetBody` takes the height the header and the footer leave, and it keeps the status bar's height clear above its content and the home indicator's under it (a taller top inset: pad it through `style`). It appears and goes without the slide under Reduce Motion. Under a right-to-left layout (`I18nManager`) the edges mirror, as React Native's rows do.
+
+### Changed (behaviour)
+
+- **`SheetContent` `side`** was accepted and ignored on the phone, which always drew the bottom sheet. `left` and `right` now draw the side panel. Left out, `bottom` and `top` still draw the bottom sheet. An app that shares one `<SheetContent side="right">` between the web and the phone and wants the bottom sheet on the phone leaves `side` out there.
+
 ## 2.11.0
 
 A minor release: suggestion lists in groups with a heading each, a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, a file's own picture on AttachmentCard, pinch to zoom in FileViewer on iOS, skin tones chosen on the emoji itself in the EmojiPicker, and a row header for Table, as on the web; the Formatting button passes the selection. A staged file that failed to upload now holds Send, and a Sheet or Drawer taller than the screen keeps its header on screen. The Composer keeps its text field on the phone (rich formatting is web and desktop only; the Formatting button is the phone's way).

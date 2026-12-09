@@ -37,6 +37,8 @@ export interface MobileHeaderProps extends RootProps {
   identity?: AvatarIdentity;
   /** A 40pt control each, `icon` and `label` (its accessible name); `badge` is a coral count. Before the photo on a main header, after the title on a pushed one. Two at most on a pushed one; more go behind ⋮. */
   actions?: IconActionItem[];
+  /** Main only: one 40pt control before the large title, at the start edge (a menu button that opens the navigation). `icon` and `label` (its accessible name), as an action; a press calls `onAction` with it. A pushed header's start is its back control. */
+  leadingAction?: IconActionItem;
   /** platform centres a pushed title on iOS and starts it on Android. */
   titleAlign?: MobileHeaderTitleAlign;
   /** Draws a picture of the OS status bar above, to show the safe area the header sits under. A real app has the system's own: leave it off, and pad the header by the device's top inset yourself. */
@@ -46,7 +48,7 @@ export interface MobileHeaderProps extends RootProps {
   /** A one-line status under the header while the socket is not connected. */
   connection?: MobileHeaderConnection;
   onBack?: () => void;
-  /** An action was pressed. */
+  /** An action was pressed: one of `actions`, or `leadingAction`. */
   onAction?: (action: IconActionItem) => void;
   onProfile?: () => void;
   /** Classes over the header's root, merged over its own (through Uniwind). */
@@ -74,6 +76,7 @@ export function MobileHeader({
   avatarSrc = "",
   identity = "ink",
   actions = [],
+  leadingAction,
   titleAlign = "platform",
   statusBar = false,
   clock = "9:41",
@@ -141,10 +144,23 @@ export function MobileHeader({
     </>
   );
 
-  const buttons = actions.map((a) => <Button size="icon" variant="ghost" accessibilityLabel={a.badge ? str("labelWithUnread", { label: a.label, count: a.badge }) : a.label} onPress={() => onAction?.(a)} key={a.key} disabled={a.disabled}>
+  const action = (a: IconActionItem) => <Button size="icon" variant="ghost" accessibilityLabel={a.badge ? str("labelWithUnread", { label: a.label, count: a.badge }) : a.label} onPress={() => onAction?.(a)} key={a.key} disabled={a.disabled}>
     <Icon name={a.icon} />
     <Badge count={a.badge} max={9} className={buttonBadgeClass} />
-  </Button>);
+  </Button>;
+  const buttons = actions.map(action);
+  const largeTitle = (
+    <Text
+      testID={partId(testID, "mobile-header", "largeTitle")}
+      {...slotProps("mobile-header-large-title")}
+      accessibilityRole="header"
+      numberOfLines={1}
+      maxFontSizeMultiplier={fontScale.chrome}
+      className={p["mobile-header-large-title"]}
+    >
+      {title}
+    </Text>
+  );
 
   return (
     <View testID={partId(testID, "mobile-header", "root")} {...slotProps("mobile-header")} {...rootProps(rest)} className={nativeClasses(p["mobile-header"], className)} style={style}>
@@ -195,16 +211,14 @@ export function MobileHeader({
           </>
         ) : (
           <>
-            <Text
-              testID={partId(testID, "mobile-header", "largeTitle")}
-              {...slotProps("mobile-header-large-title")}
-              accessibilityRole="header"
-              numberOfLines={1}
-              maxFontSizeMultiplier={fontScale.chrome}
-              className={p["mobile-header-large-title"]}
-            >
-              {title}
-            </Text>
+            {leadingAction ? (
+              <View testID={partId(testID, "mobile-header", "leading")} {...slotProps("mobile-header-leading")} className={p["mobile-header-leading"]}>
+                {action(leadingAction)}
+                {largeTitle}
+              </View>
+            ) : (
+              largeTitle
+            )}
             <View {...slotProps("mobile-header-main-actions")} className={p["mobile-header-main-actions"]}>
               {buttons}
               {userName ? (

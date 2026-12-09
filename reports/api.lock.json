@@ -1,5 +1,5 @@
 {
-  "version": "2.11.0",
+  "version": "2.12.0",
   "tokens": {
     "agentSteps.iconSize": "dimension component deprecated",
     "agentSteps.markerSize": "dimension component internal deprecated",
@@ -1076,6 +1076,7 @@
       "separatorSpec",
       "sessionStatePhone",
       "sessionStateSpec",
+      "sheetSide",
       "sheetSpec",
       "sideColumnSpec",
       "sidePanelSheet",

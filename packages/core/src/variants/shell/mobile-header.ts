@@ -15,6 +15,8 @@ import type { VariantSpec } from "../../variants";
  *   (`-ml-15`, `-ml-1.75`). `-clock`, `-sys-icons`: the status bar's words and the row of its three icons (`-sys-icon`, drawn by the glyph's own size and ink).
  * - `mobile-header-header`: the row, at least 52 tall under a 12 inset. `-title-centre`: a pushed title laid over the row between the back control and the
  *   actions (96 clear on both sides); `-title-block` is the start-aligned title's column. `-title-line`: the glyph and the title. `-title-glyph`, `-title`, `-subtitle`.
+ * - `mobile-header-leading`: a main header's leading action (a menu button) and its large title, 4 apart; the button's own padding sits in the row's
+ *   gutter (`-ml-3`), as a pushed row's back control does. Drawn only with a `leadingAction`.
  * - `mobile-header-large-title`: the main header's 28pt title, 40 of line. `-main-actions`: the actions and the photo, 8 apart. `-me`: the photo's
  *   round hairline button, dimmed while pressed. `-spacer`: what pushes a centred title's actions to the end.
  * - `mobile-header-connection`: the status line under the row; `-connection-icon` (a spinner while connecting) and `-connection-text`.
@@ -36,6 +38,7 @@ export const mobileHeaderSpec = {
     "mobile-header-title": "shrink mobile:min-w-0 font-sans text-title font-semibold text-foreground-strong",
     "mobile-header-subtitle": "max-w-full font-sans text-caption font-medium text-foreground-faint",
     "mobile-header-large-title": "shrink mobile:min-w-0 font-sans text-size-h1 leading-10 font-semibold text-foreground-strong",
+    "mobile-header-leading": "flex flex-row items-center gap-1 shrink mobile:min-w-0 -ml-3",
     "mobile-header-main-actions": "flex flex-row items-center gap-2",
     "mobile-header-me": "rounded-circle border border-solid border-border active:opacity-70",
     "mobile-header-spacer": "flex-1",

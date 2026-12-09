@@ -339,6 +339,28 @@ import { WorkspaceShell } from "@antfabric/ui-react/templates";                 
 
 The phone has the same names from `@antfabric/ui-react-native`, minus what a phone has no use for (`Kbd`, `Tooltip`, `HoverCard`, `Breadcrumb`, `NavigationMenu`, `Menubar`, `NavRail`, `TitleBar`, `WebTopBar`, `AppMenuBar`, `TrayMenu`, `MessageActions`) and plus `SwipeRow` (root), `TabBar` and `MobileHeader` (`./shell`). Each component's page in the catalogue, and `platforms.<p>.import` in `/components.json`, give its exact import line.
 
+**A navigation drawer on the phone.** `MobileHeader` takes a `leadingAction` (an `IconActionItem`, drawn before a main header's large title) and reports its press through `onAction`; a `Sheet` whose `SheetContent` is at `side="left"` slides in from the left edge, the screen's height:
+
+```tsx
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetBody, registerIcons } from "@antfabric/ui-react-native";
+import { MobileHeader } from "@antfabric/ui-react-native/shell";
+import { Menu } from "lucide-react-native";
+
+registerIcons({ Menu }); // once, at start-up
+
+const [open, setOpen] = useState(false);
+
+<MobileHeader title="Messages" leadingAction={{ key: "menu", icon: "menu", label: "Menu" }} onAction={(a) => a.key === "menu" && setOpen(true)} />
+<Sheet open={open} onOpenChange={setOpen}>
+  <SheetContent side="left">
+    <SheetHeader><SheetTitle>Workspace</SheetTitle></SheetHeader>
+    <SheetBody>{/* the destinations */}</SheetBody>
+  </SheetContent>
+</Sheet>
+```
+
+It needs the outermost `ThemeProvider portalHost`, as every overlay does. Its backdrop, a drag towards its edge, Android's back and the ✕ close it. `side="right"` is the same panel from the right; left out, the phone draws its bottom sheet.
+
 Things to know:
 
 - **A component is its parts.** `<Dialog><DialogTrigger asChild><Button>Open</Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>…</DialogTitle></DialogHeader>…</DialogContent></Dialog>`. Content is `children`: a Button's words, an `<Icon name="send" />` before them, a `<Kbd keys="Mod+Enter" />` after; a list is its item parts (`<SelectItem value="a">A</SelectItem>`). A field is a `Field` with `FieldLabel`, `FieldDescription` and `FieldError` around the control.

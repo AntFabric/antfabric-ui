@@ -345,6 +345,7 @@
     "notification-item/desktop": "Fixed: Clear is drawn only when the app passes `onClear`, and the hover bar only when it holds an action, so a row with no handler no longer shows a control that does nothing",
     "notification-item/desktop#neutral": "Fixed: Clear is drawn only when the app passes `onClear`, and the hover bar only when it holds an action, so a row with no handler no longer shows a control that does nothing",
     "notification-item/desktop~look": "Fixed: Clear is drawn only when the app passes `onClear`, and the hover bar only when it holds an action, so a row with no handler no longer shows a control that does nothing",
-    "sheet": "Catalogue sample only: a new example, Taller than the window, draws a long list in SheetBody on every platform; no component code or class of an existing render changes."
+    "sheet": "Catalogue sample only: a new example, Taller than the window, draws a long list in SheetBody on every platform; no component code or class of an existing render changes. A gap an app reported (the phone had no panel from the left): on the phone SheetContent at side left or right is a panel from that edge, drawn by two new phone examples; every existing render keeps its markup.",
+    "mobile-header": "A gap an app reported (no control at the start of a main header for a menu button): leadingAction, drawn by one new example, Menu button; every existing render keeps its markup."
   }
 }

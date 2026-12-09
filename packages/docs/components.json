@@ -20671,7 +20671,7 @@
         "root": {
           "slot": "mobile-header",
           "element": "div",
-          "description": "The phone screen's top: the OS status bar picture, then a large title with the actions and your photo, or a back control, a title and the actions, then a connection line. Drawn from its own data-slots (mobile-header-status-bar, -island, -punch-hole, -clock, -sys-icons, -header, -title-centre, -title-block, -title-line, -title-glyph, -title, -subtitle, -large-title, -main-actions, -me, -spacer, -connection, -connection-icon, -connection-text).",
+          "description": "The phone screen's top: the OS status bar picture, then a large title with the actions and your photo, or a back control, a title and the actions, then a connection line. Drawn from its own data-slots (mobile-header-status-bar, -island, -punch-hole, -clock, -sys-icons, -header, -title-centre, -title-block, -title-line, -title-glyph, -title, -subtitle, -large-title, -leading, -main-actions, -me, -spacer, -connection, -connection-icon, -connection-text).",
           "required": true,
           "props": {
             "variant": {
@@ -20709,6 +20709,10 @@
               "description": "IconActionItem: { key, icon, label, badge?, disabled? } for each 40pt control: before the photo on a main header, after the title on a pushed one. A badge is a coral count (9+ at most). Two at most on a pushed header; more go behind ⋮.",
               "default": [],
               "sample": [{ "key": "notifications", "icon": "bell", "label": "Notifications", "badge": 3 }]
+            },
+            "leadingAction": {
+              "type": "object",
+              "description": "Main only. IconActionItem: one 40pt control before the large title, at the start edge: a menu button that opens the navigation (a Sheet at `side=\"left\"`). A press calls onAction with it. A pushed header's start is its back control."
             },
             "titleAlign": {
               "type": "enum",
@@ -20754,6 +20758,11 @@
       "states": ["pressed"],
       "examples": [
         { "name": "Messages tab", "props": {} },
+        {
+          "name": "Menu button",
+          "description": "A leading action before the large title: the menu button that opens the navigation from the left.",
+          "props": { "leadingAction": { "key": "menu", "icon": "menu", "label": "Menu" } }
+        },
         {
           "name": "Nothing unread",
           "props": { "actions": [{ "key": "notifications", "icon": "bell", "label": "Notifications" }] }
@@ -27385,10 +27394,8 @@
           "props": {
             "side": {
               "type": "enum",
-              "description": "The edge it slides in from: right for details and forms, left for a navigation drawer (1.2's end and start), top and bottom for a tray.",
-              "default": "right",
-              "options": ["top", "right", "bottom", "left"],
-              "platforms": ["web", "desktop"]
+              "description": "The edge it slides in from: right for details and forms, left for a navigation drawer (1.2's end and start), top and bottom for a tray. Left out, web and desktop draw it at the right, and the phone draws its bottom sheet. On the phone left and right are a panel the screen's height from that edge; top draws the bottom sheet.",
+              "options": ["top", "right", "bottom", "left"]
             },
             "showCloseButton": {
               "type": "boolean",
@@ -27483,6 +27490,20 @@
           "platforms": ["web", "desktop"]
         },
         {
+          "name": "Navigation drawer on the phone",
+          "description": "From the left edge, the screen's height: what a menu button in the MobileHeader opens.",
+          "props": {},
+          "slots": ["children"],
+          "platforms": ["mobile"]
+        },
+        {
+          "name": "From the right on the phone",
+          "description": "The same panel from the right edge.",
+          "props": {},
+          "slots": ["children"],
+          "platforms": ["mobile"]
+        },
+        {
           "name": "Taller than the window",
           "description": "A long list in SheetBody: the header and the footer stay, the body scrolls.",
           "props": {},
@@ -27509,6 +27530,16 @@
           "title": "Something must be finished first",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "With `dismissible` off on SheetContent, Esc and the scrim do nothing and the ✕ is disabled (the phone draws none); the footer's actions close it."
+        },
+        {
+          "title": "The status bar and the home indicator",
+          "platforms": ["mobile"],
+          "handling": "A panel at the left or the right is the screen's height: it keeps the status bar's height clear above its content and the home indicator's under it, as the bottom sheet keeps the home inset. The kit does not read the device's insets; a device whose top inset is taller pads SheetContent through `style`."
+        },
+        {
+          "title": "Right-to-left on the phone",
+          "platforms": ["mobile"],
+          "handling": "React Native mirrors rows under a right-to-left layout (I18nManager), so `side=\"left\"` is the start edge there: the panel, its slide and the drag that closes it mirror together."
         }
       ],
       "platforms": {
@@ -27532,7 +27563,7 @@
         },
         "mobile": {
           "status": "partial",
-          "base": "The Drawer's hosted bottom sheet with the sheet's parts: the title row with the ✕, the description at the top of the body and the footer under it; `side` is the web's. The sheet is dragged down to dismiss",
+          "base": "The Drawer's hosted bottom sheet with the sheet's parts: the title row with the ✕, the description at the top of the body and the footer under it; dragged down to dismiss. At `side=\"left\"` or `\"right\"` it is a panel the screen's height that slides in from that edge instead (a navigation drawer from the left, opened by MobileHeader's `leadingAction`): no handle, 320 wide and never more than five sixths of the screen, closed by its backdrop, a drag towards its edge, Android's back and the ✕ in its SheetHeader",
           "import": "import { Sheet } from \"@antfabric/ui-react-native\"",
           "alternative": "Drawer",
           "notes": [
@@ -27540,7 +27571,7 @@
           ]
         }
       },
-      "related": ["dialog", "drawer", "popover"]
+      "related": ["dialog", "drawer", "popover", "mobile-header"]
     },
     "side-column": {
       "id": "side-column",

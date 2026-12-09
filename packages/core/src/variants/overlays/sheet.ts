@@ -34,3 +34,24 @@ export const sheetSpec = {
   },
   defaultVariants: { side: "right" },
 } as const satisfies VariantSpec;
+
+/**
+ * The phone's Sheet at `side="left"` or `side="right"`: a panel the screen's height that slides in from that edge over the scrim (a
+ * navigation drawer from the left). The bottom sheet's parts (`drawerSheet`) draw inside it; what is its own is here. What stays a style
+ * there: the panel's slide and drag (`translateX`) and the picture's frame.
+ *
+ * - `root`: the scrim, a row with the panel at its start (`rootRight` puts it at the end); `backdrop`: the tap-away area beside the panel.
+ * - `sheet`: the panel, 320 wide and never more than five sixths of the screen, so the backdrop keeps room for a thumb; another width through
+ *   `className`.
+ * - `top`: the status bar's inset above the content; `home`: the home inset under it.
+ */
+export const sheetSide = {
+  slots: {
+    root: "flex-row bg-scrim",
+    rootRight: "flex-row-reverse",
+    backdrop: "flex-1",
+    sheet: "w-80 max-w-5/6 bg-card px-gutter-pane pb-5",
+    top: "h-status-bar",
+    home: "h-home-indicator",
+  },
+} as const satisfies VariantSpec;

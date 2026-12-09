@@ -1,5 +1,9 @@
 # @antfabric/ui-react
 
+## 2.12.0
+
+No change to the web and desktop kit: released with the phone kit's 2.12.0 (a menu button in `MobileHeader` and a `Sheet` from the left or the right on the phone).
+
 ## 2.11.0
 
 A minor release: the Composer's field is a rich-text editor on web and desktop (formatting shows as it is typed, mentions are pills, and an editor handle gives the app every format as a command), suggestion lists in groups with a heading each, a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, FileViewer plays video and zooms images, a file's own picture on AttachmentCard, skin tones chosen on the emoji itself in the EmojiPicker, and a row header for Table. A staged file that failed to upload now holds Send. The value is still the same Markdown string, so nothing an app stores changes. A few Composer changes may need a line in an app (below).

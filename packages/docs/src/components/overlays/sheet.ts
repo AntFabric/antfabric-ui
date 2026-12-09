@@ -102,7 +102,7 @@ const docs: ComponentDocs = {
       required: true,
       description: "The panel on its scrim, in the portal. Focus moves in when it opens, Tab stays inside, and focus goes back where it was when it closes. Its width is the semantic w-sheet (480); another through className. A narrower window draws it full width.",
       props: {
-        side: { type: "enum", options: ["top", "right", "bottom", "left"], default: "right", platforms: ["web", "desktop"], description: "The edge it slides in from: right for details and forms, left for a navigation drawer (1.2's end and start), top and bottom for a tray." },
+        side: { type: "enum", options: ["top", "right", "bottom", "left"], description: "The edge it slides in from: right for details and forms, left for a navigation drawer (1.2's end and start), top and bottom for a tray. Left out, web and desktop draw it at the right, and the phone draws its bottom sheet. On the phone left and right are a panel the screen's height from that edge; top draws the bottom sheet." },
         showCloseButton: { type: "boolean", default: true, description: "Draws the ✕ at the end of the SheetHeader (1.2's showClose). On the phone a sheet with no header has no ✕: it has its handle, a drag down, the backdrop and back." },
         dismissible: { type: "boolean", default: true, description: "✕, Esc and a press on the scrim close it. Off while something must be finished first." },
         "aria-label": { type: "string", platforms: ["web", "desktop"], description: "The panel's accessible name when it has no title (a navigation drawer: \"Menu\")." },
@@ -173,7 +173,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "partial",
-      base: "The Drawer's hosted bottom sheet with the sheet's parts: the title row with the ✕, the description at the top of the body and the footer under it; `side` is the web's. The sheet is dragged down to dismiss",
+      base: "The Drawer's hosted bottom sheet with the sheet's parts: the title row with the ✕, the description at the top of the body and the footer under it; dragged down to dismiss. At `side=\"left\"` or `\"right\"` it is a panel the screen's height that slides in from that edge instead (a navigation drawer from the left, opened by MobileHeader's `leadingAction`): no handle, 320 wide and never more than five sixths of the screen, closed by its backdrop, a drag towards its edge, Android's back and the ✕ in its SheetHeader",
       import: "import { Sheet } from \"@antfabric/ui-react-native\"",
       alternative: "Drawer",
       notes: ["The ✕ is drawn in the SheetHeader: a sheet with no header has its handle (named Dismiss) and the drag down instead."],
@@ -200,6 +200,18 @@ const docs: ComponentDocs = {
       props: { children: sheetScene({ side: "left", className: "w-71", label: "Menu", showClose: false, body: nav }) },
     },
     {
+      name: "Navigation drawer on the phone",
+      description: "From the left edge, the screen's height: what a menu button in the MobileHeader opens.",
+      platforms: ["mobile"],
+      props: { children: sheetScene({ side: "left", title: "AntFabric", body: nav }) },
+    },
+    {
+      name: "From the right on the phone",
+      description: "The same panel from the right edge.",
+      platforms: ["mobile"],
+      props: { children: sheetScene({ side: "right", title: "Grace Hopper", subtitle: "grace@demo.test", body: details, footer: actions }) },
+    },
+    {
       name: "Taller than the window",
       description: "A long list in SheetBody: the header and the footer stay, the body scrolls.",
       props: { children: sheetScene({ title: "Notifications", subtitle: "Everything since Monday", body: notifications, footer: actions }) },
@@ -222,8 +234,18 @@ const docs: ComponentDocs = {
       platforms: ["web", "desktop", "mobile"],
       handling: "With `dismissible` off on SheetContent, Esc and the scrim do nothing and the ✕ is disabled (the phone draws none); the footer's actions close it.",
     },
+    {
+      title: "The status bar and the home indicator",
+      platforms: ["mobile"],
+      handling: "A panel at the left or the right is the screen's height: it keeps the status bar's height clear above its content and the home indicator's under it, as the bottom sheet keeps the home inset. The kit does not read the device's insets; a device whose top inset is taller pads SheetContent through `style`.",
+    },
+    {
+      title: "Right-to-left on the phone",
+      platforms: ["mobile"],
+      handling: "React Native mirrors rows under a right-to-left layout (I18nManager), so `side=\"left\"` is the start edge there: the panel, its slide and the drag that closes it mirror together.",
+    },
   ],
-  related: ["dialog", "drawer", "popover"],
+  related: ["dialog", "drawer", "popover", "mobile-header"],
 };
 
 export default docs;

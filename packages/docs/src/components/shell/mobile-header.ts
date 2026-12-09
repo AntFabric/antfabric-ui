@@ -14,7 +14,7 @@ const docs: ComponentDocs = {
     root: {
       slot: "mobile-header",
       element: "div",
-      description: "The phone screen's top: the OS status bar picture, then a large title with the actions and your photo, or a back control, a title and the actions, then a connection line. Drawn from its own data-slots (mobile-header-status-bar, -island, -punch-hole, -clock, -sys-icons, -header, -title-centre, -title-block, -title-line, -title-glyph, -title, -subtitle, -large-title, -main-actions, -me, -spacer, -connection, -connection-icon, -connection-text).",
+      description: "The phone screen's top: the OS status bar picture, then a large title with the actions and your photo, or a back control, a title and the actions, then a connection line. Drawn from its own data-slots (mobile-header-status-bar, -island, -punch-hole, -clock, -sys-icons, -header, -title-centre, -title-block, -title-line, -title-glyph, -title, -subtitle, -large-title, -leading, -main-actions, -me, -spacer, -connection, -connection-icon, -connection-text).",
       required: true,
       props: {
         variant: {
@@ -59,6 +59,10 @@ const docs: ComponentDocs = {
           default: [],
           sample: MOBILE_HEADER_ACTIONS,
           description: "IconActionItem: { key, icon, label, badge?, disabled? } for each 40pt control: before the photo on a main header, after the title on a pushed one. A badge is a coral count (9+ at most). Two at most on a pushed header; more go behind ⋮.",
+        },
+        leadingAction: {
+          type: "object",
+          description: "Main only. IconActionItem: one 40pt control before the large title, at the start edge: a menu button that opens the navigation (a Sheet at `side=\"left\"`). A press calls onAction with it. A pushed header's start is its back control.",
         },
         titleAlign: {
           type: "enum",
@@ -159,6 +163,14 @@ const docs: ComponentDocs = {
   examples: [
     {
       name: "Messages tab",
+      width: 393,
+    },
+    {
+      name: "Menu button",
+      description: "A leading action before the large title: the menu button that opens the navigation from the left.",
+      props: {
+        leadingAction: { key: "menu", icon: "menu", label: "Menu" },
+      },
       width: 393,
     },
     {

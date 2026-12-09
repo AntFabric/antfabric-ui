@@ -10,8 +10,8 @@
  *   answered (`dismissible={false}`). The footer draws the action first and Cancel under it, where the thumb rests, each full width.
  */
 import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
-import { AccessibilityInfo, Animated, Dimensions, Easing, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, Text, View, findNodeHandle, StyleSheet, type GestureResponderHandlers, type ViewStyle } from "react-native";
-import { alertDialogSheet, defineVariants, dialogSheet, drawerSheet, type NativeTokens } from "@antfabric/ui-core";
+import { AccessibilityInfo, Animated, Dimensions, Easing, I18nManager, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, Text, View, findNodeHandle, StyleSheet, type GestureResponderHandlers, type ViewStyle } from "react-native";
+import { alertDialogSheet, defineVariants, dialogSheet, drawerSheet, sheetSide, type NativeTokens } from "@antfabric/ui-core";
 import { PortalHostContext, useTheme } from "../theme";
 import { Portal, useRootContext } from "../primitives/dialog";
 import { announce, useBackHandler } from "./a11y";
@@ -21,6 +21,8 @@ import { Enter as Entering, reducedMotion } from "./motion";
 
 /** The entrance, with Uniwind reading its `className` (the scrim and the sheet are Animated views). */
 const Enter = withUniwind(Entering);
+/** The side panel, with Uniwind reading its `className`: its slide is the finger's, so it is an Animated view of its own. */
+const Slide = withUniwind(Animated.View);
 import { PartClasses, slotProps } from "./part-classes";
 import { partId } from "./root-props";
 import { stretch } from "./layout";
@@ -88,6 +90,7 @@ const frame = StyleSheet.create({
   keyboard: { height: 291 }, /* structural: stage: the height of the iPhone keyboard the demo stands in for */
   drawer: { alignSelf: "flex-start", width: 375, maxWidth: "100%", justifyContent: "flex-end", paddingTop: 96 }, /* structural: stage: a 375pt phone frame and room above the drawer */
   drawerTall: { height: 740, paddingTop: 119 }, /* structural: stage: a tall drawer stops under the screen's header row (y 119 on an 852pt iPhone) */
+  side: { alignSelf: "flex-start", width: 375, maxWidth: "100%", height: 740 }, /* structural: stage: a 375pt phone frame the height of a screen, for a panel that takes an edge */
   fill: { flex: 1 },
   shrink: { flexShrink: 1 },
 });
@@ -273,6 +276,122 @@ export function SheetContent({ role, lift, dismissible, keyboard, tall = false, 
           <Text testID={partId(testID, id, "keyboardLabel")} {...slotProps(`${id}-keyboard-label`)} className={c.keyboardLabel}>{words.keyboard}</Text>
         </View>
       ) : null}
+    </Enter>
+  );
+  return hosted ? <Portal>{drawn}</Portal> : drawn;
+}
+
+export interface SideSheetContentOptions {
+  /** The edge the panel takes. Under a right-to-left layout (`I18nManager`) the row mirrors, and the slide with it. */
+  side: "left" | "right";
+  dismissible: boolean;
+  accessibilityLabel?: string;
+  testID?: string;
+  style?: ViewStyle;
+  className?: string;
+  children?: ReactNode;
+}
+
+const edge = defineVariants(sheetSide, { merge: nativeClasses })();
+
+/**
+ * The Sheet at a side: a panel the screen's height that slides in from the left or the right edge over the scrim (a navigation drawer).
+ * The backdrop beside it, a drag towards its edge, Android's back and the screen reader's escape close it; the ✕ is the SheetHeader's.
+ * It has no handle (that is the bottom sheet's), and its body takes the height the header and the footer leave. Into the host when there
+ * is one, else in place in a phone-sized frame.
+ */
+export function SideSheetContent({ side, dismissible, accessibilityLabel, testID, style, className, children }: SideSheetContentOptions) {
+  const id = useContext(SheetIdContext);
+  const words = useContext(SheetWordsContext);
+  const naming = useContext(SheetNamingContext);
+  const hosted = useContext(PortalHostContext);
+  const { t } = useTheme();
+  const { open, onOpenChange } = useRootContext();
+  // Which way is off-screen: left is negative, and a mirrored row (RTL) swaps the edges.
+  const sign = (side === "left" ? -1 : 1) * (I18nManager.isRTL ? -1 : 1);
+  const away = () => sign * Dimensions.get("window").width;
+  const slide = useRef(new Animated.Value(open && !reducedMotion() ? away() : 0)).current;
+  const curve = Easing.bezier(0.16, 1, 0.3, 1);
+  const arrive = () => Animated.timing(slide, { toValue: 0, duration: t.motion.duration.slow, easing: curve, useNativeDriver: false }).start();
+  const spring = () => Animated.spring(slide, { toValue: 0, useNativeDriver: false, bounciness: 0 }).start();
+  const leaving = useRef(false);
+  const openRef = useRef(open);
+  openRef.current = open;
+  // The ✕, the backdrop, a drag and Back slide the panel off its edge, then dismiss; reduced motion just closes.
+  const close = () => {
+    if (reducedMotion() || leaving.current) {
+      onOpenChange(false);
+      return;
+    }
+    leaving.current = true;
+    slide.stopAnimation();
+    Animated.timing(slide, { toValue: away(), duration: t.motion.duration.slow, easing: curve, useNativeDriver: false }).start(() => {
+      leaving.current = false;
+      onOpenChange(false);
+      // An app that kept it open (a controlled `open` it did not change) gets the panel back.
+      requestAnimationFrame(() => {
+        if (openRef.current) spring();
+      });
+    });
+  };
+  useBackHandler(open && dismissible ? close : undefined);
+
+  const closeRef = useRef(close);
+  closeRef.current = close;
+  const dismissibleRef = useRef(dismissible);
+  dismissibleRef.current = dismissible;
+  const signRef = useRef(sign);
+  signRef.current = sign;
+  // A drag towards the panel's edge moves it with the finger; a drag up or down is the body's scroll.
+  const pan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => dismissibleRef.current && g.dx * signRef.current > 4 && Math.abs(g.dx) > Math.abs(g.dy),
+      onPanResponderMove: (_, g) => slide.setValue(signRef.current * Math.max(0, g.dx * signRef.current)),
+      onPanResponderRelease: (_, g) => {
+        if (g.dx * signRef.current > DISMISS_AT || g.vx * signRef.current > FLING) closeRef.current();
+        else spring();
+      },
+      onPanResponderTerminate: () => spring(),
+    }),
+  ).current;
+
+  // It slides in each time it opens, from off its edge.
+  useEffect(() => {
+    if (!open || reducedMotion()) return;
+    slide.setValue(away());
+    arrive();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  if (!open) return null;
+  const drawn = (
+    <Enter testID={partId(testID, id, "root")} {...slotProps(`${id}-overlay`)} motion="fade" className={cn(edge.root, side === "right" && edge.rootRight)} style={[frame.side, hosted && frame.screen]}>
+      <Slide
+        testID={partId(testID, id, "sheet")}
+        {...slotProps(`${id}-content`)}
+        role="dialog"
+        aria-modal
+        accessibilityViewIsModal
+        nativeID={naming.nativeID}
+        accessibilityLabel={naming.accessibilityLabel ?? accessibilityLabel ?? titleOf(children)}
+        onAccessibilityEscape={() => dismissible && close()}
+        className={cn(edge.sheet, className)}
+        style={[style, { transform: [{ translateX: slide }] }]}
+        {...pan.panHandlers}
+      >
+        <View testID={partId(testID, id, "top")} {...slotProps(`${id}-top`)} className={edge.top} />
+        {/* The host draws this outside the Sheet's own tree, so what its parts read (whose parts they are, the words) is given again here. */}
+        <SheetIdContext.Provider value={id}>
+          <SheetWordsContext.Provider value={words}>
+            <DismissContext.Provider value={dismissible}>
+              <CloseContext.Provider value={close}>
+                <DrawerFlagsContext.Provider value={{ largeTitle: false, tall: true }}>{children}</DrawerFlagsContext.Provider>
+              </CloseContext.Provider>
+            </DismissContext.Provider>
+          </SheetWordsContext.Provider>
+        </SheetIdContext.Provider>
+        <View testID={partId(testID, id, "home")} {...slotProps(`${id}-home`)} className={edge.home} />
+      </Slide>
+      {hosted ? <Pressable testID={partId(testID, id, "backdrop")} accessible={false} className={edge.backdrop} onPress={() => dismissible && close()} /> : null}
     </Enter>
   );
   return hosted ? <Portal>{drawn}</Portal> : drawn;
