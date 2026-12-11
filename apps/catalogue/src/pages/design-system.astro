@@ -1,0 +1,159 @@
+---
+import Base from "../layouts/Base.astro";
+import Code from "../components/Code.astro";
+import { iconSvg } from "../lib/library";
+import { slug } from "../lib/search";
+import { cssVarName, themes, tokenValues } from "@antfabric/ui-core";
+
+const TOPICS = ["The four layers", "1. Tokens", "2. The Tailwind vocabulary", "3. Component specs", "4. The kits draw the spec", "What an app controls", "Foundation or not"];
+const down = iconSvg("arrow-down", 16);
+
+// The values the page quotes, resolved from the tokens, so the page says what the kit draws.
+const v = (platform: "web" | "desktop" | "mobile", path: string, theme = themes.neutral) => tokenValues(platform, "light", undefined, theme)[cssVarName(path)] ?? "";
+const height = { web: v("web", "size.control.actionMd"), desktop: v("desktop", "size.control.actionMd"), mobile: v("mobile", "size.control.actionMd") };
+const primary = { neutral: v("web", "color.background.brand.default"), antfabric: v("web", "color.background.brand.default", themes.antfabric) };
+const radius = { neutral: v("web", "radius.action"), antfabric: v("web", "radius.action", themes.antfabric) };
+
+const tokenCode = `color.background.brand.default   →  --af-color-background-brand-default
+size.control.actionMd            →  --af-size-control-action-md
+radius.action                    →  --af-radius-action`;
+
+const vocabCode = `bg-primary     →  color.background.brand.default
+h-action-md    →  size.control.actionMd
+rounded-action →  radius.action`;
+
+const specCode = `// packages/core/src/variants/actions/button.ts (shortened)
+export const buttonSpec = {
+  slots: {
+    button: "flex items-center justify-center rounded-action transition-control …",
+    "button-icon": "block shrink-0",
+  },
+  variants: {
+    variant: {
+      primary: { button: "bg-primary text-primary-foreground hover:bg-primary-hover" },
+      destructive: { button: "bg-destructive text-destructive-foreground" },
+    },
+    size: {
+      md: { button: "h-action-md px-4 gap-1.5", "button-icon": "size-icon-md" },
+    },
+  },
+};`;
+
+const kitCode = `// Web and desktop                          // Phone
+<Button variant="primary">Save</Button>      <Button variant="primary">Save</Button>
+// → <button data-slot="button"              // → <Pressable> with the same classes,
+//     class="bg-primary h-action-md …">     //   compiled by Uniwind`;
+---
+
+<Base title="How the design system works" description="How AntFabric UI's design system decides what a component looks like: tokens, the Tailwind vocabulary, one spec per component, and the two kits that draw it.">
+  <div class="page-head">
+    <div class="eyebrow">Getting started</div>
+    <h1>How the design system works</h1>
+    <p class="lede">
+      No component in AntFabric UI holds a colour or a size of its own. Every look is decided in <code class="mono">@antfabric/ui-core</code>, in four layers, and both kits draw what those layers say. This page follows one Button through them.
+    </p>
+    <nav class="toc" aria-label="On this page">
+      {TOPICS.map((t) => <a href={`#${slug(t)}`}>{t}</a>)}
+    </nav>
+  </div>
+
+  <section class="section first">
+    <h2 id={slug("The four layers")}>The four layers</h2>
+    <p class="sub">Each layer reads only the one above it. Your app changes the look in two places, its theme and <code class="mono">className</code>, never inside a component.</p>
+    <div class="dia-cols" role="img" aria-label="Tokens feed the Tailwind vocabulary, which the component spec uses, which both kits draw. An app's theme changes the token values; className changes one part.">
+      <div class="dia">
+        <div class="dia-box core"><b>1. Tokens</b><span><code class="mono">color.background.brand.default</code></span></div>
+        <div class="dia-down"><span set:html={down} /></div>
+        <div class="dia-box core"><b>2. Tailwind vocabulary</b><span><code class="mono">bg-primary</code>, <code class="mono">h-action-md</code></span></div>
+        <div class="dia-down"><span set:html={down} /></div>
+        <div class="dia-box core"><b>3. Component spec</b><span><code class="mono">button.ts</code>: classes per part</span></div>
+        <div class="dia-down"><span set:html={down} /></div>
+        <div class="dia-box kit"><b>4. Both kits draw it</b><span>The web Button and the phone Button</span></div>
+      </div>
+      <div class="dia-side">
+        <div class="dia-box app"><b>Your theme</b><span>Changes token values, so every component follows</span></div>
+        <div></div>
+        <div class="dia-box app"><b><code class="mono">className</code></b><span>Changes one part on one screen</span></div>
+      </div>
+    </div>
+    <p class="dia-note">Layers 1 to 3 live in <code class="mono">@antfabric/ui-core</code>. Layer 4 is <code class="mono">@antfabric/ui-react</code> and <code class="mono">@antfabric/ui-react-native</code>.</p>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("1. Tokens")}>1. Tokens</h2>
+    <p class="sub">
+      A token is a named design decision: the brand fill, a button's height, its corner. Each one is a CSS variable on the web and a value in <code class="mono">useTheme()</code> on the phone. Its value depends on where it's drawn:
+    </p>
+    <ul class="how">
+      <li><b>The theme</b>: under <code class="mono">neutral</code> the brand fill is <code class="mono">{primary.neutral}</code> and a button's corner {radius.neutral}; under <code class="mono">antfabric</code> they're <code class="mono">{primary.antfabric}</code> and {radius.antfabric} (a pill).</li>
+      <li><b>The platform</b>: a medium button is {height.web} on the web, {height.desktop} on desktop and {height.mobile.replace("px", "pt")} on the phone, where it has to fit a finger.</li>
+      <li><b>The scheme</b>: light and dark each have their own colours.</li>
+    </ul>
+    <Code code={tokenCode} title="Token path → CSS variable" />
+    <p class="sub" style="margin-top:12px">The tokens are built from a set of raw values (the primitives) that no component reads directly. <a href="/foundations">Foundations</a> lists every token with its values.</p>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("2. The Tailwind vocabulary")}>2. The Tailwind vocabulary</h2>
+    <p class="sub">
+      <code class="mono">theme.css</code> gives each token a Tailwind class name, so components and apps write <code class="mono">bg-primary</code> instead of a variable. It also turns off Tailwind's default palette and sizes (<code class="mono">bg-red-500</code>, <code class="mono">text-sm</code> do nothing), so every class on the page goes through a token.
+    </p>
+    <Code code={vocabCode} title="Class → token" />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("3. Component specs")}>3. Component specs</h2>
+    <p class="sub">
+      Every component has one spec in <code class="mono">ui-core</code>: the classes for each of its parts, and what each variant and size adds. A spec only uses the vocabulary, so it never knows which theme or platform it's drawn in. Run <code class="mono">pnpm describe button</code> to see a component's full spec.
+    </p>
+    <Code code={specCode} title="button.ts" />
+    <p class="sub" style="margin-top:12px">
+      The test suite checks every spec: no hard-coded colour or pixel size, no class outside the vocabulary, and a variant for exactly each option the docs list.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("4. The kits draw the spec")}>4. The kits draw the spec</h2>
+    <p class="sub">
+      Both kits read the same spec. The web kit puts its classes on the element and Tailwind compiles them. The phone kit puts the same classes on React Native views and Uniwind compiles them. The kits add behaviour (focus, keyboard, gestures, accessibility), not looks. Every part also carries a <code class="mono">data-slot</code> with its name (<code class="mono">button</code>, <code class="mono">button-icon</code>), which is how you target it.
+    </p>
+    <Code code={kitCode} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("What an app controls")}>What an app controls</h2>
+    <p class="sub">An app never edits the kit. It has two levers, and picking the right one is most of using the design system well:</p>
+    <div class="grid c2" style="max-width:760px">
+      <a class="tile" href="/use/theme">
+        <div class="meta"><b>A theme: everywhere</b><Fragment set:html={iconSvg("palette", 16)} /></div>
+        <p>Brand colours, fonts, corners, control heights, dark mode. Set once at the root, and every component on every platform follows.</p>
+      </a>
+      <a class="tile" href="/use/restyle">
+        <div class="meta"><b><code class="mono">className</code>: one part</b><Fragment set:html={iconSvg("pencil", 16)} /></div>
+        <p>A wider dialog on one screen, a different gap in one toolbar. Your class replaces the kit's class for the same property.</p>
+      </a>
+    </div>
+    <p class="sub" style="margin-top:12px">
+      Rule of thumb: if you'd want the change on every screen, it's a theme. If it's this screen only, it's <code class="mono">className</code>. Your own screens use the same vocabulary, so they follow the theme too: see <a href="/use/tokens">Use tokens in your code</a>.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Foundation or not")}>Foundation or not</h2>
+    <p class="sub">In design-system terms the foundations are the tokens. <code class="mono">ui-core</code> also holds the parts built on them:</p>
+    <div class="card" style="max-width:760px">
+      <table class="t">
+        <thead>
+          <tr><th scope="col">In ui-core</th><th scope="col">What it is</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tokens</td><td>Foundations: colour, type, space, size, radius, shadow, motion</td></tr>
+          <tr><td>Themes</td><td>Foundations: a theme sets the token values</td></tr>
+          <tr><td>Tailwind vocabulary</td><td>Foundations, named as classes</td></tr>
+          <tr><td>Component specs</td><td>Component design, built on the foundations</td></tr>
+          <tr><td>Strings</td><td>Content: the kit's built-in words</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,108 @@
+---
+import Base from "../../layouts/Base.astro";
+import Code from "../../components/Code.astro";
+import { slug } from "../../lib/search";
+
+const TOPICS = ["Theme or className", "Change a part with className", "Change a pattern's parts with classNames", "Find a part's name", "Use your own element", "On the phone", "What wins"];
+
+const one = `<Button className="rounded-control">Save</Button>            // a square-ish button here only
+<DialogContent className="max-w-none w-content-reading">…</DialogContent>
+<CardTitle className="text-h2">Release train</CardTitle>`;
+
+const many = `// A pattern: className for its root, classNames for its other parts, keyed by the part's name
+<Composer
+  className="border-0"
+  classNames={{ "composer-toolbar": "gap-2", "composer-send": "rounded-control" }}
+/>`;
+
+const slotDom = `<div data-slot="composer-toolbar" class="flex gap-1 …">`;
+
+const asChild = `// The trigger is your Button, with the kit's behaviour on it
+<DialogTrigger asChild>
+  <Button variant="secondary">Invite people</Button>
+</DialogTrigger>`;
+---
+
+<Base title="Restyle one part" description="Change one component on one screen with className and classNames, and know when a theme is the better tool.">
+  <div class="page-head">
+    <div class="eyebrow">How to use</div>
+    <h1>Restyle one part</h1>
+    <p class="lede">
+      Sometimes one screen needs a component to look a bit different: a wider dialog, a tighter toolbar. Every part of every component takes <code class="mono">className</code>, and your class replaces the kit's class for the same property.
+    </p>
+    <nav class="toc" aria-label="On this page">
+      {TOPICS.map((t) => <a href={`#${slug(t)}`}>{t}</a>)}
+    </nav>
+  </div>
+
+  <section class="section first">
+    <h2 id={slug("Theme or className")}>Theme or className</h2>
+    <div class="card" style="max-width:760px">
+      <table class="t">
+        <thead>
+          <tr><th scope="col">You want</th><th scope="col">Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Every button to be a pill</td><td>A theme: <code class="mono">radius.action</code> (<a href="/use/theme">Change the theme</a>)</td></tr>
+          <tr><td>This one button to be square</td><td><code class="mono">className="rounded-control"</code></td></tr>
+          <tr><td>Your brand colour everywhere</td><td>A theme: <code class="mono">brand.primary</code></td></tr>
+          <tr><td>This one dialog to be wider</td><td><code class="mono">className</code> on <code class="mono">DialogContent</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:12px">If you find yourself writing the same <code class="mono">className</code> on every screen, move it into the theme.</p>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Change a part with className")}>Change a part with className</h2>
+    <p class="sub">
+      Components are made of parts (<code class="mono">Dialog</code>, <code class="mono">DialogContent</code>, <code class="mono">DialogTitle</code>), and each one takes <code class="mono">className</code>. Use the kit's class names (<a href="/use/tokens">Use tokens in your code</a>), so the change still follows the theme and dark mode.
+    </p>
+    <Code code={one} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Change a pattern's parts with classNames")}>Change a pattern's parts with classNames</h2>
+    <p class="sub">
+      A pattern is a larger component you use as one tag, such as <code class="mono">Composer</code>, <code class="mono">KpiCard</code> or <code class="mono">AgentSteps</code>. Its inner parts aren't yours to write, so it takes <code class="mono">classNames</code>: an object from each part's name to your classes.
+    </p>
+    <Code code={many} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Find a part's name")}>Find a part's name</h2>
+    <ul class="how">
+      <li>On the component's page in this catalogue: the Parts section lists them.</li>
+      <li>In the browser: every part carries its name as <code class="mono">data-slot</code>.</li>
+      <li>In the repository: <code class="mono">pnpm describe composer</code>.</li>
+    </ul>
+    <Code code={slotDom} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Use your own element")}>Use your own element</h2>
+    <p class="sub">A part that is one element (a trigger, a link) takes <code class="mono">asChild</code>: the kit puts its behaviour on your child instead of drawing its own element.</p>
+    <Code code={asChild} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("On the phone")}>On the phone</h2>
+    <ul class="how">
+      <li><code class="mono">className</code> and <code class="mono">classNames</code> work the same way: Uniwind compiles the same classes.</li>
+      <li>A text colour on a <code class="mono">Button</code> reaches its label and icons.</li>
+      <li>Shadow classes don't apply to your own phone elements; pass a <code class="mono">style</code> instead.</li>
+      <li>Check phone changes on a device or the iOS Simulator: the browser preview misses some native layout.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("What wins")}>What wins</h2>
+    <p class="sub">From weakest to strongest:</p>
+    <ol class="how" style="margin-top:8px">
+      <li><b>The component's spec</b>: the kit's own classes.</li>
+      <li><b>The theme</b>: what those classes resolve to.</li>
+      <li><b><code class="mono">className</code> and <code class="mono">classNames</code></b>: replace the kit's class for the same property (the kit merges with tailwind-merge).</li>
+      <li><b><code class="mono">style</code></b>: on the component's outer element, over everything.</li>
+    </ol>
+  </section>
+</Base>

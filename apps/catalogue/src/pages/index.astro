@@ -66,7 +66,7 @@ const nativeUse = `import { Button, Icon } from "@antfabric/ui-react-native";
       <p class="faint" style="margin-top:14px;font-size:12.5px">{edgeCount} edge cases written down, each on the platforms it applies to, and {flowCount} flows.</p>
       <div class="hero-cta">
         <a class="btn primary" href="/components">Browse components<Fragment set:html={iconSvg("arrow-right", 15)} /></a>
-        <a class="btn" href="/install">Install</a>
+        <a class="btn" href="/packages">Start here</a>
       </div>
     </div>
     <div class="flow">
@@ -89,6 +89,29 @@ const nativeUse = `import { Button, Icon } from "@antfabric/ui-react-native";
           ))
         }
       </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Start here</h2>
+    <p class="sub">New to the kit? Read these in order.</p>
+    <div class="grid c4">
+      <a class="tile" href="/packages">
+        <div class="meta"><b>1. Packages</b><Fragment set:html={iconSvg("package", 16)} /></div>
+        <p>The three packages, what each one holds, and which one your app installs.</p>
+      </a>
+      <a class="tile" href="/design-system">
+        <div class="meta"><b>2. How the design system works</b><Fragment set:html={iconSvg("layers", 16)} /></div>
+        <p>Tokens, classes and one spec per component: how a Button gets its look on every platform.</p>
+      </a>
+      <a class="tile" href="/install">
+        <div class="meta"><b>3. Install</b><Fragment set:html={iconSvg("download", 16)} /></div>
+        <p>Add the kit to a web, desktop or phone app, step by step, with a check after each.</p>
+      </a>
+      <a class="tile" href="/use/theme">
+        <div class="meta"><b>4. Change the theme</b><Fragment set:html={iconSvg("palette", 16)} /></div>
+        <p>Your colours, fonts and corners in one file, for every platform. Then the other How to use guides.</p>
+      </a>
     </div>
   </section>
 
@@ -159,28 +182,4 @@ const nativeUse = `import { Button, Icon } from "@antfabric/ui-react-native";
     </div>
   </section>
 
-  <section class="section">
-    <h2>What lives where</h2>
-    <div class="grid c2">
-      <div class="card">
-        <b style="color:var(--af-color-text-strong)">In each kit</b>
-        <ul class="notes" style="margin-top:10px">
-          <li><code class="mono">@antfabric/ui-react</code>: one file per component for the web app and the desktop app, built on Radix and styled with Tailwind v4 classes over the token variables; the OS, density and Liquid Glass come from <code class="mono">usePlatform()</code></li>
-          <li><code class="mono">@antfabric/ui-react-native</code>: one file per component for the phone, built on rn-primitives and styled with the same classes through Uniwind, fonts by file, motion with Animated</li>
-          <li>The same component and part names and the same props on both, typed, with events that report what changed</li>
-          <li>Interaction states, entrances, accessibility roles and labels</li>
-        </ul>
-      </div>
-      <div class="card">
-        <b style="color:var(--af-color-text-strong)">In the docs</b>
-        <ul class="notes" style="margin-top:10px">
-          <li>Each prop as documented, with its default and the platforms it applies to</li>
-          <li>Examples, variants and states, drawn by the kits on this site</li>
-          <li>Edge cases, keyboard and gesture behaviour, per platform</li>
-          <li>Flows: where the data comes from, what each press fires, and what moves</li>
-        </ul>
-        <p class="muted" style="margin-top:12px;font-size:13px"><code class="mono">pnpm check</code> holds the two together: a prop in one and not the other fails.</p>
-      </div>
-    </div>
-  </section>
 </Base>

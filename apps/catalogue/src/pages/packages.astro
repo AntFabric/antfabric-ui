@@ -1,0 +1,167 @@
+---
+import Base from "../layouts/Base.astro";
+import Code from "../components/Code.astro";
+import { iconSvg } from "../lib/library";
+import { slug } from "../lib/search";
+import { version } from "../../../../packages/core/package.json";
+
+const TOPICS = ["The three packages", "Which one to install", "ui-core: the foundation", "ui-react: web and desktop", "ui-react-native: the phone", "Subpaths", "What stays in the repository", "Versions"];
+const down = iconSvg("arrow-down", 16);
+
+const coreUse = `// Themes
+import { defineTheme, themes } from "@antfabric/ui-core";
+
+// Geist, for web and desktop
+import "@antfabric/ui-core/fonts.css";
+
+/* In your stylesheet: the Tailwind vocabulary */
+@import "@antfabric/ui-core/theme.css";`;
+
+const reactUse = `import { Button, Dialog, DialogContent, DialogTitle } from "@antfabric/ui-react";
+
+<AntFabricRoot platform="web" scheme="light">
+  <Button onClick={save}>Save</Button>
+</AntFabricRoot>`;
+
+const nativeUse = `import { Button, ThemeProvider } from "@antfabric/ui-react-native";
+
+<ThemeProvider scheme="light">
+  <Button onPress={save}>Save</Button>
+</ThemeProvider>`;
+
+const ENTRIES = [
+  { path: "(root)", web: true, phone: true, what: "Every everyday component: Button, Input, Dialog, DropdownMenu, Tabs, Card, Toast and the rest." },
+  { path: "/data", web: true, phone: true, what: "Charts, KPI cards, panels and tables. The only entry that brings a chart library (recharts on the web, react-native-gifted-charts on the phone)." },
+  { path: "/shell", web: true, phone: true, what: "The app frame: AppShell, NavRail, Sidebar and title bars on web and desktop; TabBar and MobileHeader on the phone." },
+  { path: "/chat", web: true, phone: true, what: "The conversation: Message, Composer, RichText, ReactionPill, ThreadSummary and the rest." },
+  { path: "/templates", web: true, phone: false, what: "Whole frames to start an app from, such as WorkspaceShell. Copy one when you outgrow it." },
+];
+---
+
+<Base title="Packages" description="AntFabric UI is three npm packages: ui-core, the design system's foundation, and two kits of components, ui-react for web and desktop and ui-react-native for the phone.">
+  <div class="page-head">
+    <div class="eyebrow">Getting started</div>
+    <h1>Packages</h1>
+    <p class="lede">
+      AntFabric UI is three packages on npm. One holds the design system's foundation, and two hold the components: one kit for web and desktop, one for the phone. An app installs the foundation and the one kit for its platform.
+    </p>
+    <nav class="toc" aria-label="On this page">
+      {TOPICS.map((t) => <a href={`#${slug(t)}`}>{t}</a>)}
+    </nav>
+  </div>
+
+  <section class="section first">
+    <h2 id={slug("The three packages")}>The three packages</h2>
+    <p class="sub">Both kits are built on <code class="mono">ui-core</code>. Each app installs one kit. The docs and this catalogue stay in the repository.</p>
+    <div class="dia" role="img" aria-label="ui-core feeds ui-react and ui-react-native. ui-react goes to web and desktop apps, ui-react-native to the phone app. The docs and the catalogue stay in the repository.">
+      <div class="dia-row" style="--n:1;max-width:380px;margin:0 auto;width:100%">
+        <div class="dia-box core"><b><code class="mono">@antfabric/ui-core</code></b><span>Tokens, themes, specs, strings</span></div>
+      </div>
+      <div class="dia-down" style="--n:2"><span set:html={down} /><span set:html={down} /></div>
+      <div class="dia-row" style="--n:2">
+        <div class="dia-box kit"><b><code class="mono">@antfabric/ui-react</code></b><span>Web and desktop · Radix</span></div>
+        <div class="dia-box kit"><b><code class="mono">@antfabric/ui-react-native</code></b><span>Phone · rn-primitives, Uniwind</span></div>
+      </div>
+      <div class="dia-down" style="--n:2"><span set:html={down} /><span set:html={down} /></div>
+      <div class="dia-row" style="--n:2">
+        <div class="dia-box app"><b>Web or desktop app</b><span>TanStack Start, Tauri, any React 19 app</span></div>
+        <div class="dia-box app"><b>Phone app</b><span>Expo</span></div>
+      </div>
+      <div class="dia-frame">
+        <p>In this repository only, not on npm</p>
+        <div class="dia-row" style="--n:2">
+          <div class="dia-box"><b><code class="mono">packages/docs</code></b><span>Each component's props, parts, examples</span></div>
+          <div class="dia-box"><b><code class="mono">apps/catalogue</code></b><span>This site: both kits, drawn live</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Which one to install")}>Which one to install</h2>
+    <div class="card" style="max-width:760px">
+      <table class="t">
+        <thead>
+          <tr><th scope="col">You build</th><th scope="col">Install</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>A web app, a desktop app (Tauri) or a React plugin</td><td><code class="mono">@antfabric/ui-react</code> + <code class="mono">@antfabric/ui-core</code></td></tr>
+          <tr><td>A phone app (Expo)</td><td><code class="mono">@antfabric/ui-react-native</code> + <code class="mono">@antfabric/ui-core</code></td></tr>
+          <tr><td>Both</td><td>Each app installs its own kit. Share the theme: it comes from <code class="mono">ui-core</code>, so one file serves both.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:12px"><a href="/install">Install</a> has the exact commands and set-up for each.</p>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("ui-core: the foundation")}>ui-core: the foundation</h2>
+    <p class="sub">
+      <code class="mono">@antfabric/ui-core</code> is the design system's foundation. It decides how everything looks, but it has no components: you can't draw anything with it alone. Both kits read it, so a change here reaches the web, the desktop and the phone at once.
+    </p>
+    <ul class="how">
+      <li><b>Tokens</b>: every colour, size, radius, shadow, type and motion value, with a size per platform (a button is 36px on the web, 34px on desktop and 44pt on the phone). See <a href="/foundations">Foundations</a>.</li>
+      <li><b>Themes</b>: <code class="mono">neutral</code> (what the kits draw by default), <code class="mono">antfabric</code>, and <code class="mono">defineTheme</code> for your own. See <a href="/use/theme">Change the theme</a>.</li>
+      <li><b>The Tailwind vocabulary</b>: <code class="mono">theme.css</code> turns the tokens into classes such as <code class="mono">bg-primary</code> and <code class="mono">h-control-md</code>. Your build compiles them.</li>
+      <li><b>Component specs</b>: one file per component, listing its classes per part and per variant. Both kits read the same spec, which is why a Button looks the same everywhere.</li>
+      <li><b>Strings and fonts</b>: the kit's built-in English text, and the Geist font files.</li>
+    </ul>
+    <Code code={coreUse} title="What an app takes from ui-core" />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("ui-react: web and desktop")}>ui-react: web and desktop</h2>
+    <p class="sub">
+      <code class="mono">@antfabric/ui-react</code> is the kit for the browser and the desktop app. Its components are built on Radix, so focus, keyboard and screen-reader behaviour come with them, and they're styled with the Tailwind classes from <code class="mono">ui-core</code>. The same file serves web and desktop: <code class="mono">AntFabricRoot</code>'s <code class="mono">platform</code> and <code class="mono">os</code> tell it which density, shortcuts and title-bar buttons to draw.
+    </p>
+    <Code code={reactUse} title="Web and desktop" />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("ui-react-native: the phone")}>ui-react-native: the phone</h2>
+    <p class="sub">
+      <code class="mono">@antfabric/ui-react-native</code> is the same set of components written for React Native. They're built on rn-primitives, which ships inside the kit, and styled with the same classes through Uniwind. The names, parts and props match the web kit. Only the events follow the platform: <code class="mono">onPress</code> here, <code class="mono">onClick</code> on the web. A few things a phone has no use for (<code class="mono">Tooltip</code>, <code class="mono">Kbd</code>, title bars) are left out, and the phone gets its own (<code class="mono">TabBar</code>, <code class="mono">SwipeRow</code>).
+    </p>
+    <Code code={nativeUse} title="Phone" />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Subpaths")}>Subpaths</h2>
+    <p class="sub">Each kit splits its larger groups into subpaths of the same package. An app that never imports a subpath carries none of its code.</p>
+    <div class="card" style="max-width:760px">
+      <table class="t">
+        <thead>
+          <tr><th scope="col">Import from</th><th scope="col">Web / desktop</th><th scope="col">Phone</th><th scope="col">Holds</th></tr>
+        </thead>
+        <tbody>
+          {
+            ENTRIES.map((e) => (
+              <tr>
+                <td><code class="mono">{e.path}</code></td>
+                <td>{e.web ? "✓" : "–"}</td>
+                <td>{e.phone ? "✓" : "–"}</td>
+                <td>{e.what}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:12px">For example, <code class="mono">import &#123; LineChart &#125; from "@antfabric/ui-react/data"</code>. Each component's page in this catalogue gives its exact import line.</p>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("What stays in the repository")}>What stays in the repository</h2>
+    <ul class="how">
+      <li><b><code class="mono">packages/docs</code></b>: what each component is, as typed data: its props and defaults, parts, examples, edge cases and flows. The test suite holds both kits to it, so a prop that's in the docs but missing from a kit fails.</li>
+      <li><b><code class="mono">apps/catalogue</code></b>: this site. It draws the real components from both kits, live, on each platform's tab.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Versions")}>Versions</h2>
+    <p class="sub">
+      The three packages always share one version (now {version}). Keep them on the same one: the specs live in <code class="mono">ui-core</code> and both kits read them, so a kit on a different version from core can draw the wrong look. A minor adds, a patch fixes, and only a major removes or renames.
+    </p>
+  </section>
+</Base>

@@ -1,0 +1,107 @@
+---
+import Base from "../../layouts/Base.astro";
+import Code from "../../components/Code.astro";
+import { slug } from "../../lib/search";
+
+const TOPICS = ["In a class", "Common classes", "In code", "Your own values", "What isn't in the vocabulary"];
+
+const classes = `// Web and desktop: compiled by your Tailwind build
+<div className="bg-card text-foreground p-md rounded-card shadow-card border border-border">…</div>
+
+// Phone: the same classes, compiled by Uniwind
+<View className="bg-card p-md rounded-card">…</View>`;
+
+const code = `// Web and desktop: t holds every token as a CSS variable
+import { t } from "@antfabric/ui-react";
+<div style={{ padding: t.space.md, background: t.color.background.card }} />
+// t.space.md is "var(--af-space-md)"; a key that starts with a digit takes brackets: t.space["2xs"]
+
+// Phone: useTheme() gives resolved numbers and colours for this scheme, OS and theme
+import { useTheme } from "@antfabric/ui-react-native";
+const { t } = useTheme();   // t.size.control.md is 44`;
+
+const vars = `export const theme = defineTheme({
+  name: "acme",
+  vars: {
+    shared: { "--acme-size-findbar": "320px" },
+    profiles: { desktop: { "--acme-size-findbar": "280px" } },
+  },
+});
+
+<div className="w-(--acme-size-findbar)">…</div>`;
+
+const ROWS: [string, string][] = [
+  ["bg-background, text-foreground", "The page and its body text"],
+  ["text-muted-foreground", "Quieter text: hints, captions, timestamps"],
+  ["bg-card, bg-primary, text-primary-foreground", "A card, the brand fill and the text on it"],
+  ["bg-destructive, text-success, text-warning, text-info", "Status colours"],
+  ["border-border, border-input, ring", "Edges, a field's edge, the focus ring"],
+  ["h-control-sm, h-control-md, h-action-md", "Control and button heights (they change per platform)"],
+  ["rounded-card, rounded-panel, rounded-control, rounded-action", "Corners"],
+  ["text-body, text-body-sm, text-h1", "Type: size and line height together"],
+  ["p-md, gap-sm, mt-lg", "Space, on a 4px scale (sm is 8px, md 12px, lg 16px)"],
+  ["shadow-card, shadow-menu, z-modal, duration-fast", "Elevation, layers and motion"],
+];
+---
+
+<Base title="Use tokens in your code" description="Write your own screens with the kit's classes and tokens, so they follow the theme, dark mode and each platform's sizes.">
+  <div class="page-head">
+    <div class="eyebrow">How to use</div>
+    <h1>Use tokens in your code</h1>
+    <p class="lede">
+      Your own screens sit next to the kit's components, so write them with the same names. Then they change with the theme, switch with dark mode and take each platform's sizes, just as the components do. Never copy a value such as <code class="mono">#18181b</code> or <code class="mono">36px</code> into your code.
+    </p>
+    <nav class="toc" aria-label="On this page">
+      {TOPICS.map((t) => <a href={`#${slug(t)}`}>{t}</a>)}
+    </nav>
+  </div>
+
+  <section class="section first">
+    <h2 id={slug("In a class")}>In a class</h2>
+    <p class="sub">Most of the time, use the Tailwind classes from <code class="mono">theme.css</code>. They work on both platforms.</p>
+    <Code code={classes} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Common classes")}>Common classes</h2>
+    <div class="card" style="max-width:760px">
+      <table class="t">
+        <thead>
+          <tr><th scope="col">Class</th><th scope="col">For</th></tr>
+        </thead>
+        <tbody>
+          {ROWS.map(([c, w]) => <tr><td><code class="mono">{c}</code></td><td>{w}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:12px">
+      <a href="/foundations">Foundations</a> lists every token with the class that reads it. The full mapping is in <code class="mono">@antfabric/ui-core/semantic.json</code>; search finds a token by its name or a word.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("In code")}>In code</h2>
+    <p class="sub">When a value has to be in JavaScript (an inline style, a canvas, a chart), read the token instead:</p>
+    <Code code={code} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Your own values")}>Your own values</h2>
+    <p class="sub">
+      A value that's yours, not the kit's (a find bar's width, a tray's padding), goes in your theme as <code class="mono">vars</code>. It then sits beside the kit's tokens and can change per scheme or platform. Name it with your own prefix, never <code class="mono">--af-</code>. Web and desktop only for now.
+    </p>
+    <Code code={vars} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("What isn't in the vocabulary")}>What isn't in the vocabulary</h2>
+    <p class="sub">The kit turns these off, so they draw nothing. Each has a kit way instead:</p>
+    <ul class="how">
+      <li><b>Tailwind's default palette</b> (<code class="mono">bg-red-500</code>): use a role such as <code class="mono">bg-destructive</code>.</li>
+      <li><b>Tailwind's default sizes</b> (<code class="mono">text-sm</code>, <code class="mono">rounded-lg</code>): use <code class="mono">text-body-sm</code>, <code class="mono">rounded-card</code>.</li>
+      <li><b>Opacity on a colour</b> (<code class="mono">bg-primary/50</code>): use a soft role such as <code class="mono">bg-primary-soft</code>.</li>
+      <li><b>Breakpoints</b> (<code class="mono">sm:</code>, <code class="mono">md:</code>): use the platform variants <code class="mono">desktop:</code> and <code class="mono">mobile:</code>, or your own layout.</li>
+      <li><b>Layout widths</b>: <code class="mono">max-w-sm</code> is 8px here, a space step, not a container. Use the kit's width names (<code class="mono">max-w-content-reading</code>, <code class="mono">w-sidebar</code>).</li>
+    </ul>
+  </section>
+</Base>

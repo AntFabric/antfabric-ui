@@ -1,6 +1,6 @@
 ---
 import "../styles/site.css";
-import { byDataGroup, byLevel, dataSection, iconSvg, kitStyles, PAGES, type ComponentDocs } from "../lib/library";
+import { byDataGroup, byLevel, dataSection, iconSvg, kitStyles, PAGE_GROUPS, PAGES, type ComponentDocs } from "../lib/library";
 import { kitClassCss } from "../lib/kit-classes";
 
 interface Props {
@@ -17,7 +17,7 @@ const dataGroups = byDataGroup();
 const current = (href: string) => (path === href ? "page" : undefined);
 /** The top bar's sections; a component page counts as Components. */
 const TOP = [
-  { href: "/", label: "Docs", on: path === "/" || path === "/install" || path === "/architecture" || path === "/platforms" || path === "/notifications" },
+  { href: "/", label: "Docs", on: PAGES.some((p) => p.href === path && !["/components", "/foundations", "/theming", "/screens"].includes(p.href)) },
   { href: "/components", label: "Components", on: path.startsWith("/components") },
   { href: "/foundations", label: "Foundations", on: path === "/foundations" },
   { href: "/theming", label: "Theming", on: path === "/theming" },
@@ -28,9 +28,9 @@ const na = (c: ComponentDocs) =>
     .filter(([, p]) => p.status === "not-applicable")
     .map(([k]) => k)
     .join(" ");
-/** The sidebar's groups: the catalogue's own pages, then the components by level, atoms first, then the Data section's groups. */
+/** The sidebar's groups: the catalogue's own pages (Getting started, How to use, Reference), then the components by level, atoms first, then the Data section's groups. */
 const SIDE = [
-  { id: "start", name: "Getting started", flat: true, items: PAGES.map((p) => ({ href: p.href, label: p.label, na: "" })) },
+  ...PAGE_GROUPS.map((g) => ({ id: g.id, name: g.name, flat: true, items: PAGES.filter((p) => p.group === g.id).map((p) => ({ href: p.href, label: p.label, na: "" })) })),
   ...groups.map((g) => ({ id: g.id, name: g.name, flat: false, items: g.items.map((c) => ({ href: `/components/${c.id}`, label: c.name, na: na(c) })) })),
   ...dataGroups.map((g) => ({ id: `data-${g.id}`, name: `${dataSection.name} · ${g.name}`, flat: false, items: g.items.map((c) => ({ href: `/components/${c.id}`, label: c.name, na: na(c) })) })),
 ];

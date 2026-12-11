@@ -1,0 +1,157 @@
+---
+import Base from "../../layouts/Base.astro";
+import Code from "../../components/Code.astro";
+import { iconSvg } from "../../lib/library";
+import { slug } from "../../lib/search";
+
+const TOPICS = ["Before you start", "1. Start from a preset", "2. Set your brand colours", "3. Set your fonts", "4. Change shapes and sizes", "5. Pass it to the root", "6. Check it", "Common questions"];
+
+const preset = `// theme.ts: one file, shared by your web and phone apps
+import { defineTheme, themes } from "@antfabric/ui-core";
+
+export const theme = defineTheme({
+  name: "acme",
+  extends: themes.neutral,   // the default; themes.antfabric is AntFabric's look
+});`;
+
+const brand = `export const theme = defineTheme({
+  name: "acme",
+  brand: {
+    primary: "#4f46e5",      // buttons, links, focus, selection
+    accent: "#0ea5e9",       // the second brand colour
+  },
+});`;
+
+const fonts = `brand: {
+  primary: "#4f46e5",
+  accent: "#0ea5e9",
+  fonts: { sans: "Inter", display: "Inter" },   // body text, headings
+},`;
+
+const fontsWeb = `/* Web and desktop: load the family under exactly that name */
+@font-face { font-family: "Inter"; src: url("/fonts/Inter.woff2") format("woff2"); font-weight: 100 900; }`;
+
+const fontsPhone = `// Phone: one file per weight, named <family>-<Weight>
+const [loaded] = useFonts({
+  "Inter-Regular": require("./fonts/Inter-Regular.ttf"),
+  "Inter-Medium": require("./fonts/Inter-Medium.ttf"),
+  "Inter-SemiBold": require("./fonts/Inter-SemiBold.ttf"),
+  "Inter-Bold": require("./fonts/Inter-Bold.ttf"),
+});`;
+
+const shapes = `tokens: {
+  // Every platform
+  shared: {
+    radius: { action: 999, card: 12 },        // pill buttons (rounded-action), rounder cards
+    font: { weight: { action: 600 } },         // a button label's weight (font-action)
+  },
+  // Light and dark colours
+  schemes: {
+    light: { color: { background: { page: "#fafaf9" } } },
+    dark: { color: { background: { page: "#0c0a09" } } },
+  },
+  // One platform only
+  profiles: { mobile: { radius: { card: 16 } } },
+},`;
+
+const pass = `// Web and desktop
+import { AntFabricRoot } from "@antfabric/ui-react";
+import { theme } from "./theme";
+
+<AntFabricRoot platform="web" scheme={scheme} theme={theme}>{children}</AntFabricRoot>
+
+// Phone
+import { ThemeProvider } from "@antfabric/ui-react-native";
+
+<ThemeProvider scheme={scheme} theme={theme}>{children}</ThemeProvider>`;
+---
+
+<Base title="Change the theme" description="Give AntFabric UI your product's look: brand colours, fonts, corners and sizes, in one theme for web, desktop and phone.">
+  <div class="page-head">
+    <div class="eyebrow">How to use</div>
+    <h1>Change the theme</h1>
+    <p class="lede">
+      A theme is your product's look in one file: colours, fonts, corners and sizes. You write it once with <code class="mono">defineTheme</code>, pass it to the root, and every component on web, desktop and phone follows. You only list what you change; everything else keeps the kit's value.
+    </p>
+    <nav class="toc" aria-label="On this page">
+      {TOPICS.map((t) => <a href={`#${slug(t)}`}>{t}</a>)}
+    </nav>
+  </div>
+
+  <section class="section first">
+    <h2 id={slug("Before you start")}>Before you start</h2>
+    <ul class="how">
+      <li>The kit is installed and its root is in place (<a href="/install">Install</a>).</li>
+      <li>Try values first in the <a href="/theming#theme-playground">theme playground</a>: it builds the <code class="mono">defineTheme</code> call for you.</li>
+      <li>Light and dark aren't separate themes. One theme holds both, and <code class="mono">scheme</code> on the root picks which one draws.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("1. Start from a preset")}>1. Start from a preset</h2>
+    <p class="sub">
+      Make one file for the theme. <code class="mono">extends</code> picks where you start from: <code class="mono">themes.neutral</code> (grey, small corners, the default when you leave it out) or <code class="mono">themes.antfabric</code> (coral, pill buttons).
+    </p>
+    <Code code={preset} title="theme.ts" />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("2. Set your brand colours")}>2. Set your brand colours</h2>
+    <p class="sub">
+      Give two colours as <code class="mono">#rrggbb</code>. The kit works out the rest from them: hover and pressed shades, soft tints, the link colour and the text that sits on the brand fill, in light and in dark.
+    </p>
+    <Code code={brand} />
+    <div class="callout brand" style="margin-top:12px;max-width:760px">
+      <Fragment set:html={iconSvg("info", 16)} />
+      <div>Only the brand colours move. Greys, success, warning and danger colours stay the kit's. Text on your primary turns white or dark by itself, depending on which one is readable on it.</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("3. Set your fonts")}>3. Set your fonts</h2>
+    <p class="sub">Name the families in <code class="mono">brand.fonts</code>, then load the files yourself. The kit doesn't ship your fonts; it ships Geist, which it falls back to.</p>
+    <Code code={fonts} />
+    <div class="grid c2" style="margin-top:12px">
+      <Code code={fontsWeb} title="Web and desktop" />
+      <Code code={fontsPhone} title="Phone" />
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("4. Change shapes and sizes")}>4. Change shapes and sizes</h2>
+    <p class="sub">
+      Anything beyond colours and fonts goes in <code class="mono">tokens</code>, by the token's name. Put each change in the set it applies to: <code class="mono">shared</code> for every platform, <code class="mono">schemes</code> for light or dark colours, <code class="mono">profiles</code> for one platform.
+    </p>
+    <Code code={shapes} />
+    <p class="sub" style="margin-top:12px">
+      Find token names on <a href="/foundations">Foundations</a>. The ones the two presets differ in (button corners, label weight, control heights) are listed on <a href="/theming#roles-a-theme-sets">Theming</a>. A misspelt name throws when the theme is built, so you'll find out straight away.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("5. Pass it to the root")}>5. Pass it to the root</h2>
+    <p class="sub">
+      Pass the theme and the scheme to the root of each app. For dark mode, change <code class="mono">scheme</code> to <code class="mono">"dark"</code>: the kit doesn't follow the system setting by itself, so your app decides (on the phone, <code class="mono">useColorScheme()</code> is the usual choice).
+    </p>
+    <Code code={pass} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("6. Check it")}>6. Check it</h2>
+    <ul class="how">
+      <li>A primary <code class="mono">Button</code> has your primary colour, your corners and your font.</li>
+      <li>Switch <code class="mono">scheme</code> to dark: the page and the cards change, and the button keeps your brand.</li>
+      <li>On the web, the root element carries <code class="mono">data-af-theme-id</code>. If a component still looks neutral, check that your Tailwind stylesheet imports <code class="mono">@antfabric/ui-core/theme.css</code> (<a href="/install">Install</a>).</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Common questions")}>Common questions</h2>
+    <ul class="how">
+      <li><b>I want one component to look different, not all of them.</b> That's <code class="mono">className</code>, not a theme: see <a href="/use/restyle">Restyle one part</a>.</li>
+      <li><b>I need values of my own (a panel width, a tray padding).</b> Add them to the theme as <code class="mono">vars</code>, so they follow it too: see <a href="/use/tokens">Use tokens in your code</a>.</li>
+      <li><b>Can I change the theme while the app runs?</b> Yes. Build each theme once in a module, and pass a different one to the root.</li>
+      <li><b>How do the layers combine?</b> <a href="/theming#layers">Theming → Layers</a> explains the order, and why a phone-only value needs <code class="mono">profiles.mobile</code>.</li>
+    </ul>
+  </section>
+</Base>

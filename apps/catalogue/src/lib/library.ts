@@ -23,16 +23,33 @@ export const PLATFORM_META: Record<Platform, { label: string; stack: string; kit
 };
 
 /** The catalogue's own pages, as the sidebar lists them. `file` is the page's source under `src/pages`, which search reads for its section headings. */
-export const PAGES = [
-  { href: "/", label: "Overview", icon: "layout-grid", file: "index" },
-  { href: "/install", label: "Install", icon: "download", file: "install" },
-  { href: "/foundations", label: "Foundations", icon: "palette", file: "foundations" },
-  { href: "/theming", label: "Theming", icon: "swatch-book", file: "theming" },
-  { href: "/architecture", label: "Architecture", icon: "network", file: "architecture" },
-  { href: "/platforms", label: "Web vs desktop vs mobile", icon: "layers", file: "platforms" },
-  { href: "/notifications", label: "Notifications", icon: "bell-ring", file: "notifications" },
-  { href: "/screens", label: "Screens", icon: "app-window", file: "screens/index" },
-  { href: "/components", label: "All components", icon: "component", file: "components/index" },
+/**
+ * The catalogue's own pages, in the sidebar's order, by group: Getting started is read in order, How to use is one task per page,
+ * Reference is what a reader looks things up in. `file` is the page's source under `src/pages/` (search reads its headings).
+ */
+export const PAGE_GROUPS = [
+  { id: "start", name: "Getting started" },
+  { id: "use", name: "How to use" },
+  { id: "reference", name: "Reference" },
+] as const;
+
+export const PAGES: { href: string; label: string; icon: string; file: string; group: (typeof PAGE_GROUPS)[number]["id"] }[] = [
+  { href: "/", label: "Overview", icon: "layout-grid", file: "index", group: "start" },
+  { href: "/packages", label: "Packages", icon: "package", file: "packages", group: "start" },
+  { href: "/design-system", label: "How the design system works", icon: "layers", file: "design-system", group: "start" },
+  { href: "/install", label: "Install", icon: "download", file: "install", group: "start" },
+  { href: "/use/theme", label: "Change the theme", icon: "palette", file: "use/theme", group: "use" },
+  { href: "/use/restyle", label: "Restyle one part", icon: "pencil", file: "use/restyle", group: "use" },
+  { href: "/use/tokens", label: "Use tokens in your code", icon: "code", file: "use/tokens", group: "use" },
+  { href: "/use/strings", label: "Change built-in text", icon: "languages", file: "use/strings", group: "use" },
+  { href: "/use/platforms", label: "Build for each platform", icon: "monitor-smartphone", file: "use/platforms", group: "use" },
+  { href: "/foundations", label: "Foundations", icon: "palette", file: "foundations", group: "reference" },
+  { href: "/theming", label: "Theming", icon: "swatch-book", file: "theming", group: "reference" },
+  { href: "/architecture", label: "Architecture", icon: "network", file: "architecture", group: "reference" },
+  { href: "/platforms", label: "Web vs desktop vs mobile", icon: "layers", file: "platforms", group: "reference" },
+  { href: "/notifications", label: "Notifications", icon: "bell-ring", file: "notifications", group: "reference" },
+  { href: "/screens", label: "Screens", icon: "app-window", file: "screens/index", group: "reference" },
+  { href: "/components", label: "All components", icon: "component", file: "components/index", group: "reference" },
 ];
 
 export const OS_LABEL: Record<OS, string> ={ browser: "Browser", mac: "macOS", windows: "Windows", linux: "Linux", ios: "iOS", android: "Android" };

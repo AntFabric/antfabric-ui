@@ -30,7 +30,14 @@ which lists every break and what to write instead; there is no compatibility lay
 
 ## Using the packages
 
-`@antfabric/ui-core`, `@antfabric/ui-react` and `@antfabric/ui-react-native` are published to npm, on one version:
+Three packages are published to npm, on one version:
+
+- **`@antfabric/ui-core`**: the design system's foundation. Tokens, themes (`defineTheme`), the Tailwind vocabulary (`theme.css`), one spec
+  of classes per component, the built-in strings and the Geist fonts. It has no components; both kits read it.
+- **`@antfabric/ui-react`**: the components for web and desktop, built on Radix.
+- **`@antfabric/ui-react-native`**: the same components for the phone, built on rn-primitives and styled through Uniwind.
+
+An app installs core and the one kit for its platform:
 
 ```bash
 pnpm add @antfabric/ui-core @antfabric/ui-react lucide-react tailwindcss                                  # web and desktop
@@ -51,7 +58,10 @@ The web build compiles the kit's classes:
 
 On Expo, Uniwind's Metro plugin and a `global.css` do the same, and `ThemeProvider` wraps the app. Each kit has four entries: the root,
 `./data` (charts, KPIs, tables; brings recharts or gifted-charts), `./shell` (the app frame and native surfaces) and `./chat` (messages and
-the composer).
+the composer). The web kit has a fifth, `./templates` (whole frames such as `WorkspaceShell`).
+
+The catalogue explains the rest for a newcomer: Getting started (Packages, How the design system works, Install) and How to use (change
+the theme, restyle one part, use tokens in your code, change built-in text, build for each platform).
 
 - [`CONSUMING.md`](CONSUMING.md): install, the stylesheet, `AntFabricRoot` and `ThemeProvider`, fonts, themes, classes, tokens, imports and
   strings. The catalogue's `/install` page is the same guide.

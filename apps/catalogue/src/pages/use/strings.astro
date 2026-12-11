@@ -1,0 +1,82 @@
+---
+import Base from "../../layouts/Base.astro";
+import Code from "../../components/Code.astro";
+import { slug } from "../../lib/search";
+
+const TOPICS = ["What counts as built-in text", "Change it for the whole app", "Change it for one component", "Placeholders and plurals", "Language and direction", "Find the keys"];
+
+const root = `// Web and desktop
+<AntFabricRoot platform="web" scheme={scheme} locale="fr" strings={{
+  field: { required: "Obligatoire" },
+  common: { close: "Fermer" },   // words many components share
+}}>
+  {children}
+</AntFabricRoot>
+
+// Phone: the same props
+<ThemeProvider scheme={scheme} locale="fr" strings={{ field: { required: "Obligatoire" } }}>
+  {children}
+</ThemeProvider>`;
+
+const one = `<Button loading strings={{ loading: "Envoi…" }}>Envoyer</Button>`;
+
+const templates = `{ characterCount: "{current}/{max}" }                          // placeholders
+{ replies: { one: "{count} reply", other: "{count} replies" } }  // a plural, picked by count`;
+---
+
+<Base title="Change built-in text" description="Replace or translate the words AntFabric UI's components draw by themselves, for the whole app or one component.">
+  <div class="page-head">
+    <div class="eyebrow">How to use</div>
+    <h1>Change built-in text</h1>
+    <p class="lede">
+      A few words come from the kit, not from you: a field's "Required", a dialog's "Close", a button's loading label. They're in English by default, and you can replace or translate every one of them.
+    </p>
+    <nav class="toc" aria-label="On this page">
+      {TOPICS.map((t) => <a href={`#${slug(t)}`}>{t}</a>)}
+    </nav>
+  </div>
+
+  <section class="section first">
+    <h2 id={slug("What counts as built-in text")}>What counts as built-in text</h2>
+    <p class="sub">
+      Only the words a component draws on its own: labels for screen readers, counters, "Not now", "Required". Text you pass in, such as a button's label or a dialog's title, is yours and the kit never changes it.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Change it for the whole app")}>Change it for the whole app</h2>
+    <p class="sub">Pass <code class="mono">strings</code> to the root, grouped by component id and then by key. Words many components share ("Close", "Dismiss", "Cancel") are under <code class="mono">common</code>. Only list what you change.</p>
+    <Code code={root} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Change it for one component")}>Change it for one component</h2>
+    <p class="sub">A component's own <code class="mono">strings</code> prop wins over the root's, for that one instance.</p>
+    <Code code={one} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Placeholders and plurals")}>Placeholders and plurals</h2>
+    <p class="sub">
+      Some strings hold values in <code class="mono">&#123;braces&#125;</code>; keep the same names in your version. A plural is an object with a form per count (<code class="mono">one</code>, <code class="mono">other</code>, and any your language needs), chosen for the root's <code class="mono">locale</code>.
+    </p>
+    <Code code={templates} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Language and direction")}>Language and direction</h2>
+    <ul class="how">
+      <li><code class="mono">locale</code> on the root picks plural forms and formats numbers, dates and sorting.</li>
+      <li><code class="mono">dir="rtl"</code> lays the kit out right to left.</li>
+      <li>The kit ships English only. Your app supplies the other languages, and switches <code class="mono">strings</code> and <code class="mono">locale</code> together.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Find the keys")}>Find the keys</h2>
+    <ul class="how">
+      <li>In TypeScript: <code class="mono">KitStrings</code> from <code class="mono">@antfabric/ui-core</code> types every key, so an unknown key is an error in your editor.</li>
+      <li>In the repository: <code class="mono">packages/core/src/strings/</code>, one file per category, with each English default.</li>
+    </ul>
+  </section>
+</Base>

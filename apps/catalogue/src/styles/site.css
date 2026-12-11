@@ -1187,3 +1187,27 @@ table.tok tr:target > * { background: var(--doc-accent-soft); }
 .tp .code { margin-top: 16px; }
 .install-agent { color: var(--doc-fg-muted); font-size: 13px; }
 .install-agent code { font-size: 12.5px; }
+
+/* The Getting started diagrams (Packages, How the design system works): boxes in rows, an arrow between rows,
+   a dashed frame for what stays in the repository, and a side column for what an app controls. */
+.dia { display: grid; gap: 6px; max-width: 760px; margin: 4px 0 20px; }
+.dia-row { display: grid; gap: 12px; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); }
+.dia-box { border: 1px solid var(--doc-border); border-radius: 10px; padding: 12px 14px; background: var(--doc-card); text-align: center; }
+.dia-box b { display: block; color: var(--doc-fg); font-weight: 500; font-size: 14px; }
+.dia-box span { display: block; color: var(--doc-fg-muted); font-size: 12.5px; margin-top: 2px; }
+.dia-box code { font-size: 12px; }
+.dia-box.core { background: var(--doc-accent-wash); border-color: var(--doc-accent-soft); }
+.dia-box.kit { background: var(--doc-subtle); }
+.dia-box.app { border-style: solid; border-color: var(--doc-border-strong); }
+.dia-down { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); justify-items: center; color: var(--doc-fg-faint); }
+.dia-frame { border: 1px dashed var(--doc-border-strong); border-radius: 12px; padding: 12px; margin-top: 10px; }
+.dia-frame > p { color: var(--doc-fg-faint); font-size: 12px; margin: 0 0 8px 2px; }
+.dia-cols { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 16px; align-items: stretch; max-width: 760px; }
+.dia-side { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; }
+.dia-side .dia-box { text-align: left; }
+.dia-side .dia-box.app b::before { content: "→ "; color: var(--doc-fg-faint); }
+.dia-note { color: var(--doc-fg-faint); font-size: 12px; margin-top: 8px; }
+@media (max-width: 860px) {
+  .dia-cols { grid-template-columns: minmax(0, 1fr); }
+  .dia-side { grid-template-rows: none; }
+}

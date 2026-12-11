@@ -11,7 +11,7 @@ import { groups, sectionKeys, type Section } from "../lib/token-ref";
 import { install } from "../lib/install";
 import { slug, type SearchEntry, type SearchField, type SearchIndex } from "../lib/search";
 
-const sources = import.meta.glob<string>(["./*.astro", "./*/index.astro"], { query: "?raw", import: "default", eager: true });
+const sources = import.meta.glob<string>(["./*.astro", "./*/index.astro", "./use/*.astro"], { query: "?raw", import: "default", eager: true });
 
 /** A page's own headings: the h1 and each h2 written out as text, not the ones drawn from data (`{g.name}`). */
 function headings(src: string) {

@@ -1,0 +1,102 @@
+---
+import Base from "../../layouts/Base.astro";
+import Code from "../../components/Code.astro";
+import { slug } from "../../lib/search";
+import { cssVarName, themes, tokenValues } from "@antfabric/ui-core";
+
+const TOPICS = ["Tell the kit where it runs", "Sizes change by themselves", "Events follow the platform", "What each platform has", "Style for one platform", "Test on the phone"];
+
+const size = (p: "web" | "desktop" | "mobile", path: string) => tokenValues(p, "light", undefined, themes.neutral)[cssVarName(path)] ?? "";
+const SIZES = [
+  { what: "A button (md)", path: "size.control.actionMd" },
+  { what: "A control (md)", path: "size.control.md" },
+].map((r) => ({ ...r, web: size("web", r.path), desktop: size("desktop", r.path), mobile: size("mobile", r.path).replace("px", "pt") }));
+
+const roots = `// Web
+<AntFabricRoot platform="web" scheme={scheme}>…</AntFabricRoot>
+
+// Desktop (Tauri): pass the OS and its major version
+<AntFabricRoot platform="desktop" os="mac" osVersion={26} scheme={scheme}>…</AntFabricRoot>
+
+// Phone: the OS and version come from the device
+<ThemeProvider scheme={scheme} portalHost>…</ThemeProvider>`;
+
+const events = `// Web and desktop                         // Phone
+<Button onClick={(event) => save()}>       <Button onPress={() => save()}>
+<Input onChange={(e) => set(e.target.value)} />
+                                            <Input onChangeText={(text) => set(text)} />
+
+// The same on both: a value the component changes
+<Switch checked={on} onCheckedChange={setOn} />`;
+
+const variants = `<div className="p-md desktop:p-sm mobile:p-lg">…</div>     // per platform
+<div className="gap-sm ios:gap-md">…</div>             // per OS: mac: windows: linux: ios: android:`;
+---
+
+<Base title="Build for each platform" description="What changes between web, desktop and phone when you use AntFabric UI, and how to handle it.">
+  <div class="page-head">
+    <div class="eyebrow">How to use</div>
+    <h1>Build for each platform</h1>
+    <p class="lede">
+      The same component, with the same props, runs on the web, the desktop app and the phone. A few things still differ: sizes, events, and which components a platform has. This page covers what you have to do about each. For how a whole product differs between platforms (menus, windows, notifications), see <a href="/platforms">Web vs desktop vs mobile</a>.
+    </p>
+    <nav class="toc" aria-label="On this page">
+      {TOPICS.map((t) => <a href={`#${slug(t)}`}>{t}</a>)}
+    </nav>
+  </div>
+
+  <section class="section first">
+    <h2 id={slug("Tell the kit where it runs")}>Tell the kit where it runs</h2>
+    <p class="sub">
+      The root says which platform and OS the app is on. From that, the kit picks sizes, keyboard shortcut symbols (⌘ or Ctrl), title-bar buttons and, on macOS 26 and iOS 26, Liquid Glass.
+    </p>
+    <Code code={roots} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Sizes change by themselves")}>Sizes change by themselves</h2>
+    <p class="sub">You don't set sizes per platform: the tokens do it. The phone's are larger so they fit a finger.</p>
+    <div class="card" style="max-width:760px">
+      <table class="t">
+        <thead>
+          <tr><th scope="col"></th><th scope="col">Web</th><th scope="col">Desktop</th><th scope="col">Phone</th></tr>
+        </thead>
+        <tbody>
+          {SIZES.map((r) => <tr><td>{r.what}</td><td class="mono">{r.web}</td><td class="mono">{r.desktop}</td><td class="mono">{r.mobile}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:12px">Your own screens get the same behaviour when they use the kit's classes (<code class="mono">h-control-md</code>): see <a href="/use/tokens">Use tokens in your code</a>.</p>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Events follow the platform")}>Events follow the platform</h2>
+    <p class="sub">
+      Props are the same on both kits, but events are each platform's own. Don't pass one handler to both from shared code (<code class="mono">onClick=&#123;onPress&#125;</code>); write each kit's screen with its own events.
+    </p>
+    <Code code={events} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("What each platform has")}>What each platform has</h2>
+    <ul class="how">
+      <li><b>Web and desktop only</b>: <code class="mono">Tooltip</code>, <code class="mono">HoverCard</code>, <code class="mono">Kbd</code>, <code class="mono">Breadcrumb</code>, <code class="mono">Menubar</code>, <code class="mono">NavRail</code>, title bars and the tray menu. A phone has no hover and no menu bar.</li>
+      <li><b>Phone only</b>: <code class="mono">TabBar</code>, <code class="mono">MobileHeader</code>, <code class="mono">SwipeRow</code>.</li>
+      <li><b>Props for some platforms</b>: a prop such as <code class="mono">shortcut</code> says which platforms it applies to; the others ignore it.</li>
+    </ul>
+    <p class="sub" style="margin-top:12px">Each component's page shows its status per platform, and names the alternative where a platform doesn't have it.</p>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Style for one platform")}>Style for one platform</h2>
+    <p class="sub">When your own screen needs a difference, use the platform and OS variants instead of breakpoints:</p>
+    <Code code={variants} />
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Test on the phone")}>Test on the phone</h2>
+    <p class="sub">
+      This catalogue draws the phone kit in a browser, which is close but not exact: some native layout, touch areas and glass effects only show on a device. Check phone screens in your Expo app, on the iOS Simulator at least.
+    </p>
+  </section>
+</Base>

@@ -110,6 +110,7 @@ The scripts run under `tsx` with `apps/catalogue/scripts/native.mjs`, which reso
 - **`apps/catalogue`** is a static Astro site whose previews are React islands (`client:only`):
   - `src/preview/kit.tsx`: `Stage` (each kit's providers, the forced state, the Uniwind stylesheet for the phone's OS), `Thing` (a component with its documented defaults), `SceneNode` (draws the docs' scenes with either kit), `kitComponent` / `kitPart`.
   - `src/islands/`: `Playground`, `Flows`, `Gallery`, `Preview`, `Tile`, `Trio`, `ScreenView`, `ThemePlayground`, `BrandPreview`, `ComponentInspector`.
+  - The site's own pages are `PAGES` in `src/lib/library.ts`, each in a sidebar group (`PAGE_GROUPS`): Getting started (Overview, `/packages`, `/design-system`, `/install`), How to use (task guides in `src/pages/use/`) and Reference (Foundations, Theming, Architecture and the rest). Search reads each page's headings.
   - `src/lib/prefs.ts` (the visitor's platform, OS, version and scheme), `lib/install.ts` (the `/install` page from `CONSUMING.md`, one step per `##`, the text before the first `##` its lead), search (`src/pages/search.json.ts`, `lib/search.ts`, `lib/search-box.ts`).
   - `src/screens/<id>.tsx`: whole screens, composed from one kit; not shipped by any kit.
   - `/architecture` draws the system from the same scan as `pnpm report` on every build (`src/lib/findings.ts`, each `file:line` checked by `pnpm check architecture`). Extend this page instead of writing new docs.

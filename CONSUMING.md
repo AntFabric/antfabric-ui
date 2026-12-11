@@ -7,7 +7,7 @@ For a team starting a product or a surface on AntFabric UI 2.0: the web (any Rea
 | Web, desktop, a React plugin | `@antfabric/ui-react` | `react` and `react-dom` 19.1+, `lucide-react`, and Tailwind v4 in your build |
 | The phone | `@antfabric/ui-react-native` | `react` 19.1+, `react-native` 0.81+, `react-native-svg`, `lucide-react-native`, `uniwind` exactly `1.14.0` with `tailwindcss` v4, optionally `expo-glass-effect` |
 
-`@antfabric/ui-core` holds the tokens, the themes (`defineTheme`, `themes`), each component's spec of classes, the Tailwind vocabulary (`theme.css`, `native.css`) and the Geist font files. Both kits depend on it. Keep all three packages on one version.
+`@antfabric/ui-core` is the design system's foundation: the tokens, the themes (`defineTheme`, `themes`), each component's spec of classes, the Tailwind vocabulary (`theme.css`, `native.css`) and the Geist font files. It has no components. Both kits depend on it. Keep all three packages on one version. The catalogue's Packages and How the design system works pages explain the packages and the layers in plain terms; its How to use guides cover theming, restyling, tokens, strings and platforms task by task.
 
 2.0 builds the web and desktop kit on Radix and the phone kit on rn-primitives (vendored inside the kit). Components have the standard names and parts (`Dialog`, `DialogContent`, `DialogTitle`), as shadcn's do, and both kits take the same props. Styling is Tailwind v4 over CSS variables: Tailwind compiles the kit's classes on the web, Uniwind on the phone, so **your build compiles the kit's styles**, and a step below adds them. With no theme every component draws `themes.neutral`; AntFabric's own coral look is `themes.antfabric`. Light or dark is `scheme`; the look is `theme`.
 
